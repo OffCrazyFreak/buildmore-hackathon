@@ -15,6 +15,7 @@ Static site, no build step, no bundler, no npm packages. Native ES modules, so i
   - `flow-field.js`, `particles.js` and `ember-field.js`: the flow angle, pool and force helpers, and the embers that spawn on letters.
   - `trails.js`: draws the ember trails.
   - `hero.css`: layout, line styles, letter spans and focus ring.
+- `worker/visitor-country.js`: the Cloudflare Worker behind the country lookup in `visit-count.js`. It is source only and deployed by hand.
 - Colours live only in `style.css`. Modules in `shared/` take them as arguments and never hold palette literals.
 - Keep files at roughly 50 to 100 lines and split by concern, not to hit a number.
 
