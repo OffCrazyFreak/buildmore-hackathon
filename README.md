@@ -19,6 +19,10 @@ The page loads `main.js` as a native ES module, which browsers refuse over `file
 
 Once enabled, the teaser sends one page view per load with the page path, referring site, browser, operating system and device type, along with PostHog's reporting identifiers. It drops query strings and fragments and skips interaction capture. PostHog uses the connection IP and the browser's full user-agent string to count unique visitors per day. It removes both inputs from the event before storage. Its server discards the IP before looking up location, so country and city reports will be empty. See [PostHog's cookieless tracking documentation](https://posthog.com/tutorials/cookieless-tracking).
 
-After activation, check Web Analytics for a page view from `buildmore.pingai.eu` and verify that the browser sends no analytics when Global Privacy Control is on.
+To activate visit counting:
+
+1. In a dedicated [PostHog EU project](https://eu.posthog.com/) on the free plan, open Settings > Project > Web analytics, turn on "Enable cookieless tracking", and save.
+2. Publish the privacy notice for the visit counting, then set `PROJECT_TOKEN` to the project's public token beginning with `phc_`. This token only sends events.
+3. After publishing, open `https://buildmore.pingai.eu/` and check for a page view from that hostname in PostHog Web Analytics. Repeat with Global Privacy Control enabled and verify that the browser sends no analytics request.
 
 [Published with GitHub Pages](https://offcrazyfreak.github.io/buildmore-hackathon/) from the `main` branch.
