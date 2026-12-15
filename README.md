@@ -1,4 +1,4 @@
-# BuildMore Hackathon 
+# BuildMore Hackathon
 
 A single animated hero for the BuildMore Hackathon: the letters are the only light source, embers stream out of them across the screen, letters spring away from the pointer and spray sparks when they move fast, and a press pulls every ember inward.
 
@@ -11,6 +11,14 @@ A single animated hero for the BuildMore Hackathon: the letters are the only lig
 
 ## Running locally
 
-The page loads `main.js` as a native ES module, which browsers refuse over `file://`, so serve the folder over HTTP: `python3 -m http.server`, then open `http://localhost:8000/`. No build step, no bundler, no npm packages. Google Fonts is the only external request.
+The page loads `main.js` as a native ES module, which browsers refuse over `file://`, so serve the folder over HTTP: `python3 -m http.server`, then open `http://localhost:8000/`. No build step, no bundler, no npm packages.
+
+## Visit counting
+
+`visit-count.js` prepares PostHog EU web analytics for the live site. It loads a fixed SDK version verified by the browser against a checksum. The public project token is blank until the privacy notice is published and a dedicated EU project with "Enable cookieless tracking" is ready. Both the developer preview and browsers with Global Privacy Control enabled skip analytics.
+
+Once enabled, the teaser sends one page view per load with the page path, referring site, browser, operating system and device type, along with PostHog's reporting identifiers. It drops query strings and fragments and skips interaction capture. PostHog uses the connection IP and the browser's full user-agent string to count unique visitors per day. It removes both inputs from the event before storage. Its server discards the IP before looking up location, so country and city reports will be empty. See [PostHog's cookieless tracking documentation](https://posthog.com/tutorials/cookieless-tracking).
+
+After activation, check Web Analytics for a page view from `buildmore.pingai.eu` and verify that the browser sends no analytics when Global Privacy Control is on.
 
 [Published with GitHub Pages](https://offcrazyfreak.github.io/buildmore-hackathon/) from the `main` branch.
