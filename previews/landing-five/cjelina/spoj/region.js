@@ -65,7 +65,7 @@ function layoutRegion(){
  })
  const panel=get('#prices')
  panel.style.setProperty('--u',unit+'px')
- panel.style.left=width/2+unit*.190+'px'
+ panel.style.left=width/2+unit*.025+'px'
  panel.style.top=height/2+unit*.076+'px'
 }
 function badge(group,x,y,amount){

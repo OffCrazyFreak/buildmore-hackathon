@@ -124,18 +124,18 @@ section,.screen{overscroll-behavior:contain}
  #videoWall .screen{font-size:clamp(14px,1.85vh,17px)}
 }
 #prices{
- right:auto;transform:translateY(-50%);width:calc(var(--u)*.30);
+ right:auto;transform:translateY(-50%);width:calc(var(--u)*.405);
  overflow:visible;max-height:none;padding:0;
- font-size:clamp(13px,calc(var(--u)*.022),24px);
+ font-size:clamp(13px,calc(var(--u)*.027),32px);
  line-height:1.35;text-shadow:0 2px 6px #07150b;
 }
-#prices:before{content:'';position:absolute;inset:-30% -55% -35% -37%;background:radial-gradient(ellipse,#07150bfa 15%,#07150bed 42%,#07150b99 58%,transparent 73%);z-index:-1}
-#prices h1{font-size:calc(var(--u)*.071);white-space:normal}
+#prices:before{content:'';position:absolute;inset:-26% -38% -29% -33%;background:radial-gradient(ellipse,#07150bfa 15%,#07150bf5 48%,#07150bbd 59%,transparent 73%);z-index:-1}
+#prices h1{font-size:calc(var(--u)*.093);white-space:normal}
 #prices h1 br{display:block}
 #prices .topic{font-size:1em;margin-bottom:.45em;font-weight:650}
 #prices p{color:#e0edea;margin:.65em 0 0}
 @media(max-width:600px),(max-height:550px){
- #prices{width:calc(var(--u)*.317);font-size:clamp(12px,calc(var(--u)*.035),15px);line-height:1.21}
+ #prices{width:calc(var(--u)*.415);font-size:clamp(12px,calc(var(--u)*.035),15px);line-height:1.21}
  #prices p{margin-top:.45em}
  #prices .topic{margin:0 0 .25em}
 }
@@ -629,7 +629,7 @@ function layoutRegion(){
  })
  const panel=get('#prices')
  panel.style.setProperty('--u',unit+'px')
- panel.style.left=width/2+unit*.190+'px'
+ panel.style.left=width/2+unit*.025+'px'
  panel.style.top=height/2+unit*.076+'px'
 }
 function badge(group,x,y,amount){
