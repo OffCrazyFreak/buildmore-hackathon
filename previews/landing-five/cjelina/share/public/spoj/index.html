@@ -414,6 +414,27 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
  #tourHeader button{transition:color .16s}
 }
+#tourArrows button{
+ position:fixed;
+ bottom:calc(16px + env(safe-area-inset-bottom));
+ z-index:7;
+ width:44px;
+ height:44px;
+ display:grid;
+ place-items:center;
+ padding:0;
+ background:#090c0ade;
+ border:1px solid var(--green);
+ color:var(--green);
+ box-shadow:0 3px 14px #0005;
+}
+#tourArrows button:first-child{left:max(14px,2vw,env(safe-area-inset-left))}
+#tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
+#tourArrows button:disabled{opacity:.42;cursor:default}
+#tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
+@media(min-width:761px){
+ #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
+}
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
 <main><header id="tourHeader" data-home data-compact>
@@ -432,6 +453,14 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   </nav>
  </div>
 </header>
+<div id="tourArrows" hidden>
+ <button type="button" aria-label="Prethodna sekcija">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+ </button>
+ <button type="button" aria-label="Sljedeća sekcija">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+ </button>
+</div>
 
 <canvas id="field" aria-hidden="true"></canvas><canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
 <div id="hero" class="opening">
@@ -1302,25 +1331,18 @@ function startCity(){
  if(location.protocol==='file:')start()
  else requestAnimationFrame(()=>setTimeout(start,0))
 }
-function enableTap(){
- const interactive='a,button,input,textarea,select,summary,label,form,[contenteditable],#tourHeader,#videoWall'
- let press
- window.addEventListener('pointerdown',event=>{
-  press=!document.querySelector('#menuToggle[aria-expanded=true]')&&event.isPrimary&&event.button===0&&!locked&&!event.target.closest(interactive)
-   ?{x:event.clientX,y:event.clientY,section:target}:null
- },true)
- window.addEventListener('pointermove',event=>{
-  if(press&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>10)press=null
- },true)
- window.addEventListener('pointercancel',()=>{press=null})
- window.addEventListener('click',event=>{
-  const origin=press
-  press=null
-  if(!origin||origin.section!==target||target>=4||locked||event.defaultPrevented)return
-  if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
-  if(event.target.closest(interactive)||!getSelection().isCollapsed)return
-  go(target+1)
- })
+function setupArrows(){
+ const arrows=get('#tourArrows')
+ const [previous,next]=arrows.querySelectorAll('button')
+ function move(delta){
+  if(!locked||delta===-direction)go(target+delta)
+ }
+ previous.onclick=()=>move(-1)
+ next.onclick=()=>move(1)
+ return function updateArrows(stop){
+  arrows.hidden=stop===0
+  next.disabled=stop===6
+ }
 }
 function setupHeader(){
  const header=get('#tourHeader')
@@ -1472,7 +1494,7 @@ function show(s,opacity){
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
 startCity()
-enableTap()
+const updateArrows=setupArrows()
 const updateHeader=setupHeader()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
@@ -1513,6 +1535,7 @@ function visit(i){
  direction=Math.sign(i-target)
  target=i
  updateHeader(i)
+ updateArrows(i)
  if(i>=4){
   document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
   document.querySelectorAll('#videoWall nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))

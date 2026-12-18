@@ -10,6 +10,9 @@ for(const width of [375,1440]){
  await main.waitFor()
  await main.evaluate(()=>window.cityReady)
  const tap=async(x,y)=>width===375?page.touchscreen.tap(x,y):page.mouse.click(x,y)
+ const arrows=f.locator('#tourArrows button')
+ const press=async el=>width===375?el.tap({timeout:4000}):el.click({timeout:4000})
+ assert.ok(await arrows.first().isHidden())
  for(const [i,id] of ['prices','ideas','plan','room'].entries()){
   if(i===1){
    await page.mouse.move(22,210)
@@ -19,6 +22,8 @@ for(const width of [375,1440]){
    assert.equal(await main.evaluate(()=>target),1)
   }
   await tap(35,140)
+  assert.equal(await main.evaluate(()=>target),i)
+  await press(i===0?f.locator('#scrollCue'):arrows.last())
   await f.locator('#'+id+':not([inert])').waitFor({timeout:4000})
   assert.equal(await main.evaluate(()=>target),i+1)
   await page.waitForTimeout(300)
@@ -28,6 +33,14 @@ for(const width of [375,1440]){
  assert.equal(await main.evaluate(()=>target),4)
  await f.locator('#videoWall nav button').nth(1).click()
  assert.equal(await main.evaluate(()=>target),5)
+ await press(arrows.last())
+ assert.equal(await main.evaluate(()=>target),6)
+ assert.ok(await arrows.last().isDisabled())
+ for(let i=5;i>=0;i--){
+  await press(arrows.first())
+  assert.equal(await main.evaluate(()=>target),i)
+ }
+ assert.ok(await arrows.first().isHidden())
  assert.deepEqual(errors,[])
  console.log(width,'ok')
  await page.close()
