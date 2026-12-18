@@ -107,6 +107,18 @@ export function buildHall(T,group){
  block(0,3.07,14.35,3.84,.12,2.75,0xc1c4cb)
  block(0,.01,14.4,3.8,.02,3.9,0x383a40)
  for(let i=0;i<78;i++)block(0,.022,12.5+i*.05,3.8,.004,.014,0x171f25)
+ // Batch static fixtures while keeping the responsive screen independently resizable.
+ for(const shape of [cube,round]){
+  const fixtures=scene.children.filter(m=>m!==frame&&m.geometry===shape&&m.material.isMeshLambertMaterial)
+  const batch=new T.InstancedMesh(shape,new T.MeshLambertMaterial(),fixtures.length)
+  fixtures.forEach((mesh,i)=>{
+   mesh.updateMatrix()
+   batch.setMatrixAt(i,mesh.matrix)
+   batch.setColorAt(i,mesh.material.color)
+   scene.remove(mesh)
+  })
+  scene.add(batch)
+ }
  return {frame,scene}
 }
 

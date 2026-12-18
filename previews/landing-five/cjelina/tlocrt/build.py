@@ -49,7 +49,6 @@ hybrid=change(hybrid,'camera.updateProjectionMatrix()', '''camera.fov=mix(38,360
  ambient.groundColor.set(0x927c97).lerp(new T.Color(0xe5dbce),door)
  ambient.intensity=mix(1.58,2.1,door)
  sun.intensity=mix(2.1,1.45,door)
- fer.userData.hall.scene.visible=close>.8
  if(step>=0)walk(camera,fer.userData.hall,step)
  camera.updateProjectionMatrix()''')
 hybrid=change(hybrid,'460+3050*approach','mix(2750,mobile?2050:1820,orbit)')
@@ -61,11 +60,10 @@ hybrid=change(hybrid,'Math.max(305,672/aspect)','Math.max(280,595/aspect)')
 hybrid=change(hybrid,'Math.max(470,320/aspect)','Math.max(425,285/aspect)')
 hybrid=change(hybrid,'mobile?0:.46*side','mobile?0:(.46-.09*(1-close))*side')
 hybrid=change(hybrid,'mobile?-.57*side','mobile?(-.42-.15*close)*side')
-hybrid=change(hybrid,'fer.userData.hall.scene.visible=close>.8','fer.userData.hall.scene.visible=door>.54')
-hybrid=change(hybrid,'renderer.render(scene,camera)','''for(const landmark of town.children)if(landmark.userData.landmark){
-  for(const part of landmark.children)if(part.userData.detail)part.visible=distance<1550
- }
- renderer.render(scene,camera)''')
+# All distances share the same geometry, including the first aerial frame.
+hybrid=hybrid[:hybrid.index(' town.visible=')]+hybrid[hybrid.index(' const pins='):]
+hybrid=hybrid[:hybrid.index('  // Window frames')]+"  const key=kind\n"+hybrid[hybrid.index('  const tile='):]
+hybrid=change(hybrid,"  mesh.userData.detail=tile.includes(':detail')","")
 hybrid=change(hybrid,'Math.min(1.5,devicePixelRatio,1680/w)','Math.min(1.5,devicePixelRatio,Math.sqrt(1500000/(w*h)))')
 subprocess.run([esbuild,'--bundle','--minify','--outfile=../spoj/scene.js'],cwd='tlocrt',input=hybrid,text=True,env={**os.environ,'NODE_PATH':str(modules)},check=True)
 combined=alternate.replace('boje/scene.js','spoj/scene.js').replace('boje/index.html','spoj/index.html').replace('BuildMore · Boje','BuildMore · Spoj')
