@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build More | Studentski AI hackathon na FER-u</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:55px}body{margin:0;background:#080b09;color:#f5f8f3;font:17px/1.5 Arial,sans-serif;--g:#83ff5c;--line:#ffffff26;--muted:#b3beb6;--title:Arial,sans-serif;--r:100px}
+main{background:#080b09;overflow:hidden;color:#f5f8f3}
+.wrap{width:min(88%,1280px);margin:auto}
+a,button{color:inherit;text-decoration:none;cursor:pointer}button,input{font:inherit}button{background:none;border:none}a:hover{color:var(--g)}
+header,nav,.logo,.actions,.meta,aside{display:flex;align-items:center;gap:28px}
+header{height:88px;justify-content:space-between;border-bottom:1px solid var(--line);font-size:15px}
+.logo{gap:10px;font-weight:800;letter-spacing:-1px;font-size:22px}
+.logo svg{width:37px;fill:var(--g)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:28px;padding:15px 26px;background:var(--g);border-radius:var(--r);color:#071206;font-weight:bold;transition:.2s}
+.cta:hover{background:white;color:black;transform:translateY(-2px)}
+.cta:after{content:"↗";font:22px/1 Arial}
+header .cta{padding:10px 19px;gap:13px;background:transparent;color:var(--g);border:1px solid var(--g)}
+.hero{display:flex;align-items:center;position:relative;padding:clamp(54px,6vw,92px) 0}
+.intro{z-index:1;position:relative;width:52%}
+small,.tag,time,aside,.num,.stamp{font: bold 13px/1.5 'Courier New',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--g)}
+.tag{display:flex;align-items:center;gap:10px}
+.tag:before{content:'';width:8px;height:8px;background:var(--g);border-radius:100%;box-shadow:0 0 14px var(--g)}
+h1,h2,h3,p{margin:0}
+h1{font:900 min(12.2vw,178px)/.82 var(--title);letter-spacing:-.088em;margin:28px 0 30px -.052em}
+h1 span{display:block;color:var(--g)}
+.intro p{max-width:455px;font-size:clamp(17px,1.5vw,22px);line-height:1.42;letter-spacing:-.02em;color:#d0d6d1}
+.actions{margin-top:32px;font-size:16px}
+.art{width:60%;aspect-ratio:1;position:absolute;right:-6%;display:grid;place-items:center;background:radial-gradient(closest-side,#24672352,transparent);pointer-events:none}
+canvas{width:100%;height:100%;position:absolute}
+.meta{border-block:1px solid var(--line);justify-content:space-between;padding:27px 0;gap:14px}
+.meta div{display:grid;gap:4px;font-size:clamp(16px,1.65vw,24px);letter-spacing:-.04em;font-weight:bold}
+section{padding:80px 0;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:40% 1fr;gap:6%}
+h2{font: bold clamp(38px,4.7vw,74px)/1 var(--title);letter-spacing:-.065em;margin:14px 0 26px}
+p{color:var(--muted);max-width:60ch}p+p{margin-top:18px}
+.copy{font-size:clamp(19px,1.8vw,26px);letter-spacing:-.025em}
+.copy p:first-child{color:inherit}
+article{border-top:1px solid var(--line);display:grid;grid-template-columns:32% auto;padding:30px 0;gap:4%}
+h3{font-size:30px;letter-spacing:-.04em}
+.row{display:grid;grid-template-columns:32% auto;gap:4%;padding:12px 0}
+time{letter-spacing:0;font-size:15px}
+#kontakt{margin-top:46px}#kontakt a{color:var(--g);text-decoration:underline;text-underline-offset:5px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:22px 15px}
+label{min-width:0;font-size:15px}input{display:block;background:#ffffff08;color:inherit;width:100%;padding:14px;border:1px solid #ffffff47;border-radius:min(10px,var(--r));margin-top:7px}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+form p,form button{grid-column:1/-1}form p{font-size:14px}
+footer{padding:35px 0 45px;display:flex;justify-content:space-between}
+aside{position:sticky;top:0;justify-content:center;z-index:10;gap:3px;background:#1a1e1b;color:white;padding:6px;border:1px solid #ffffff40;border-radius:0;border-width:0 0 1px}
+aside span{margin:0 12px;font-size:11px}
+aside button{width:37px;height:37px;border-radius:50%}aside button:hover{background:#ffffff20}button[aria-pressed=true]{background:var(--g);color:#080b09}
+.ticket,.terminal{display:none}
+.v2{--g:#c4ff24;--r:0px;--title:Impact,'Liberation Sans Narrow',Arial,sans-serif}
+.v2 .hero{flex-direction:row-reverse;justify-content:space-between}
+.v2 .art{position:relative;right:auto;width:41%;background:repeating-radial-gradient(circle,#9ebf391f 0 1px,transparent 2px 12px)}
+.v2 canvas,.v3 canvas{display:none}
+.v2 h1{text-transform:uppercase;font-size:min(10.8vw,155px);letter-spacing:-.065em}
+.v2 .ticket{display:block;width:68%;transform:rotate(-10deg);color:#101509;background:var(--g);padding:9% 6%;font:bold clamp(11px,1.15vw,17px)/1.7 monospace;clip-path:polygon(0 0,100% 0,100% 69%,96% 72%,100% 75%,100% 100%,0 100%,0 75%,4% 72%,0 69%)}
+.ticket b{font:900 min(5vw,68px)/1 Arial;letter-spacing:-.08em}.bars{margin-top:16%;height:65px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 9px,transparent 9px 10px,#111 10px 11px,transparent 11px 15px)}
+.v2 .meta{background:var(--g);color:#101509;padding:25px}.v2 small{color:inherit}
+.v3{--g:#46ff95;--title:monospace;--r:5px;font-family:monospace}
+.v3 main{background:linear-gradient(#04130cc9,#04130cfa),radial-gradient(#58ff973b 1px,transparent 1px) 0 0/14px 14px}
+.v3 h1{font-size:min(10vw,148px);line-height:.98}.v3 h1 span:after{content:"_"}
+.v3 .art{width:46%;right:0}
+.v3 .terminal{display:block;width:100%;border:1px solid #46ff9570;background:#06100d;box-shadow:12px 12px #46ff9517;color:var(--g);font:clamp(12px,1.3vw,19px)/1.5 monospace;padding:6%}
+.terminal pre{text-align:center;font:bold min(2.4vw,36px)/1 monospace;text-shadow:0 0 18px #42ff9270}
+.v3 article,.v5 article{display:block}.v3 article h3,.v5 article h3{margin-bottom:20px}
+.v4{--g:#a0fbd1;--title:Georgia,serif}
+.v4 main{background:linear-gradient(#05221f,#071211 40%)}
+.v4 .intro{width:100%;text-align:center}.v4 .hero{padding:95px 0 185px;isolation:isolate}
+.v4 h1{font-weight:400;font-size:min(13vw,186px);letter-spacing:-.075em}
+.v4 h1 span{display:inline;font-style:italic}.v4 .tag,.v4 .actions{justify-content:center}.v4 .intro p{margin:auto}
+.v4 .art{inset:auto -10% 0;width:120%;height:100%;background:none;z-index:-1}
+.v4 .split{display:block;text-align:center}.v4 .copy,.v4 form{max-width:680px;margin:36px auto 0}.v4 form{text-align:left}
+.v5{--g:#afff68;--r:12px}
+.v5 .hero{background:var(--g);color:#10170d;border-radius:28px;margin:32px 0;padding:5%;overflow:hidden}
+.v5 .tag,.v5 .intro p,.v5 h1 span{color:inherit}.v5 .tag:before,.v5 .hero .cta{background:#10170d;color:#fff}
+.v5 h1{font-size:min(10vw,147px)}.v5 .art{background:none;width:52%;right:-2%}
+.v5 .meta{border:0}.v5 .meta div{background:#1b2419;padding:22px;border-radius:16px;flex:1}
+@media(min-width:721px){.v1 .intro p{width:90%}}@media(max-width:950px){.actions{gap:14px;font-size:14px}.cta{padding:13px 18px;gap:12px}.row{display:block}.meta{display:grid;grid-template-columns:1fr 1fr}.split{grid-template-columns:36% auto}nav{gap:15px}}
+@media(max-width:720px){
+header{height:68px}nav{display:none}.logo{font-size:19px;gap:6px}.logo svg{width:28px}header .cta{font-size:13px;padding:8px 12px}
+.hero,.v2 .hero{flex-direction:column;padding:38px 0 6px}.intro{width:100%}h1,.v2 h1,.v3 h1,.v5 h1{font-size:23vw;margin:22px 0}.v2 h1,.v5 h1{font-size:19vw}
+.art,.v2 .art,.v3 .art,.v5 .art{position:relative;width:100%;right:auto}
+.art{margin:-3% 0 -7%;width:112%}.v2 .art,.v3 .art{margin:12px 0}.v2 .ticket{font-size:3vw}.ticket b{font-size:10vw}.bars{height:42px}
+.v3 .terminal{font-size:3.4vw}.terminal pre{font-size:5.1vw}
+.v4 .hero{padding:75px 0 145px}.v4 .art{position:absolute;margin:0}.v4 h1{font-size:23vw}.v4 h1 span{display:block}
+.v5 .hero{padding:7% 5% 0}.v5 .art{margin:0}.v5 .meta div,.v2 .meta{padding:12px}
+.actions{margin-top:22px;flex-wrap:wrap}.meta{gap:18px 8px}.meta div{font-size:15px}small,.tag{font-size:11px}
+section{padding:44px 0}.split,article,form{display:block}label{display:block;margin-bottom:16px}form{margin-top:35px}form p{margin-bottom:16px}article{padding:22px 0}h3{font-size:25px}aside span{margin:0 6px}aside button{width:33px;height:33px}footer{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.v1 canvas{animation:float 7s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-2%) rotate(5deg)}}}
+</style></head>
+<body class="v1"><aside aria-label="Odaberi izgled"><span>Verzija</span></aside>
+<main id="vrh"><div class="wrap">
+<header><a class="logo" href="#vrh"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M0 32V13L12 1v19zm14 0V13L26 1v19zm14 0V13L40 1v19z"/></svg>Build More</a>
+<nav><a href="#o">O hackathonu</a><a href="#program">Raspored</a><a href="#kontakt">Kontakt</a></nav><a class="cta" href="#prijava">Prijavi se</a></header>
+<div class="hero">
+<div class="intro"><div class="tag">Studentski AI hackathon</div>
+<h1>Build <span>More</span></h1>
+<p>Što možeš izgraditi u tri dana uz AI agente? Iskoristi otvorene podatke o cijenama i pokaži nam svoje rješenje na FER-u.</p>
+<div class="actions"><a class="cta" href="#prijava">Prijavi se</a><a href="#program">Pogledaj raspored ↓</a></div></div>
+<div class="art" aria-hidden="true"><canvas width="1300" height="1300"></canvas>
+<div class="ticket">FER / ZAGREB<br><b>BUILD<br>MORE</b><hr>OTVORENE CIJENE<br>15.01. DO 17.01.2027.<br>80 STUDENATA<div class="bars"></div>1 5 0 1 2 0 2 7</div>
+<div class="terminal">● ● ● &nbsp; build-more.sh<hr><br>$ pokreni agenta<pre>     ▄█▄
+  ▄▄▄▄█▄▄▄▄
+ ███████████
+██  ▀  ▀  ███
+██  █  █  ███
+ ███████████
+  ▀█▀   ▀█▀ </pre>&gt; Podaci o cijenama učitani.<br>&gt; Što gradimo? ▉</div></div></div>
+<div class="meta"><div><small>Datum</small>15. do 17.01.2027.</div><div><small>Lokacija</small>FER, Zagreb</div><div><small>Sudionici</small>80 studenata</div><div><small>Tema</small>Otvorene cijene</div></div>
+<section class="split" id="o"><div><small>01 / Izazov</small><h2>Što je<br>Build More?</h2></div>
+<div class="copy"><p>Koliko možeš uštedjeti ako istu košaricu kupiš u drugoj trgovini? Kako prepoznati kad je popust stvaran?</p><p>Odaberi pitanje koje te zanima i napravi alat koji na njega odgovara. U petak kreni od otvorenih podataka o cijenama, a u nedjelju pokaži što radi.</p><p>Isprobaj što možeš prepustiti AI agentu. Daj mu da poveže cjenike, napiše kod ili pronađe grešku. Provjeri gdje zapinje i koliko dalje zajedno možete stići u jednom vikendu.</p></div></section>
+<section id="program"><small>02 / Program</small><h2>Raspored</h2>
+<article><div><h3>Petak</h3><small>15.01.2027.</small></div><div>
+<div class="row"><time>15:00 do 17:00</time><div>Otvaranje i govori partnera<p>FER, dvorana B5</p></div></div>
+<div class="row"><time>17:00 do 21:00</time><div>Rad na rješenju<p>FER, A201 i A202 ili od kuće</p></div></div></div></article>
+<article><div><h3>Subota</h3><small>16.01.2027.</small></div><div><div class="row"><time>Cijeli dan</time><div>Rad na rješenju<p>Radi od kuće ili dođi na FER. Dvorane A201 i A202 otvorene su od 12:00 do 21:00.</p></div></div></div></article>
+<article><div><h3>Nedjelja</h3><small>17.01.2027.</small></div><div>
+<div class="row"><time>Do 12:00</time><div>Predaja rješenja<p>Predaj kod i videoprezentaciju rješenja u trajanju do dvije minute.</p></div></div>
+<div class="row"><time>Od 18:00</time><div>Finale na FER-u u dvorani B5<p>Finalisti predstavljaju rješenja. Slijede proglašenje pobjednika, dodjela nagrada i zatvaranje hackathona.</p></div></div></div></article></section>
+<section class="split" id="prijava"><div><small>03 / Prijava</small><h2>Prijavi se</h2><div id="kontakt">Kontakt<br>Jakov Jakovac<br><a href="mailto:jakovac01@gmail.com">jakovac01@gmail.com</a></div></div>
+<form><label>Ime<input name="ime" autocomplete="given-name" required pattern=".*\S.*"></label><label>Prezime<input name="prezime" autocomplete="family-name" required pattern=".*\S.*"></label><label>E-mail<input type="email" name="email" autocomplete="email" required></label><label>Fakultet<input name="fakultet" autocomplete="organization" required pattern=".*\S.*"></label>
+<p>Prijavu šalješ e-mailom. Otvori nacrt, provjeri podatke i pošalji poruku u svojoj aplikaciji za e-mail.</p><button class="cta">Otvori prijavu u e-mailu</button><p role="status"></p></form></section>
+<footer>Build More © 2027<a href="#vrh">Na vrh ↑</a></footer>
+</div></main>
+<script>
+const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
+const {sin,cos,PI}=Math;
+function point(t){
+ const r=315+145*cos(3*t);
+ return [r*cos(2*t+.45),r*sin(2*t+.45),180*sin(3*t)];
+}
+function knot(){
+ const dots=[];
+ for(let i=0;i<910;i++){
+  const t=i*2*PI/910,[x,y,z]=point(t),[a,b,c]=point(t+.001);
+  const u=Math.atan2(b-y,a-x),v=Math.atan2(c-z,Math.hypot(a-x,b-y));
+  for(let j=0;j<110;j++){
+   const f=j*PI/55+t*2,R=135+9*sin(7*f+12*t),p=R*cos(f),q=R*sin(f);
+   const X=x-p*sin(u)-q*sin(v)*cos(u),Y=y+p*cos(u)-q*sin(v)*sin(u),Z=z+q*cos(v);
+   dots.push([X+650,Y+650,Z,cos(f)*sin(u)-sin(f)*sin(v)*sin(u)+sin(f)*cos(v)]);
+  }
+ }
+ dots.sort((a,b)=>a[2]-b[2]);
+ for(const [x,y,z,l] of dots){
+  const k=Math.max(0,Math.min(1,.44+z/750+l*.29));
+  ctx.fillStyle="hsl("+(142-46*k)+" 99% "+(6+k*k*70)+"%)";
+  ctx.fillRect(x,y,3.8,3.8);
+ }
+}
+function terrain(){
+ for(let i=0;i<90;i++){
+  ctx.beginPath();
+  for(let x=0;x<=1300;x+=3){
+   const y=935+i*5+sin(x/90+i*.06)*65+cos(x/170-i*.03)*60-360*Math.pow(Math.abs(x-650)/650,2);
+   ctx.lineTo(x,y);
+  }
+  ctx.fillStyle="#05201c";ctx.strokeStyle="rgba(113,255,190,"+(.8-i*.007)+")";
+  ctx.lineWidth=1.6;ctx.stroke();ctx.lineTo(1300,1400);ctx.lineTo(0,1400);ctx.fill();
+ }
+}
+function blocks(){
+ ctx.translate(650,680);
+ for(let i=0;i<7;i++)for(let j=0;j<7;j++){
+  const x=(i-j)*80,y=(i+j-6)*46+260,h=85+370*Math.pow(cos((i+j)*.5),2)+90*sin(i-j);
+  for(const [side,color] of [[1,"#33552a"],[-1,"#0a1508"]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+side*76,y-44);ctx.lineTo(x+side*76,y-44-h);ctx.lineTo(x,y-h);ctx.fill();
+  }
+  ctx.fillStyle="#e0ffc0";ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+76,y-h-44);ctx.lineTo(x,y-h-88);ctx.lineTo(x-76,y-h-44);ctx.fill();
+ }
+}
+const names=["Čvor","Ulaznica","Terminal","Obzor","Blokovi"];
+const buttons=names.map((name,i)=>{
+ const button=document.createElement("button");
+ button.textContent=i+1;button.title=name;button.setAttribute("aria-label",(i+1)+". "+name);
+ button.onclick=()=>choose(i);
+ document.querySelector("aside").append(button);
+ return button;
+});
+function choose(i){
+ document.body.className="v"+(i+1);
+ buttons.forEach((button,j)=>button.setAttribute("aria-pressed",i===j));
+ ctx.resetTransform();ctx.clearRect(0,0,1300,1300);
+ if(i===0)knot();
+ if(i===3)terrain();
+ if(i===4)blocks();
+}
+choose(0);
+document.addEventListener("keydown",event=>{
+ if(!event.target.closest("form")&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&/^[1-5]$/.test(event.key))choose(Number(event.key)-1);
+});
+document.querySelector("form").onsubmit=event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const body=Array.from(form.querySelectorAll("label"),label=>label.textContent+": "+label.querySelector("input").value.trim()).join("\r\n");
+ form.querySelector("[role=status]").textContent="Ako se nacrt ne otvori, pošalji ime, prezime, e-mail i fakultet na jakovac01@gmail.com.";
+ location.href="mailto:jakovac01@gmail.com?subject=Prijava%20za%20Build%20More&body="+encodeURIComponent(body);
+};
+</script></body></html>

@@ -1,0 +1,25 @@
+#shade {
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:0;
+ background:radial-gradient(ellipse 42% 84% at 79% 48%, #061108f7 20%, #061108eb 54%, #061108ce 68%, #06110870 82%, transparent 100%);
+}
+#plan {text-shadow:0 1px 5px #061108}
+#plan p,#plan dd {color:#dae9ee}
+#credit {background:#0a1b0ccc;padding:4px 8px;border-radius:6px;color:#e3f3f4}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #shade {background:radial-gradient(ellipse 120% 55% at 49% 70%, #061108fa 28%, #061108ee 58%, #061108cb 70%, #06110865 85%, transparent)}
+}
+#ideas {text-shadow:0 1px 5px #061108;font-size:clamp(15px,min(1.35vw,2.1vh),21px)}
+#ideas h2 {font-size:clamp(42px,min(6vw,10vh),112px)}
+#ideas p {margin-top:.85em}
+#ideas ul {margin-top:1.15em}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #ideas {top:37%;max-height:55%;font-size:clamp(13px,1.8vh,18px)}
+ #ideas h2 {font-size:clamp(30px,8.5vw,58px)}
+ #ideas p,#ideas ul {margin-top:.75em}
+ #ideas li {padding:.45em 0}
+}
+#orbit {position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:31.5% 48%;pointer-events:none}
+@media(max-aspect-ratio:1/1){#orbit{object-position:50% 29%}}

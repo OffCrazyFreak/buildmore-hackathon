@@ -1,0 +1,18 @@
+<div class="window pass"><div class="windowbar"><strong>BuildMore</strong><span>Proba · <output id="step">01 / 03</output></span></div>
+<div class="inner"><p class="note">Prijave još nisu otvorene. Proba ništa ne šalje ni sprema.</p>
+<form autocomplete="off"><div class="stage"><h3>Tvoj studij</h3>
+<label>Ime i prezime<input required name="ime" maxlength="100" pattern=".*\S.*"></label>
+<label>Studentska e-adresa<input required type="email" name="email"></label>
+<label>Fakultet ili visoko učilište<input required name="faks" pattern=".*\S.*"></label>
+</div><div class="stage" hidden><h3>Tvoj vikend</h3><label>Kako sudjeluješ?<select name="broj"><option value="1">Samostalno</option><option value="2">Tim od 2 člana</option><option value="3">Tim od 3 člana</option><option value="4">Tim od 4 člana</option></select></label>
+<label hidden id="team">Naziv tima<input name="tim" pattern=".*\S.*"></label>
+<fieldset><legend>Kada planiraš doći na FER?</legend><div class="checks"><label><input type="checkbox">Petak</label><label><input type="checkbox">Subota</label><label><input type="checkbox">Nedjelja</label></div><small>Označi dane zbog popisa za ulazak. Finale je uživo.</small></fieldset>
+</div><div class="stage" hidden><h3>Tvoja ideja</h3><label>Što želiš isprobati? (do pet rečenica)<textarea rows="3" maxlength="600" required></textarea></label>
+<label class="check"><input type="checkbox" required>Prihvaćam nacrt <a href="#pravila">pravilnika</a>.</label>
+<label class="check"><input type="checkbox" required>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema nacrtu <a href="#privatnost">obavijesti o privatnosti</a>.</label>
+
+</div>
+<div class="stage" hidden><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output></div>
+<div class="controls"><button type="button" id="back" hidden>Natrag</button><button type="submit" class="cta">Dalje</button></div></form></div></div>
+<details id="pravila"><summary>Pravilnik · nacrt</summary><p>Sudjeluju studenti, samostalno ili u timovima do četiri člana. Predaj vlastiti rad, navedi izvore i poštuj licence korištenog koda. Organizator odlučuje koje će doprinose uključiti u projekt. Predaja ne jamči objavu rješenja. Uvjeti korištenja predanog koda još se usuglašavaju.</p></details>
+<details id="privatnost"><summary>Privatnost i GDPR · nacrt</summary><p>Voditelj obrade je Jakov Jakovac. Za organizaciju sudjelovanja predviđeni su kontakt, podaci o studiju, timu i dolasku. FER treba popis osoba za ulazak vikendom. Rok čuvanja i uvjeti obrade bit će objavljeni prije otvaranja prijava.</p><p>Za pitanja o svojim podacima javi se organizatoru. Ovaj ogledni obrazac podatke drži samo na otvorenoj stranici.</p></details>

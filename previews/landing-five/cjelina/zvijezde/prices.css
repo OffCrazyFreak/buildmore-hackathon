@@ -1,0 +1,23 @@
+.city-prices{position:fixed;z-index:5;pointer-events:none;aspect-ratio:600/540;container-type:inline-size;visibility:hidden;opacity:0}
+.city-prices.ready{visibility:visible;opacity:1}
+.city-prices .land,.city-prices .leaders{position:absolute;inset:0;width:100%;height:100%}
+.city-prices .leaders{stroke:#b2ffb6ab;stroke-width:1}
+.city-prices .city{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;padding:0;border-radius:50%;filter:drop-shadow(0 0 3px #adff65) drop-shadow(0 0 6px #9fff62)}
+.city-prices.ready .city:enabled{pointer-events:auto}
+.city-prices .city:before{content:'';position:absolute;inset:2px 3px;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 35%);background:#fffde5}
+.city-prices .city.lit:before{inset:0 1px}
+.city-prices .city[aria-pressed=true]:before{background:#ffde87}
+.city-prices .city:hover,.city-prices .city:focus-visible{outline:1px solid #d5ffb6;outline-offset:1px}
+.city-prices .quote{position:absolute;z-index:2;display:grid;gap:3px;white-space:nowrap;line-height:1.15;padding:.48em .78em;font-size:clamp(11px,2.1cqw,15px);border:1px solid #90f4c161;border-radius:13px;background:linear-gradient(130deg,#133a34f7,#041716f5);box-shadow:0 0 16px #71ffab17;color:#e3fff8}
+.city-prices .quote[hidden]{display:none}
+.city-prices b{font-size:1.22em;color:var(--lime);font-variant-numeric:tabular-nums}
+.city-prices [aria-pressed=true]+.quote{border-color:#ffde87}
+.city-prices [aria-pressed=true]+.quote b{color:#ffde87}
+.city-prices .legend{position:absolute;left:66%;top:51%;width:34%;font-size:clamp(11px,2cqw,15px);color:#c4dfd4;line-height:1.35}
+.city-prices .product{font:400 clamp(18px,4cqw,34px)/1.15 Display,Arial;letter-spacing:-.03em;color:var(--lime);margin-bottom:4px}
+.city-prices .hint{display:block;position:absolute;bottom:9%;left:4%;font-size:clamp(11px,2cqw,15px);color:#baddca}
+@media(max-width:900px),(hover:none),(pointer:coarse){
+.city-prices .city:not(.lit),.city-prices .hint{display:none}
+.city-prices .quote{font-size:clamp(10px,2.95cqw,13px);padding:.38em .6em;border-radius:10px}
+.city-prices .city{width:12px;height:12px}
+}

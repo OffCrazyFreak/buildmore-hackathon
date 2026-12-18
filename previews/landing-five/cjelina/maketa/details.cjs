@@ -1,0 +1,17 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox']});
+const p=await browser.newPage({viewport:{width:1440,height:940},reducedMotion:'reduce'})
+p.on('pageerror',e=>console.log(e.message))
+await p.goto('http://127.0.0.1:8743/jutro/')
+const stage=p.locator('.fer-stage')
+await stage.scrollIntoViewIfNeeded()
+await p.locator('.fer-world.live').waitFor()
+await p.waitForTimeout(500)
+await p.locator('.fer-pin').last().click()
+await p.waitForTimeout(400)
+await stage.screenshot({path:'detail.png'})
+await p.locator('[data-view=home]').click()
+await p.setViewportSize({width:375,height:812})
+await p.waitForTimeout(500)
+await stage.screenshot({path:'mobile.png'})
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

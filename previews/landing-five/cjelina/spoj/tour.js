@@ -1,0 +1,227 @@
+const get=s=>document.querySelector(s),ctx=get('#sky').getContext('2d')
+const clamp=x=>Math.min(1,Math.max(0,x))
+function ease(t){t=clamp(t);return t*t*(3-2*t)}
+const mix=(a,b,t)=>a+(b-a)*t
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let finished=-1000,width,height,mobile,pixels=[],target=0,pos=0,frame,locked=false
+const coast=outline.slice()
+for(const list of [coast])for(let i=list.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1))
+ ;[list[i],list[j]]=[list[j],list[i]]
+}
+let seed=1127
+for(let i=region.pins.length-1;i>0;i--){
+ seed=seed*16807%2147483647
+ const j=seed%(i+1)
+ ;[region.pins[i],region.pins[j]]=[region.pins[j],region.pins[i]]
+}
+const paths=Array.from({length:Math.max(coast.length,4200)},()=>[Math.random()-.5,Math.random()-.5,Math.random()*.24])
+let direction=0,fill=0,angle=0,lastOrbit=0
+function prepare(){
+ width=innerWidth;height=innerHeight
+ mobile=matchMedia('(max-width:800px),(max-aspect-ratio:1/1)').matches
+ const ratio=Math.min(2,devicePixelRatio)
+ ctx.canvas.width=width*ratio;ctx.canvas.height=height*ratio
+ ctx.scale(ratio,ratio)
+ ctx.textBaseline='middle';ctx.textAlign='center'
+ const heading=get('#hero h1')
+ ctx.font=getComputedStyle(heading).fontSize+' Flight'
+ ctx.fillStyle='#f5fff0'
+ for(const letter of heading.querySelectorAll('.letter')){
+  const bounds=letter.getBoundingClientRect()
+  ctx.fillText(letter.textContent,bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+ }
+ const w=ctx.canvas.width,data=ctx.getImageData(0,0,w,ctx.canvas.height).data
+ pixels=[]
+ const step=Math.max(1,Math.floor(w/520))
+ for(let x=0;x<w;x+=step)for(let y=0;y<ctx.canvas.height;y+=step)
+ if(data[4*(y*w+x)+3]>170)pixels.push([x/ratio,y/ratio])
+ layoutRegion()
+ draw(pos)
+}
+function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function map(p){
+ ctx.clearRect(0,0,width,height)
+ const zoom=ease((p-1)/.35)
+ const [zx,zy]=region.fer
+ // One map unit spans 862 metres at FER. Match the first overhead frame.
+ const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
+ const k=scale*Math.pow(targetScale/scale,zoom)
+ const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
+ const cy=height/2-zy*k+scale*(zy+4)*(1-zoom)
+ geography(cx,cy,k,ease((p-.32)/.62))
+ ctx.fillStyle='#b6ff92'
+ if(p<=0)return
+ ctx.globalAlpha=ease(p*5)*(1-ease((p-.94)/.18))
+ const n=paths.length
+ for(let i=0;ctx.globalAlpha&&i<n;i++){
+  const [x,y]=pixels[Math.floor(i*pixels.length/n)]||[0,0]
+  const [a,b]=coast[Math.floor(i*coast.length/n)]
+  const [dx,dy,delay]=paths[i],u=ease((p-delay)/.76),arc=4*u*(1-u)
+  ctx.fillRect(mix(x,cx+a*k,u)+dx*width*.55*arc,mix(y,cy+b*k,u)+dy*height*.8*arc,mobile?1:1.55,mobile?1:1.55)
+ }
+ ctx.globalAlpha=1
+ const shown=ease((p-.78)/.22)*Math.max(fill,ease((p-1)/.08))
+ ctx.fillStyle='#ffc27e'
+ ctx.globalAlpha=.62*(1-ease((zoom-.5)/.4))
+ ctx.beginPath()
+ for(let i=0;ctx.globalAlpha&&i<region.pins.length*shown;i++){
+  const [x,y]=region.pins[i]
+  const px=cx+x*k,py=cy+y*k,r=Math.min(3,scale*.9+.35+zoom)
+  if(px< -3||py< -3||px>width+3||py>height+3)continue
+  ctx.moveTo(px+r,py);ctx.arc(px,py,r,0,Math.PI*2)
+ }
+ ctx.fill()
+ ctx.globalAlpha=1-ease(zoom*4)
+ if(ctx.globalAlpha)groups.forEach((g,i)=>{
+  const t=ease((shown-.75*i/groups.length)*4)
+  if(t)badge(g,cx+g.x*k,cy+g.y*k,t)
+ })
+ if(p<=1)return
+ ctx.globalAlpha=ease((p-1)/.055)*(1-ease((p-1.28)/.12))
+ const x=cx+zx*k,y=cy+zy*k
+ ctx.fillStyle='#53d636';dot(x,y,5)
+ ctx.strokeStyle='#53d636';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11+zoom*14,0,7);ctx.stroke()
+ ctx.font='bold '+(mobile?16:21)+'px system-ui'
+ ctx.lineWidth=5;ctx.strokeStyle='#071d28';ctx.strokeText('Zagreb',x,y-38);ctx.fillText('Zagreb',x,y-38)
+}
+function show(s,opacity){
+ const el=get(s)
+ el.style.opacity=opacity
+ el.inert=opacity<.95
+ el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
+}
+const orbitAt=prepareOrbit()
+let playingOrbit=false
+const forwardMs=2000
+const reverseMs=750
+const entrance=31/51
+function draw(p){
+ pos=p
+ show("#hero",1-ease(p*4))
+ window.setSparks(1-ease(p/.74))
+ const rise=ease((p-1.31)/.08),orbit=ease((p-1.34)/.66),side=ease((p-1.50)/.50)
+ const close=ease(p-2),door=ease((p-3)/entrance),step=(p-3-entrance)/(1-entrance)
+ show('#sky',1-rise)
+ if(p<1.39){ctx.save();map(p);ctx.restore()}
+ show('#prices',ease((p-.61)/.39)*(1-ease((p-1)/.09)))
+ playingOrbit=orbitAt?.(p)??false
+ show('#world',rise>0&&!playingOrbit?1:0)
+ show('#credit',ease((p-.45)/.45)*(1-door))
+ if(p>1.31&&!playingOrbit){
+  const shift=side*(1-ease((p-3)/entrance))
+  window.fly(orbit,shift,close,door,mobile,angle*orbit,step)
+ }
+ const ideas=side*(1-ease((p-2)*3))
+ show('#ideas',ideas)
+ show('#pins',ease((p-2.85)/.15)*(1-ease((p-3)*6)))
+ const agenda=ease((p-2.6)/.4)*(1-ease((p-3)*4))
+ show('#plan',agenda)
+ get('#shade').style.opacity=ideas+agenda
+ show('#room',ease(step/.09))
+
+}
+function visit(i){
+ if(i===target)return
+ cancelAnimationFrame(frame)
+ const start=performance.now(),from=i===3&&pos>=4?4:pos
+ direction=Math.sign(i-target)
+ target=i
+ if(i>=4){
+  document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
+  document.querySelectorAll('nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
+  get('.screen').scrollTop=0
+ }
+ const span=Math.abs(i-from)
+ const skip=reduced.matches||span>1.01||Math.min(i,from)>=4
+ const duration=skip?0:(i<from?reverseMs:forwardMs)*span
+ const initial=fill
+ locked=!!duration
+ function tick(now){
+  const t=duration?clamp((now-start)/duration):1
+  fill=i===0?initial*(1-t):mix(initial,1,ease(t*6))
+  draw(mix(from,i,t))
+  if(t<1)frame=requestAnimationFrame(tick)
+  else {
+   locked=false
+   if(duration)finished=performance.now()
+   if(i===2&&!reduced.matches&&!playingOrbit){
+    lastOrbit=performance.now()
+    frame=requestAnimationFrame(circle)
+   }
+  }
+ }
+ if(duration)frame=requestAnimationFrame(tick);else tick(start)
+}
+function circle(now){
+ if(now-lastOrbit>=15&&!document.hidden){
+  angle=(angle+Math.min(now-lastOrbit,120)*.00014)%(Math.PI*2)
+  lastOrbit=now
+  window.fly(1,1,0,0,mobile,angle)
+ }
+ frame=requestAnimationFrame(circle)
+}
+function go(i){
+ if(i<0||i>6)return
+ window.scrollTo(0,i*innerHeight)
+ visit(i)
+}
+function advance(dir){
+ if((!locked||dir===-direction) && (dir<0||target<4))go(target>=4?3:target+dir)
+}
+function inner(el,dy){
+ const pane=el.closest('.screen,section')
+ return pane&&(dy<0?pane.scrollTop>1:pane.scrollHeight-pane.scrollTop-pane.clientHeight>2)
+}
+let last=-500,amount=0,used=false
+addEventListener('wheel',e=>{
+ if(e.ctrlKey||!e.deltaY)return
+ const now=e.timeStamp
+ if(now-last>150||Math.sign(amount)!==Math.sign(e.deltaY)){used=false;amount=0}
+ last=now
+ if(inner(e.target,e.deltaY)&&!locked){used=true;return}
+ e.preventDefault()
+ if(used||((locked||(e.deltaY>0&&now-finished<140&&target!==1))&&direction===Math.sign(e.deltaY))){used=true;return}
+ amount+=e.deltaY*(e.deltaMode?35:1)
+ if(Math.abs(amount)>=5){used=true;advance(Math.sign(amount))}
+},{passive:false})
+let touch
+addEventListener('touchstart',e=>{
+ touch=e.touches.length===1?{y:e.touches[0].clientY,native:null}:null
+},{passive:true})
+addEventListener('touchmove',e=>{
+ if(e.touches.length!==1)return
+ if(touch){
+  const dy=touch.y-e.touches[0].clientY
+  if(touch.native===null)touch.native=!locked&&inner(e.target,dy)
+  if(touch.native)return
+ }
+ e.preventDefault()
+},{passive:false})
+addEventListener('touchend',e=>{
+ if(!touch||touch.native)return
+ const dy=touch.y-e.changedTouches[0].clientY
+ if(Math.abs(dy)>32)advance(Math.sign(dy))
+ touch=null
+})
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,button,textarea,select,summary,a'))return
+ const dir=({ArrowDown:1,PageDown:1,' ':1,PageUp:-1,ArrowUp:-1})[e.key]
+ if(!dir)return
+ e.preventDefault()
+ if(!e.repeat)advance(dir)
+})
+document.querySelectorAll('nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
+addEventListener('scroll',()=>visit(Math.min(6,Math.floor((scrollY+.5)/innerHeight))))
+addEventListener('resize',()=>{prepare();go(target)})
+get('#scrollCue').onclick=()=>go(1)
+prepare()
+document.fonts.load('100px Flight').then(prepare)
+
+async function prepareCity(){
+ await mapReady
+ if(pos>1.3||document.hidden||orbitAt)return
+ window.fly(0,0,0,0,mobile,0)
+}
+if('requestIdleCallback' in window)requestIdleCallback(prepareCity,{timeout:900})
+else setTimeout(prepareCity,200)

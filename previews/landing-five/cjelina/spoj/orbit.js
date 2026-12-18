@@ -1,0 +1,70 @@
+// Machines without a graphics driver can play the same camera path as a local video.
+function prepareOrbit(){
+ const canvas=get('#world')
+ const gl=canvas.getContext('webgl2')
+ const info=gl?.getExtension('WEBGL_debug_renderer_info')
+ const software=!gl||info&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+ if(!software||reduced.matches)return null
+ const video=document.createElement('video')
+ if(!video.canPlayType('video/webm; codecs="vp9"'))return null
+ video.muted=true
+ video.playsInline=true
+ video.preload='auto'
+ video.setAttribute('aria-hidden','true')
+ video.id='orbit'
+ canvas.after(video)
+ const lead=40/30
+ let active=false,failed=false,source=''
+ let clip
+ async function resize(){
+  const file=matchMedia('(max-aspect-ratio:1/1)').matches?'orbit-576.webm':'orbit-1344.webm'
+  if(source===file)return
+  source=file
+  // The local static server has no byte ranges. A blob allows seeking past the introduction on each loop.
+  if(location.protocol==='file:'){video.src=file;return}
+  try{
+   const response=await fetch(file)
+   if(!response.ok)throw Error(response.status)
+   const data=await response.blob()
+   if(source!==file)return
+   if(clip)URL.revokeObjectURL(clip)
+   clip=URL.createObjectURL(data)
+   video.src=clip
+   if(active)play()
+  }catch{if(source===file)fail()}
+ }
+ resize()
+ window.addEventListener('resize',resize)
+ function fail(){
+  failed=true
+  video.hidden=true
+  if(active)draw(pos)
+ }
+ function play(){
+  video.play().catch(error=>{if(error.name!=='AbortError')fail()})
+ }
+ video.addEventListener('error',fail)
+ video.addEventListener('ended',()=>{
+  if(!active)return
+  video.currentTime=lead
+  play()
+ })
+ video.hidden=true
+ return function orbitAt(p){
+  const show=p>1.31&&p<=2&&!failed&&!reduced.matches
+  if(show&&!active&&video.readyState<2)return false
+  if(show!==active){
+   active=show
+   video.hidden=!show
+   if(show){
+    if(p===2&&video.currentTime<lead)video.currentTime=lead
+    play()
+   }else{
+    video.pause()
+    angle=Math.max(0,video.currentTime-lead)*Math.PI*2/45
+    if(p<=1.31)video.currentTime=0
+   }
+  }
+  return active
+ }
+}

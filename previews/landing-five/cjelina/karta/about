@@ -1,0 +1,11 @@
+<section id="izazov" class="story block">
+<div class="photo">
+<div class="label">01 &nbsp; / &nbsp; Studentski hackathon</div>
+<h2>Što ti se čini<br><em>preveliko</em> za<br>jedan vikend?</h2>
+<div class="focus" aria-hidden="true">+</div><div class="ticks" aria-hidden="true"></div></div>
+<div class="storycopy"><h3>U petak dođi s pitanjem.<br>U nedjelju pokaži što radi.</h3>
+<p>BuildMore je studentsko natjecanje u programiranju. Na FER-u očekujemo oko 80 studenata. Imaš tri dana da uz AI agente napraviš nešto za što ti inače treba cijeli tim.</p>
+<p>Što ako do ručka prođeš kroz tri uloge? Odaberi jednu i vidi kako bi to izgledalo.</p>
+<div class="roles"><button aria-pressed="true">Analiza</button><button aria-pressed="false">Dizajn</button><button aria-pressed="false">Kod</button></div>
+<p id="work" aria-live="polite">Pošalji agenta po cjenike. Kako ćeš provjeriti je li spojio dvije vrste kave samo zato što imaju slično ime?</p>
+</div></section>

@@ -1,0 +1,24 @@
+Samobor 16911
+Velika Gorica 30036
+Zaprešić 18768
+Sisak 27859
+Karlovac 41869
+Varaždin 36187
+Koprivnica 22262
+Bjelovar 24392
+Rijeka 107964
+Požega 16867
+Slavonski Brod 45005
+Zadar 67309
+Đakovo 16875
+Osijek 75535
+Šibenik 31115
+Vinkovci 28111
+Vukovar 22255
+Solin 20996
+Split 149830
+Pula 52220
+Dubrovnik 26922
+Čakovec 15078
+Sesvete 55313
+Zagreb 663592

@@ -1,0 +1,17 @@
+.sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 64%,#cfff91 0,#479c69 12%,#0d4036 32%,#031314 61%,#03090b 85%)}
+.sun{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);width:min(17vw,23vh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#fffed2,#c7ff70);box-shadow:0 0 55px #afff70}
+#hills{position:absolute;inset:0}
+.hero{flex-direction:column;justify-content:space-between;text-align:center;padding:clamp(110px,17svh,200px) 0 5vh}
+h1{font-size:min(14.8vw,20vh);letter-spacing:-.09em;margin:12px 0;color:#e8ffde;text-shadow:0 .02em #81b699,0 .04em #437561,0 .06em #0d432d,0 14px 28px #0007}
+.title [lang=en]{margin-top:26px}
+.base{display:flex;flex-direction:column;align-items:center;gap:22px}
+.meta{text-shadow:0 2px 6px black}
+section{min-height:110svh}
+#izazov .copy,#tema .copy{max-width:620px;margin-left:0}
+#izazov,#tema{background:linear-gradient(90deg,#02100ff5,#01120ccc 42%,transparent)}
+#raspored .copy{max-width:590px;margin-right:0}
+#raspored{background:linear-gradient(-90deg,#01130f,#01130fc9 48%,transparent)}
+.days{display:block}article h3{margin:0}
+#partneri,#faq,#prijava{background:#020b09db}
+@media(max-width:800px){.hero{padding-top:23svh}.sun{width:32vw}h1{font-size:17vw}.base{gap:15px}#izazov,#raspored,#tema{background:#030e0ac9}section{min-height:95svh}}
+.title{width:100%}
