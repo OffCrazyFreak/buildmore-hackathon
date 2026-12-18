@@ -14,6 +14,8 @@ for n in names:
   assert all(P(file).exists() for file in missing)
  (out/n).mkdir(exist_ok=True)
  shutil.copyfile(n+'/index.html',out/n/'index.html')
+shutil.copytree("spoj/assets",out/"spoj/assets",dirs_exist_ok=True)
+for script in ["scene.js","levels.js"]:shutil.copyfile("spoj/"+script,out/"spoj"/script)
 for file in P('spoj').glob('orbit-*.webm'):shutil.copyfile(file,out/'spoj'/file.name)
 for file in P('shots').glob('spoj-*.jpg'):shutil.copyfile(file,out/file.name)
 if legacy:(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{legacy}/* /:splat 302\n')

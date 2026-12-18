@@ -1,4 +1,5 @@
-const get=s=>document.querySelector(s),ctx=get('#sky').getContext('2d')
+const get=s=>document.querySelector(s)
+let ctx
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(t){t=clamp(t);return t*t*(3-2*t)}
 const mix=(a,b,t)=>a+(b-a)*t
@@ -18,24 +19,33 @@ for(let i=region.pins.length-1;i>0;i--){
 const paths=Array.from({length:Math.max(coast.length,4200)},()=>[Math.random()-.5,Math.random()-.5,Math.random()*.24])
 let direction=0,fill=0,angle=0,lastOrbit=0
 function prepare(){
+ ctx??=get('#sky').getContext('2d')
  width=innerWidth;height=innerHeight
  mobile=matchMedia('(max-width:800px),(max-aspect-ratio:1/1)').matches
  const ratio=Math.min(2,devicePixelRatio)
  ctx.canvas.width=width*ratio;ctx.canvas.height=height*ratio
  ctx.scale(ratio,ratio)
  ctx.textBaseline='middle';ctx.textAlign='center'
+ const mask=document.createElement('canvas')
+ const density=Math.min(1,600/width)
+ mask.width=Math.ceil(width*density)
+ mask.height=Math.ceil(height*density)
+ const brush=mask.getContext('2d',{willReadFrequently:true})
+ brush.scale(density,density)
+ brush.textAlign='center'
+ brush.textBaseline='middle'
  const heading=get('#hero h1')
- ctx.font=getComputedStyle(heading).fontSize+' Flight'
- ctx.fillStyle='#f5fff0'
+ brush.font=getComputedStyle(heading).fontSize+' Flight'
+ brush.fillStyle='#f5fff0'
  for(const letter of heading.querySelectorAll('.letter')){
   const bounds=letter.getBoundingClientRect()
-  ctx.fillText(letter.textContent,bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+  brush.fillText(letter.textContent,bounds.x+bounds.width/2,bounds.y+bounds.height/2)
  }
- const w=ctx.canvas.width,data=ctx.getImageData(0,0,w,ctx.canvas.height).data
+ const w=brush.canvas.width,data=brush.getImageData(0,0,w,brush.canvas.height).data
  pixels=[]
  const step=Math.max(1,Math.floor(w/520))
- for(let x=0;x<w;x+=step)for(let y=0;y<ctx.canvas.height;y+=step)
- if(data[4*(y*w+x)+3]>170)pixels.push([x/ratio,y/ratio])
+ for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
+ if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
  draw(pos)
 }
@@ -91,7 +101,10 @@ function show(s,opacity){
  el.inert=opacity<.95
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
-const orbitAt=prepareOrbit()
+startCity()
+enableTap()
+let orbitAt=null
+window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
 const forwardMs=2000
 const reverseMs=750
@@ -102,8 +115,8 @@ function draw(p){
  window.setSparks(1-ease(p/.74))
  const rise=ease((p-1.31)/.08),orbit=ease((p-1.34)/.66),side=ease((p-1.50)/.50)
  const close=ease(p-2),door=ease((p-3)/entrance),step=(p-3-entrance)/(1-entrance)
- show('#sky',1-rise)
- if(p<1.39){ctx.save();map(p);ctx.restore()}
+ show('#sky',p>0?1-rise:0)
+ if(ctx&&p>0&&p<1.39){ctx.save();map(p);ctx.restore()}
  show('#prices',ease((p-.61)/.39)*(1-ease((p-1)/.09)))
  playingOrbit=orbitAt?.(p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
@@ -214,14 +227,10 @@ addEventListener('keydown',e=>{
 document.querySelectorAll('nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
 addEventListener('scroll',()=>visit(Math.min(6,Math.floor((scrollY+.5)/innerHeight))))
 addEventListener('resize',()=>{prepare();go(target)})
-get('#scrollCue').onclick=()=>go(1)
-prepare()
-document.fonts.load('100px Flight').then(prepare)
+get('#scrollCue').onclick=()=>{if(!locked)go(1)}
+width=innerWidth
+height=innerHeight
+mobile=matchMedia('(max-width:800px),(max-aspect-ratio:1/1)').matches
+draw(0)
+document.fonts.load('100px Flight').then(()=>requestAnimationFrame(()=>setTimeout(prepare,0)))
 
-async function prepareCity(){
- await mapReady
- if(pos>1.3||document.hidden||orbitAt)return
- window.fly(0,0,0,0,mobile,0)
-}
-if('requestIdleCallback' in window)requestIdleCallback(prepareCity,{timeout:900})
-else setTimeout(prepareCity,200)

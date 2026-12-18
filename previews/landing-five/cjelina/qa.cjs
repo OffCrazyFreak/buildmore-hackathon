@@ -8,7 +8,7 @@ p.on('pageerror',e=>errors.add(n+' '+e.message))
 p.on('request',r=>{if(/^https?:/.test(r.url()))errors.add('remote '+r.url().slice(0,100))})
 await p.context().setOffline(true)
 await p.goto('file://'+process.cwd()+'/'+n+'/index.html')
-await p.evaluate(()=>document.fonts.ready)
+await p.evaluate(()=>Promise.all([document.fonts.ready,window.cityReady]))
 await p.waitForTimeout(300)
 for(const part of ['home','about','theme','schedule','partners','faq','apply']){
 const status=await p.evaluate(part=>{
