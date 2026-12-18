@@ -14,7 +14,11 @@ function setupHeader(){
    go(Number(button.dataset.stop))
   }
  }
- compact.addEventListener('change',()=>menu(false))
+ function layout(){
+  menu(false)
+  header.toggleAttribute('data-compact',compact.matches||header.hasAttribute('data-home'))
+ }
+ compact.addEventListener('change',layout)
  header.addEventListener('focusout',event=>{
   if(event.relatedTarget&&!header.contains(event.relatedTarget))menu(false)
  })
@@ -31,8 +35,8 @@ function setupHeader(){
   }
  },true)
  return function updateHeader(stop){
-  menu(false)
-  header.inert=stop===0
+  header.toggleAttribute('data-home',stop===0)
+  layout()
   const active=stop===2?1:stop
   for(const button of links){
    if(active===Number(button.dataset.stop))button.setAttribute('aria-current','location')
