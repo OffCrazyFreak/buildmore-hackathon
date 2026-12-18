@@ -31,7 +31,6 @@ export function addModels(parent,generate){
   const [sx,sz,dx,dz,base]=fit.metrics[name]||[1,1,0,0,0]
   group.position.set(dx,-base-.08,dz)
   group.scale.set(sx,1,sz)
-  group.userData.landmark=true
   parent.add(group)
  }
 }
