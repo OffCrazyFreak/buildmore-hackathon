@@ -27,7 +27,7 @@ for(const width of [375,1440,768,320]){
  await f.locator('#back').click()
  assert.equal(await f.locator('#step').innerText(),'02 / 03')
  for(const i of [1,2,0]){
-  await f.locator('nav button').nth(i).click()
+  await f.locator('#videoWall nav button').nth(i).click()
   if(i===2)await f.locator('article:visible summary').first().click()
   const overflow=await wall.evaluate(el=>[el,el.querySelector('.screen')].map(e=>e.scrollWidth-e.clientWidth))
   assert.deepEqual(overflow,[0,0]); console.log(width,i,overflow)

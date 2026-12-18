@@ -103,6 +103,7 @@ function show(s,opacity){
 }
 startCity()
 enableTap()
+const updateHeader=setupHeader()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
@@ -141,9 +142,10 @@ function visit(i){
  const start=performance.now(),from=i===3&&pos>=4?4:pos
  direction=Math.sign(i-target)
  target=i
+ updateHeader(i)
  if(i>=4){
   document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
-  document.querySelectorAll('nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
+  document.querySelectorAll('#videoWall nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
   get('.screen').scrollTop=0
  }
  const span=Math.abs(i-from)
@@ -225,7 +227,7 @@ addEventListener('keydown',e=>{
  e.preventDefault()
  if(!e.repeat)advance(dir)
 })
-document.querySelectorAll('nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
+document.querySelectorAll('#videoWall nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
 addEventListener('scroll',()=>visit(Math.min(6,Math.floor((scrollY+.5)/innerHeight))))
 addEventListener('resize',()=>{prepare();go(target)})
 get('#scrollCue').onclick=()=>{if(!locked)go(1)}

@@ -308,9 +308,111 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #videoWall .person img{width:48px;height:48px}
  #videoWall .person{gap:.65em;font-size:13px}
 }
+#tourHeader {
+ position:fixed;
+ inset:0 0 auto;
+ z-index:8;
+ color:#f5fff0;
+ text-shadow:0 1px 6px #050e06;
+}
+#tourHeader[inert]{opacity:0;pointer-events:none}
+#tourHeader::before {
+ content:"";
+ position:absolute;
+ inset:0 0 -70%;
+ z-index:-1;
+ pointer-events:none;
+ background:linear-gradient(#050c08f7,#050c08e6 45%,transparent);
+ mask-image:linear-gradient(black 50%,transparent);
+ backdrop-filter:blur(18px);
+}
+#tourHeader>div {
+ width:min(90%,1440px);
+ margin-inline:auto;
+ height:clamp(54px,8vh,78px);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+#tourHeader button {
+ border-radius:0;
+ padding:0;
+ min-height:44px;
+ font-weight:600;
+ text-shadow:inherit;
+}
+#tourHeader .brand{font:normal clamp(28px,2.4vw,39px)/1 Flight,sans-serif;letter-spacing:-.035em}
+#tourLinks {
+ position:static;
+ padding:0;
+ gap:clamp(24px,3vw,52px);
+ background:none;
+ font-size:clamp(16px,1.3vw,21px);
+}
+#tourLinks button{position:relative}
+#tourHeader :is(button:hover,button:focus-visible,[aria-current]){color:var(--green)}
+#tourLinks [aria-current]::after {
+ content:"";
+ position:absolute;
+ inset:auto 0 0;
+ height:2px;
+ background:currentColor;
+ box-shadow:0 0 10px #55ee4366;
+}
+#menuToggle {display:none}
+#credit {top:auto;bottom:10px;left:1%;font-size:10px}
+@media(min-width:801px) and (aspect-ratio>1/1){
+ #plan,#ideas{top:51%;max-height:80%}
+}
+@media(max-width:760px){
+ #tourHeader>div{height:60px}
+ #menuToggle{display:grid;place-items:center;width:44px;margin-right:-9px}
+ #menuToggle path{transform-origin:center}
+ #menuToggle[aria-expanded=true] path:first-child{transform:translateY(7px) rotate(45deg);transform-origin:13px 6px}
+ #menuToggle[aria-expanded=true] path:nth-child(2){opacity:0}
+ #menuToggle[aria-expanded=true] path:last-child{transform:translateY(-7px) rotate(-45deg);transform-origin:13px 20px}
+ #tourLinks {
+  position:absolute;
+  top:100%;
+  right:0;
+  left:0;
+  padding:0 5% 22px;
+  flex-direction:column;
+  gap:0;
+  background:linear-gradient(#050c08f5,#050c08fa 85%,transparent);
+  backdrop-filter:blur(16px);
+  mask-image:linear-gradient(black 90%,transparent);
+  max-height:calc(100dvh - 60px);
+  overflow:auto;
+ }
+ #menuToggle[aria-expanded=false]+nav{display:none}
+ #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
+ #tourLinks [aria-current]::after{inset:calc(50% - 3px) 2px auto auto;width:7px;height:7px;border-radius:50%}
+ #credit{bottom:auto;top:61px;left:5%;font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #tourHeader{transition:opacity .24s}
+ #tourHeader button{transition:color .16s}
+}
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
-<main>
+<main><header id="tourHeader" inert>
+ <div>
+  <button class="brand" data-stop="0" aria-label="BuildMore, povratak na naslovnicu">BuildMore</button>
+  <button id="menuToggle" aria-controls="tourLinks" aria-expanded="false" aria-label="Izbornik">
+   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 6H23"/><path d="M3 13H23"/><path d="M3 20H23"/>
+   </svg>
+  </button>
+  <nav id="tourLinks" aria-label="Dijelovi stranice">
+   <button data-stop="1">Tema</button>
+   <button data-stop="3">Raspored</button>
+   <button data-stop="4">Prijava</button>
+   <button data-stop="5">Partneri</button>
+  </nav>
+ </div>
+</header>
+
 <canvas id="field" aria-hidden="true"></canvas><canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
 <div id="hero" class="opening">
  <div class="eventType" data-split>Studentski AI hackathon</div>
@@ -1181,10 +1283,10 @@ function startCity(){
  else requestAnimationFrame(()=>setTimeout(start,0))
 }
 function enableTap(){
- const interactive='a,button,input,textarea,select,summary,label,form,[contenteditable],#videoWall'
+ const interactive='a,button,input,textarea,select,summary,label,form,[contenteditable],#tourHeader,#videoWall'
  let press
  window.addEventListener('pointerdown',event=>{
-  press=event.isPrimary&&event.button===0&&!locked&&!event.target.closest(interactive)
+  press=!document.querySelector('#menuToggle[aria-expanded=true]')&&event.isPrimary&&event.button===0&&!locked&&!event.target.closest(interactive)
    ?{x:event.clientX,y:event.clientY,section:target}:null
  },true)
  window.addEventListener('pointermove',event=>{
@@ -1199,6 +1301,48 @@ function enableTap(){
   if(event.target.closest(interactive)||!getSelection().isCollapsed)return
   go(target+1)
  })
+}
+function setupHeader(){
+ const header=get('#tourHeader')
+ const toggle=get('#menuToggle')
+ const links=header.querySelectorAll('[data-stop]')
+ const compact=matchMedia('(max-width:760px)')
+ function menu(open){
+  toggle.setAttribute('aria-expanded',String(open))
+ }
+ toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
+ for(const button of links){
+  button.onclick=()=>{
+   if(compact.matches&&button!==links[0])toggle.focus({preventScroll:true})
+   menu(false)
+   go(Number(button.dataset.stop))
+  }
+ }
+ compact.addEventListener('change',()=>menu(false))
+ header.addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!header.contains(event.relatedTarget))menu(false)
+ })
+ window.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){
+   menu(false)
+   toggle.focus({preventScroll:true})
+  }
+ })
+ document.addEventListener('click',event=>{
+  if(!header.contains(event.target)&&toggle.getAttribute('aria-expanded')==='true'){
+   event.preventDefault()
+   menu(false)
+  }
+ },true)
+ return function updateHeader(stop){
+  menu(false)
+  header.inert=stop===0
+  const active=stop===2?1:stop
+  for(const button of links){
+   if(active===Number(button.dataset.stop))button.setAttribute('aria-current','location')
+   else button.removeAttribute('aria-current')
+  }
+ }
 }
 const get=s=>document.querySelector(s)
 let ctx
@@ -1305,6 +1449,7 @@ function show(s,opacity){
 }
 startCity()
 enableTap()
+const updateHeader=setupHeader()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
@@ -1343,9 +1488,10 @@ function visit(i){
  const start=performance.now(),from=i===3&&pos>=4?4:pos
  direction=Math.sign(i-target)
  target=i
+ updateHeader(i)
  if(i>=4){
   document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
-  document.querySelectorAll('nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
+  document.querySelectorAll('#videoWall nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
   get('.screen').scrollTop=0
  }
  const span=Math.abs(i-from)
@@ -1427,7 +1573,7 @@ addEventListener('keydown',e=>{
  e.preventDefault()
  if(!e.repeat)advance(dir)
 })
-document.querySelectorAll('nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
+document.querySelectorAll('#videoWall nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
 addEventListener('scroll',()=>visit(Math.min(6,Math.floor((scrollY+.5)/innerHeight))))
 addEventListener('resize',()=>{prepare();go(target)})
 get('#scrollCue').onclick=()=>{if(!locked)go(1)}
