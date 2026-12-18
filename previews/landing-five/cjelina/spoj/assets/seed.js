@@ -71,6 +71,14 @@ function spawn(p, home, vx, vy) {
 function createEmberField({ pointer, homes, colorCount }) {
   let particles = [];
   let cursor = 0;
+  let capacity = 0;
+  let emitted = 0;
+
+  function startEmpty(view) {
+    particles = [];
+    cursor = emitted = 0;
+    capacity = poolCount(view, 250);
+  }
 
   function spray(home) {
     if (particles.length === 0) return;
@@ -85,6 +93,13 @@ function createEmberField({ pointer, homes, colorCount }) {
   }
 
   function step(view, time, k) {
+    if (particles.length < capacity) {
+      emitted = Math.min(capacity, emitted + capacity * k / 180);
+      while (particles.length < Math.floor(emitted)) {
+        const color = particles.length % colorCount;
+        particles.push(spawn({color}, randomItem(homes), 0, 0));
+      }
+    }
     const damping = Math.pow(0.95, k);
     // A press reaches the whole screen so every ember answers, not only the nearby ones.
     const radius = pointer.down ? Math.max(view.width, view.height) : 0;
@@ -128,6 +143,7 @@ function createEmberField({ pointer, homes, colorCount }) {
       return particles;
     },
     replace(pool){particles=pool;cursor=0},
+    startEmpty,
     spray,
     step,
     seed,
