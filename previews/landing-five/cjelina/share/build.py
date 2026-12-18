@@ -2,7 +2,7 @@ from pathlib import Path as P
 import json,re,shutil
 import os
 os.chdir(P(__file__).resolve().parents[1])
-legacy=P('share/key').read_text().strip()
+legacy=P('share/key').read_text().strip() if P('share/key').is_file() else ''
 out=P('share/public')
 out.mkdir(parents=True,exist_ok=True)
 names=['spoj']
@@ -16,7 +16,7 @@ for n in names:
  shutil.copyfile(n+'/index.html',out/n/'index.html')
 for file in P('spoj').glob('orbit-*.webm'):shutil.copyfile(file,out/'spoj'/file.name)
 for file in P('shots').glob('spoj-*.jpg'):shutil.copyfile(file,out/file.name)
-(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{legacy}/* /:splat 302\n')
+if legacy:(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{legacy}/* /:splat 302\n')
 (out/'_headers').write_text('''/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Referrer-Policy: no-referrer
