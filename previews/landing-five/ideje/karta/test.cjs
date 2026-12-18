@@ -1,0 +1,28 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox']});
+const assert=require('node:assert/strict')
+await Promise.all([375,1440].map(async width=>{
+const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'})
+p.on('pageerror',console.error);p.setDefaultTimeout(2500)
+await p.goto('file://'+process.cwd()+'/karta/index.html')
+await p.evaluate(()=>document.fonts.ready)
+if(width===1440){for(const id of ["izazov","tema","raspored","partneri","pitanja","dolazak"]){await p.locator("#"+id).screenshot({path:"karta/"+id+".jpg",quality:86})}}
+await p.screenshot({fullPage:true,path:'karta/'+width+'.jpg',quality:90})
+await p.click('#shuffle')
+await p.click('.chips button')
+await p.click('button[data-open=pdf]')
+assert.equal(await p.evaluate(async()=> (await (await fetch(document.querySelector('#pdf a').href)).blob()).size),24167)
+await p.keyboard.press('Escape')
+await p.click('#dolazak button')
+await p.fill('[name=ime]','Test Test')
+await p.fill('[name=faks]','FER')
+await p.fill('[name=email]','test@example.org')
+await p.selectOption('select',{index:1})
+await p.fill('[name=tim]','ABC')
+await p.fill('textarea','Ideja')
+await p.check('input[type=checkbox][required]')
+await p.click('[type=submit]')
+console.log(width,await p.locator('#demoStatus').textContent())
+await p.close()
+}))
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

@@ -1,0 +1,23 @@
+header,.credits,nav{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+header{position:absolute;inset:0 5% auto;height:92px;z-index:3;border-bottom:1px solid var(--line);font-size:16px}
+header a{text-decoration:none}
+header>a:first-child{font:bold italic 26px Arial;letter-spacing:-.06em}
+header>a:last-child{color:var(--lime)}
+.movie{min-height:100svh;position:relative;display:grid;align-items:center;padding:130px 6% 145px;isolation:isolate;overflow:hidden}
+.shot{position:absolute;z-index:-1;inset:0 0 0 12%;background:#76fc6b;mask-image:linear-gradient(90deg,transparent,#000 70%);opacity:.88}
+.shot img{width:100%;height:100%;display:block;filter:grayscale(1) contrast(1.35);mix-blend-mode:multiply;object-position:58% center}
+.shot:after{content:"";position:absolute;inset:0;background:linear-gradient(#050907bd,transparent 30%,transparent 60%,#070b09 99%),repeating-linear-gradient(#0002 0 1px,transparent 1px 4px)}
+h1,h2,h3{font:400 clamp(36px,6vw,112px)/1.04 Display;text-transform:uppercase;letter-spacing:-.03em}
+h1{font-size:min(14.9vw,24vh);transform:skew(-9deg);margin:18px 0 24px -.03em}
+.poster small{background:#a4ff73;color:#101910;padding:5px 9px}
+.poster p{font-size:clamp(18px,1.7vw,26px);max-width:35ch;text-shadow:0 2px 6px black}
+.credits{position:absolute;bottom:0;left:5%;right:5%;height:104px;border-top:1px solid var(--line)}
+section{padding:7vw 6%;border-top:1px solid var(--line);display:grid;grid-template-columns:20% 1fr}
+section>div{min-width:0}
+aside{font:14px monospace;color:var(--lime);text-transform:uppercase}
+.reel{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.reel img{aspect-ratio:1.55;width:100%;filter:grayscale(1)}
+article h3{font-size:2.6vw}em{display:block;color:var(--lime);font-size:18px}
+#izazov .pair{display:flex;gap:5vw}.lead{font-size:1.4em}
+@media(max-width:850px){nav{display:none}.shot{inset:0;mask-image:linear-gradient(black 15%,#0007 60%,transparent 85%)}.shot img{object-position:66% top}.movie{align-items:end;padding-top:35svh}.credits{font-size:14px;align-content:center;flex-wrap:wrap;height:110px}.credits b{width:100%}header{font-size:14px;height:68px}h1{font-size:19.1vw}section,.reel,#izazov .pair{display:block}section{padding:55px 6%}aside{margin-bottom:20px}article h3{font-size:30px}}
+@media(max-width:850px){nav{display:flex;position:absolute;top:76px;gap:22px;font-size:13px;text-shadow:0 1px 5px #000}}

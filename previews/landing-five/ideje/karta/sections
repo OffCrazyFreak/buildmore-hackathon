@@ -1,0 +1,36 @@
+<section id="izazov" class="story block">
+<div class="photo"><div class="label">01 &nbsp; / &nbsp; Studentski hackathon</div><h2>Što ti se čini<br><em>preveliko</em> za<br>jedan vikend?</h2><div class="label" lang="en">Prompt · Review · Ship · Repeat</div></div>
+<div class="storycopy"><h3>U petak dođi s pitanjem.<br>U nedjelju pokaži što radi.</h3>
+<p>BuildMore je studentsko natjecanje u programiranju. Na FER-u očekujemo oko 80 studenata koji će u tri dana isprobati koliko mogu izgraditi uz AI agente.</p>
+<p>Jednom agentu daj da pročisti podatke, drugome da složi sučelje. Kako ćeš provjeriti njihove zaključke? Koji dio želiš napraviti vlastitim rukama?</p>
+<p>Za istim stolom možeš pitati inženjere iz tvrtki kako to rade na stvarnim proizvodima. Kad se uloge analitičara, dizajnera i programera preklapaju, što danas znači biti inženjer?</p></div></section>
+<section class="block" id="tema">
+<div class="label">02 &nbsp; / &nbsp; Tema hackathona</div>
+<div class="glass"><div class="titlebar"><i></i><i></i><i></i><span>cjenici / hrvatska.csv</span></div>
+<div class="pane"><div><h2>Otvorene<br><em>cijene.</em></h2>
+<p>Prema pravilima Ministarstva gospodarstva trgovci objavljuju cjenike na svojim stranicama. Svaki novi dan donosi nove podatke za usporedbu.</p>
+<p>Uzmi pitanje koje te zanima i izgradi prototip koji će ljudima pomoći da razumiju što se događa na tržištu. Ti biraš oblik rješenja i alate.</p></div>
+<div class="plot"><div class="label">Primjer &nbsp; / &nbsp; sok od jabuke</div>
+<h3>Ista cijena. Manje soka.</h3>
+<div class="cartons" aria-hidden="true"><div class="juice">1 l</div><span>→</span><div class="juice mini">750 ml</div></div>
+<div class="price"><span>1,20 € / l</span><span>1,60 € / l</span></div>
+<p>Oba pakiranja koštaju 1,20 €. Kako bi tvoj alat otkrio da je litra poskupjela za 40 centi?</p></div>
+</div></div>
+<div class="ideas"><div><small>Polazište za prototip &nbsp; / &nbsp; <span id="counter"></span></small><h3 id="idea" aria-live="polite"></h3></div><button class="btn outline" id="shuffle">Iznenadi me ✳</button></div>
+</section>
+<section class="block" id="raspored"><div class="label">03 &nbsp; / &nbsp; Raspored</div><div class="headline"><h2>Tri dana <em>na FER-u.</em></h2><a href="https://www.google.com/maps/search/?api=1&amp;query=FER+Zagreb+Unska+3" target="_blank" rel="noopener">Unska 3, Zagreb ↗</a></div>
+<div class="tickets">TICKETS</div>
+<p class="aside">Radi na FER-u ili od kuće. Vikendom na ulazu provjeravaju popis pa u prijavi označi kad planiraš doći.</p></section>
+<section id="partneri" class="block"><div class="label">04 &nbsp; / &nbsp; Za partnere</div><h2>Sjedni s ekipom <em>za stol.</em></h2>
+<div class="duo"><div class="meeting"><span>FER sufinancira BuildMore i otvara svoje dvorane timovima.</span></div>
+<div><p class="lead">Otvori projekt na kojem radiš i pokaži studentima gdje ti AI štedi vrijeme, a gdje mu još ne vjeruješ.</p>
+<details open name="company"><summary>Mentorstvo</summary><p>Pogledaj s ekipom kod koji je napisao AI. Što biste pustili u produkciju, a što biste vratili na doradu?</p></details>
+<details name="company"><summary>Radionica ili posjet</summary><p>Donesi primjer koji studenti mogu odmah pokrenuti ili otvori vrata svojeg laboratorija. Termin možemo dogovoriti i izvan vikenda hackathona.</p></details>
+<details name="company"><summary>Žiri</summary><p>U nedjelju pogledaj kratke demonstracije, sudjeluj u izboru finalista i daj povratnu informaciju timovima nakon nastupa.</p></details>
+<a class="btn" href="mailto:jjakovac01@gmail.com?subject=BuildMore%20suradnja">Predloži suradnju ↗</a></div></div></section>
+<section id="pitanja" class="block duo"><div><div class="label">05 &nbsp; / &nbsp; Česta pitanja</div><h2>Pitaj <em>BuildMore.</em></h2><p>Još imaš pitanja? Pogledaj pravilnik.</p><button class="btn outline" data-open="pdf">Pravilnik · PDF (nacrt) ↗</button>
+<div class="person"><img src="data:image/png;base64,PORTRAIT" alt=""><div><small>Organizator</small><h3>Jakov Jakovac</h3><a href="mailto:jjakovac01@gmail.com">jjakovac01@gmail.com ↗</a></div></div></div>
+<div class="chat"><div class="chathead"><div class="bot" aria-hidden="true"><i></i></div>BuildMore</div><div class="messages" role="log" tabindex="0" aria-label="Odgovori"><p>Bok! Odaberi što te zanima pa ćemo proći kroz detalje.</p></div><div class="chips"></div></div></section>
+<section class="block finale" id="dolazak"><div><div class="label">06 &nbsp; / &nbsp; Prijava</div><h2>Vidimo se<br>u <em>petak?</em></h2>
+<p>Prijavi se pojedinačno, bez životopisa. Ako dolaziš s ekipom, svatko upisuje isti naziv tima. Životopise ćemo tražiti kasnije.</p><button class="btn" data-open="prijava">Isprobaj prijavu ↗</button><p class="aside">Prijave još nisu otvorene.</p></div>
+<div class="receipt"><strong>BuildMore</strong><small>FER · Unska 3 · Zagreb</small><hr>15.01. do 17.01.2027.<hr><div>Tim <b>1 do 4 člana</b></div><div>Sudjelovanje <b>Besplatno</b></div><hr><div class="total">Ukupno <b>0,00 €</b></div><div class="barcode"></div>1 5 0 1 2 0 2 7</div></section>

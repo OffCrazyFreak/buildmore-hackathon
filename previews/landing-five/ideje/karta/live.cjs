@@ -1,0 +1,16 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox']});
+const p=await browser.newPage({viewport:{width:1440,height:940}})
+p.setDefaultTimeout(4000)
+p.on('pageerror',console.log)
+await p.context().setOffline(true)
+await p.goto('file://'+process.cwd()+'/BuildMore.html')
+await p.locator('.tile').first().click()
+const f=p.frameLocator('iframe')
+console.log(await p.locator('option').allTextContents())
+await f.locator('.product').getByText('Mlijeko',{exact:false}).or(f.getByText('Mlijeko 1 l')).first().waitFor({timeout:8000})
+console.log(await f.locator('.product').textContent())
+await f.locator('.copy a[href="#tema"]').click()
+await p.waitForTimeout(1400)
+console.log(await f.locator('.pane').evaluate(el=>getComputedStyle(el).filter))
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

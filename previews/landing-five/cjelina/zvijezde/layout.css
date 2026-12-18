@@ -1,0 +1,61 @@
+.sky{background:radial-gradient(ellipse at 74% 48%,#104038 0,#061b1b 31%,#030f12 67%,#040c10)}
+.sun,#hills{display:none}
+.hero{align-items:flex-start;justify-content:center;text-align:left;padding:110px 0 60px 6%;gap:52px}
+.title{width:auto}
+h1{font-size:9.6vw;margin:22px 0 28px}
+.base{align-items:flex-start;gap:32px}
+.meta{display:grid;grid-template-columns:auto auto;gap:8px 32px}
+section,section:nth-of-type(even){flex-direction:row;background:none;padding-inline:6%}
+.copy{width:48%}
+h2{font-size:clamp(46px,4.7vw,92px)}
+.idea ul{display:grid;grid-template-columns:1fr 1fr;list-style:none;padding:0;gap:0 12px;font-size:clamp(14px,1.08vw,19px)}
+.idea li{padding:.52em 0;border-bottom:1px solid #afffcb25;display:flex;align-items:center;gap:9px}
+.idea li:before{content:'✦';color:#afff88;font-size:10px}
+.idea small{color:var(--lime)}
+footer{position:relative;background:linear-gradient(transparent,#030c10 54%)}
+@media(max-width:900px){
+.hero{align-items:center;text-align:center;padding:100px 4% 34px;gap:12px}
+h1{font-size:min(16vw,110px);margin:10px 0}
+.title [lang=en]{margin-top:12px;font-size:11px}
+.title small{margin-bottom:0}
+.atlas{height:clamp(270px,44svh,510px);width:100%}
+.base{align-items:center;gap:20px}
+.copy{width:100%}
+section,section:nth-of-type(even){padding:74px 6% 60px;display:block}
+.space{height:clamp(245px,34svh,430px)}
+h2{font-size:clamp(38px,9vw,67px)}
+.idea ul{font-size:14px}
+.idea li{gap:4px}
+.sky{background:radial-gradient(ellipse at 50% 45%,#0a2e28,#031012 72%)}
+}
+@media(max-width:900px){
+.sky{z-index:3;pointer-events:none;background:none}
+body{background:radial-gradient(ellipse at 50% 45%,#0a2e28,#031012 72%) fixed}
+.space{height:clamp(158px,30svh,330px)}
+header.scrolled{background:#031012}
+input,textarea,select,summary,.check{scroll-margin-top:calc(90px + clamp(158px,30svh,330px))}
+}
+header,header.scrolled,header.open{background:transparent;backdrop-filter:none;font-size:clamp(17px,1.35vw,22px)}
+header::before{content:"";position:absolute;inset:0 0 -70%;z-index:-1;pointer-events:none;background:linear-gradient(#031012fa,#031012e6 45%,transparent);mask-image:linear-gradient(#000 48%,transparent);backdrop-filter:blur(24px);opacity:0;transition:opacity .24s}
+header.scrolled::before,header.open::before{opacity:1}
+header .brand{font-size:clamp(25px,2.1vw,36px)}
+header .brand svg{width:46px}
+header>a:last-of-type{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#a1ff80;color:#021709;border:0}
+#up{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 24px);right:24px;z-index:45;width:48px;height:48px;display:grid;place-items:center;background:var(--lime);color:#061b15;border-radius:50%;box-shadow:0 5px 16px #0006;transition:opacity .3s,transform .3s}
+#up[inert]{pointer-events:none;opacity:0;transform:scale(.75)}
+#up:hover,header>a:last-of-type:hover{background:#d3ffbf;color:#011212}
+.credits{padding:18px 6% 40px;color:#a6c1b6;font-size:12px}
+@media(max-width:1050px){nav{gap:1.55vw}}
+@media(max-width:900px){header .brand{font-size:23px}header .brand svg{width:34px}header>a:last-of-type{width:44px;height:44px}#up{bottom:calc(env(safe-area-inset-bottom) + 16px);right:16px;width:44px;height:44px}#up svg{width:20px}}
+#raspored{display:grid;grid-template-columns:54% 42%;justify-content:space-between;align-items:center;min-height:100svh;padding-block:110px;mask-image:none}
+#raspored h2{font-size:clamp(42px,4.35vw,76px)}
+#raspored .venue p{margin:0 0 12px;font-size:clamp(16px,1.3vw,20px)}
+#raspored .fer-fixed{background:radial-gradient(closest-side,#64ffd625,transparent)}
+#raspored .agenda>div{padding:18px 0}
+#raspored .agenda>div+div{border-top:1px solid #afffcb38}
+#raspored .agenda h3{margin:0;font:400 clamp(24px,2.1vw,36px)/1.2 Display,Arial;letter-spacing:-.03em}
+#raspored time{color:var(--lime);font:16px monospace;margin-left:8px;letter-spacing:0}
+#raspored dl,#raspored dd{margin:0}
+#raspored dt{margin:14px 0 5px;font-weight:700;font-size:16px}
+#raspored dd{color:#c6dfd8;font-size:16px;line-height:1.42}
+@media(max-width:900px){#raspored{display:block;padding-block:96px 70px}#raspored .fer-fixed{max-width:580px;margin:auto}}

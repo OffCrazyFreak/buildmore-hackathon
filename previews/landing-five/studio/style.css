@@ -1,0 +1,145 @@
+.sparks .hero{position:relative;margin-inline:var(--pad);padding:30px 0}
+.scene{position:absolute;width:55%;height:100%;right:-4%;z-index:-1;pointer-events:none}
+.sparks .hook{font:400 clamp(18px,1.55vw,25px)/1.38 Huninn,Arial;max-width:38ch;text-wrap:pretty;color:#e0e9df;margin-top:22px}
+.sparks .intro p{font-size:clamp(11px,1vw,17px)}
+.sparks .actions{margin:28px 0 0}
+.sparks h1{margin:24px 0;text-shadow:none}
+.sparks .tag{font-size:clamp(11px,1vw,16px);letter-spacing:.15em}
+.sparks .art{opacity:calc(var(--spark-opacity,1)*.66)}
+.sparks .facts{min-height:110px}
+.sparks .pitch{color:var(--light);border-bottom:1px solid;padding-bottom:4px}
+.sparks .credit{font-size:16px;margin-top:35px}
+.sparks #partneri h2{font-size:clamp(40px,5vw,82px)}
+.sparks:not(.nova) .hero{justify-content:start;text-align:left}
+.sparks:not(.nova) .actions{justify-content:start}
+.sparks:not(.nova) .intro{width:55%}
+.nova .scene{inset:-10% -7%;height:120%;width:114%}
+.nova .hook{margin-inline:auto;text-shadow:0 2px 6px black}
+.nova .intro{filter:drop-shadow(0 3px 14px #0009)}
+.nova h1{font:700 min(15vw,22vh)/.95 Grotesk;letter-spacing:-.088em}
+.nova h2,.nova h3{font-family:Grotesk}
+.nova .tag{color:#ebffeb}
+.nova .intro p{color:#afff9f}
+.nova #izazov .eyebrow{justify-content:center}
+.nova #izazov h2{margin-inline:auto;text-align:center}
+.nova #izazov{background:radial-gradient(ellipse at 50% 0,#20642361,transparent 65%)}
+.ulaz h1,.kosara h1{font:400 min(12vw,18vh)/.94 Anton;text-transform:uppercase;letter-spacing:-.045em}
+h1>span[data-split]{display:block}
+.ulaz h1>span+span{color:#91ff7c}
+.ulaz .scene{display:grid;place-items:center;perspective:1200px;background:radial-gradient(closest-side,#49ed4c55,transparent)}
+.pass{width:min(28vw,40vh);font:500 min(1.3vw,1.85vh) Plex;color:#111a10;background:#f3f5db;transform:rotateZ(11deg) rotateY(-12deg);padding:1.55em;border-radius:1em;box-shadow:1em 2em 3em #0009;mask:radial-gradient(circle at 0 77%,transparent .85em,black .9em) intersect,radial-gradient(circle at 100% 77%,transparent .85em,black .9em)}
+.pass strong{display:block;font:400 4.7em/1.1 Anton;letter-spacing:-.045em;margin-top:.18em}
+.slug,.stub{display:flex;justify-content:space-between;align-items:center}
+.burst{font:900 13em/.95 Arial;text-align:center;color:#0ab638}
+.stub{border-top:2px dashed #28382077;margin-top:1.2em;padding-top:1.5em}
+.barcode{width:52%;height:3.3em;background:repeating-linear-gradient(90deg,#101510 0 3px,transparent 3px 5px,#101510 5px 6px,transparent 6px 9px,#101510 9px 15px,transparent 15px 19px)}
+.ulaz h2,.ulaz h3,.kosara h2,.kosara h3{font-family:Anton;font-weight:400;letter-spacing:-.025em;text-transform:uppercase}
+.ulaz .facts{background:#94ff80;color:#101610;margin:0;padding:16px var(--pad)}
+.ulaz .facts :is(small,.map){color:#101610}
+.ulaz .days article{border-top:2px dashed var(--light)}
+.ulaz .cta,.ulaz .top,.radar .cta,.radar .top,.kosara .cta,.kosara .top{border-radius:4px}
+.val{--green:#97f8b5;--light:#b3ffdb;--bg:#061410}
+.val h1,.val h2,.val h3{font-family:Serif,Georgia;font-weight:400;letter-spacing:-.055em}
+.val h1{font-size:11vw;line-height:1.06;margin-left:-.03em}
+.val .scene{right:-7%;width:59%}
+.val .facts,.val header{font-family:Georgia}
+.val header{border-bottom:1px solid var(--line)}
+.val .wrap{padding-block:8vw}
+.val #tema .window{border-radius:36px}
+.radar .opening{background-image:linear-gradient(#72ff720c 1px,transparent 1px),linear-gradient(90deg,#72ff720c 1px,transparent 1px);background-size:45px 45px}
+.radar .scene:after{content:attr(data-axis);font:11px Plex;position:absolute;bottom:8%;right:10%;color:var(--light)}
+.radar h1{font:500 9vw/1.08 Plex;letter-spacing:-.1em}
+.radar h1:after{content:"";display:inline-block;width:.39em;height:.77em;background:var(--green);margin-left:.12em}
+.radar h2,.radar h3,.radar header,.radar .facts,.radar .cta{font-family:Plex}
+.radar .tag:before{display:inline-block;width:8px;height:8px;background:var(--green);margin-right:12px}
+.radar .tag{color:var(--light)}
+.radar .facts{font-size:clamp(16px,1.3vw,24px)}
+.radar .days{counter-reset:day}
+.radar article h3:before{counter-increment:day;content:"[0" counter(day) "] ";color:var(--green);font:16px Plex}
+.kosara h1{font-size:min(14vw,19vh);color:#afff80}
+.kosara .scene{background:#a5ff72;width:48%;height:91%;right:0;transform:rotate(2deg);border-radius:6px;overflow:hidden}
+.kosara .scene:after{content:"0,00 €";position:absolute;bottom:6%;right:6%;font:400 clamp(32px,5vw,92px)/1 Anton;letter-spacing:-.03em;color:#acff75;background:#091509;padding:.13em .25em;transform:rotate(-9deg)}
+.kosara .intro .hook{max-width:34ch}
+.kosara .cta{background:#a5ff72}
+.kosara .facts{border-top:2px dashed #adff86}
+.kosara .windowbar{background:#acff79;color:#101710}
+.kosara .windowbar span{color:#101710}
+@media(min-width:901px){
+:is(.val,.radar) .days{display:block}
+:is(.val,.radar) article{display:grid;grid-template-columns:1fr 1.5fr}
+.val article h3{font-size:4vw}
+.radar header{font-size:14px;gap:14px}
+.sparks nav{gap:2vw}
+}
+@media(max-width:900px){
+.sparks .actions{gap:15px}
+.sparks .actions .cta{font-size:16px;padding:14px 18px;gap:10px}
+.sparks .hero{padding-block:26px}
+.sparks .facts{display:grid;grid-template-columns:1.45fr 1fr;padding-block:18px;font-size:16px;gap:14px}
+.sparks .facts small{font-size:10px;margin-bottom:2px}
+.sparks .intro p{letter-spacing:.045em}
+}
+@media(max-width:720px){
+.sparks:not(.nova) .hero{flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.sparks:not(.nova) .intro{width:100%}
+.sparks:not(.nova) .actions{justify-content:center}
+.sparks .hook{font-size:17px;margin:12px auto 0;max-width:35ch}
+.sparks .actions{margin-top:20px}
+.sparks .more{font-size:14px}
+.sparks .tag{font-size:10px}
+.sparks h1{margin:14px auto}
+.sparks .opening{min-height:100svh}
+.sparks:not(.nova) .scene{position:relative;width:100%;height:clamp(194px,31svh,310px);right:auto;flex-shrink:0;margin-bottom:12px}
+.sparks.nova h1{font-size:18.5vw}
+.nova .scene{width:165%;left:-32.5%}
+.nova .hero{min-height:480px}
+.sparks:is(.ulaz,.kosara) h1{display:flex;justify-content:center;font-size:18vw}
+.ulaz .pass{font-size:min(2vw,1.04svh);width:21.5em}
+.sparks.val h1{font-size:18vw}
+.sparks.radar h1{font-size:15.5vw}
+.sparks.kosara .scene{height:clamp(190px,29svh,300px);margin-bottom:26px}
+.sparks .wrap{padding-block:65px}
+.sparks .top{padding:9px 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+.pass{animation:tilt 7s ease-in-out infinite alternate}
+@keyframes tilt{to{transform:rotateZ(5deg) rotateY(13deg) translateY(-2%)}}
+}
+.sparks .facts div{display:block}
+.sparks .facts small{width:auto;margin-bottom:5px}
+.radar h1{white-space:nowrap}
+.radar h1{font-size:8.1vw;text-wrap:nowrap}
+.radar h1:after{margin-left:.06em}
+.sparks .intro p{color:var(--light)}
+.sparks .facts{align-items:center}
+.sparks .actions .more{white-space:nowrap}
+.sparks #izazov .lead{max-width:23ch}
+.sparks .pitch{display:inline-block}
+.val #izazov .lead{font:400 clamp(30px,3vw,55px)/1.14 Serif}
+.ulaz #raspored .days{gap:20px}
+.ulaz #raspored article{background:#edf3de;color:#142117;border-radius:14px;padding:26px;border:0}
+.ulaz #raspored article p{color:#263228}
+.ulaz #raspored article :is(b,em){color:#216530}
+.ulaz #raspored h3{border-bottom:2px dashed #22462361;padding-bottom:24px}
+.radar #tema .window{border-radius:0;border-color:#76ff66}
+.radar #tema .windowbar{background:#19361a}
+.kosara #izazov h2{color:#acff79}
+.kosara #raspored h3{display:flex;flex-direction:column-reverse;gap:12px}
+.kosara #raspored em{font:400 clamp(30px,5vw,86px) Anton;letter-spacing:-.03em;color:#acff79;margin:0}
+.kosara #raspored article{border-top:2px dashed #acff79}
+.nova #raspored article{position:relative;border-top:1px solid #68e96a}
+.nova #raspored article:before{content:"";position:absolute;top:-6px;left:0;background:#b9ff91;border-radius:50%;width:11px;height:11px;box-shadow:0 0 20px 4px #64ff52aa}
+@media(max-width:900px){
+.sparks .facts{align-items:start}
+.ulaz #raspored article{display:block}
+}
+@media(max-width:720px){
+.sparks.radar h1{font-size:14vw}
+.sparks .facts{font-size:clamp(13px,3.8vw,16px)}
+.sparks .facts small{letter-spacing:.04em}
+}
+@media(max-width:365px){
+.sparks .actions{gap:10px}
+.sparks .actions .cta{font-size:14px;padding:12px}
+.sparks .more{font-size:13px}
+}
