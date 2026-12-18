@@ -19,7 +19,7 @@ export function paintBlock(T,id,path,h,source=null){
  return {wall,roof,floors,kind:tile?1:2,facade:glass?4:tile?3:5}
 }
 function repeat(T,type){
- const c=document.createElement('canvas')
+ const c=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas')
  c.width=c.height=512
  const ctx=c.getContext('2d')
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}

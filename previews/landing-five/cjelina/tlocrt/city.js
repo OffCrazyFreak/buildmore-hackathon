@@ -60,11 +60,18 @@ function edge(shader){
   gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.039,.121,.17),border);
  `)
 }
-export function terrain(T,group,painted=false){
- const map=new T.TextureLoader().load(texture)
+export function terrain(T,group,painted=false,images){
+ function load(i,source){
+  if(!images)return new T.TextureLoader().load(source)
+  const map=new T.Texture(images[i])
+  map.flipY=false
+  map.needsUpdate=true
+  return map
+ }
+ const map=load(0,texture)
  map.colorSpace=T.SRGBColorSpace
  map.anisotropy=4
- const inset=new T.TextureLoader().load(detail)
+ const inset=load(1,detail)
  inset.colorSpace=T.SRGBColorSpace
  inset.anisotropy=4
  const base=new T.MeshBasicMaterial({map})

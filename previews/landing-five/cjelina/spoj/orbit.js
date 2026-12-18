@@ -1,10 +1,7 @@
 // Machines without a graphics driver can play the same camera path as a local video.
 function prepareOrbit(){
  const canvas=get('#world')
- const gl=canvas.getContext('webgl2')
- const info=gl?.getExtension('WEBGL_debug_renderer_info')
- const software=!gl||info&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
- if(!software||reduced.matches)return null
+ if(reduced.matches)return null
  const video=document.createElement('video')
  if(!video.canPlayType('video/webm; codecs="vp9"'))return null
  video.muted=true
@@ -44,6 +41,11 @@ function prepareOrbit(){
   video.play().catch(error=>{if(error.name!=='AbortError')fail()})
  }
  video.addEventListener('error',fail)
+ video.addEventListener('loadeddata',()=>{
+  if(pos!==2||locked||active||failed||reduced.matches)return
+  draw(pos)
+  if(playingOrbit)cancelAnimationFrame(frame)
+ })
  video.addEventListener('ended',()=>{
   if(!active)return
   video.currentTime=lead

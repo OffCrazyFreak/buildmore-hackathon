@@ -35,37 +35,7 @@ exec(compile(alternate,'prelet/build.py','exec'))
 
 # Same projection for the surveyed landmarks, campus and OpenFreeMap layers.
 hybridImports="import {hybridFER} from '../spoj/fer'\nimport {addModels} from '../spoj/city'\n"
-hybrid=hybridImports+change(painted,"mappedFER(group,tools,'painted')","hybridFER(group,tools)")
-hybrid=change(hybrid,'if(city){terrain(T,group,true)}',"if(typeof city==='function')city(tools);else if(city){terrain(T,group,true)(true,true);addModels(group,generate)}")
-hybrid="import {texture} from './data'\nwindow.cityTexture=texture\nimport {walk} from '../spoj/hall'\n"+hybrid
-hybrid=change(hybrid,'mobile,angle){','mobile,angle,step=-1){')
-hybrid=change(hybrid,'8/campus,Math.min(1,door/.74)','5/campus,door')
-hybrid=change(hybrid,'Math.max(0,1-door/.71)','1-door')
-hybrid=change(hybrid,'mix(2.26,9,align)','mix(2.44,9,align)')
-hybrid=change(hybrid,'-16*Math.max(0,(door-.74)/.26)','')
-hybrid=change(hybrid,'scene.add(sun,new T.HemisphereLight(0xc8e9ff,0x927c97,1.58))','const ambient=new T.HemisphereLight(0xc8e9ff,0x927c97,1.58);scene.add(sun,ambient)')
-hybrid=change(hybrid,'camera.updateProjectionMatrix()', '''camera.fov=mix(38,360/Math.PI*Math.atan(4.65/11.6),door)
- ambient.color.set(0xc8e9ff).lerp(new T.Color(0xfffaff),door)
- ambient.groundColor.set(0x927c97).lerp(new T.Color(0xe5dbce),door)
- ambient.intensity=mix(1.58,2.1,door)
- sun.intensity=mix(2.1,1.45,door)
- if(step>=0)walk(camera,fer.userData.hall,step)
- camera.updateProjectionMatrix()''')
-hybrid=change(hybrid,'460+3050*approach','mix(2750,mobile?2050:1820,orbit)')
-hybrid=hybrid[:hybrid.index(' const focus=')]+' target.x+=12*close*align\n'+hybrid[hybrid.index(' camera.position.set'):]
-hybrid=change(hybrid,'mix(-.83,.42,orbit)+angle*orbit','town.rotation.y+orbit*.44+angle')
-hybrid=change(hybrid,'mix(.39,.54,orbit)','mix(1.56,.75,orbit)')
-hybrid=change(hybrid,'mix(.00116,.000138,approach)','.000138')
-hybrid=change(hybrid,'Math.max(305,672/aspect)','Math.max(280,595/aspect)')
-hybrid=change(hybrid,'Math.max(470,320/aspect)','Math.max(425,285/aspect)')
-hybrid=change(hybrid,'mobile?0:.46*side','mobile?0:(.46-.09*(1-close))*side')
-hybrid=change(hybrid,'mobile?-.57*side','mobile?(-.42-.15*close)*side')
-# All distances share the same geometry, including the first aerial frame.
-hybrid=hybrid[:hybrid.index(' town.visible=')]+hybrid[hybrid.index(' const pins='):]
-hybrid=hybrid[:hybrid.index('  // Window frames')]+"  const key=kind\n"+hybrid[hybrid.index('  const tile='):]
-hybrid=change(hybrid,"  mesh.userData.detail=tile.includes(':detail')","")
-hybrid=change(hybrid,'Math.min(1.5,devicePixelRatio,1680/w)','Math.min(1.5,devicePixelRatio,Math.sqrt(1500000/(w*h)))')
-subprocess.run([esbuild,'--bundle','--minify','--outfile=../spoj/scene.js'],cwd='tlocrt',input=hybrid,text=True,env={**os.environ,'NODE_PATH':str(modules)},check=True)
+subprocess.run([esbuild,'../spoj/main.js','--bundle','--minify','--outfile=../spoj/scene.js'],cwd='tlocrt',env={**os.environ,'NODE_PATH':str(modules)},check=True)
 combined=alternate.replace('boje/scene.js','spoj/scene.js').replace('boje/index.html','spoj/index.html').replace('BuildMore · Boje','BuildMore · Spoj')
 combined=combined.replace('prelet/tour.js','spoj/tour.js').replace('<section id="plan">','<div id="shade"></div><section id="plan">').replace('</style>',"{read('spoj/plan.css')}</style>")
 combined=change(combined,'<div class="wall"></div><div class="desk"></div>','')
@@ -81,6 +51,10 @@ combined=change(combined,"{read('spoj/tour.js')}","{read('spoj/sparks.js')}{read
 combined=change(combined,'<section id="ideas">','<div id="shade"></div><section id="ideas">')
 combined=change(combined,'<div id="shade"></div><section id="plan">','<section id="plan">')
 combined=change(combined,"connect-src 'none'","connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm")
+combined=change(combined,"<script>{read('spoj/scene.js')}</script>","")
+combined=change(combined,"{read('spoj/region.json')}","{read('spoj/assets/region.json')}")
+combined=change(combined,"{read('spoj/orbit.js')}","{read('spoj/orbit.js')}{read('spoj/renderer.js')}{read('spoj/tap.js')}")
+exec(Path('spoj/assets.py').read_text())
 exec(compile(combined,'prelet/build.py','exec'))
 
 # Reuse both scenes in an independent viewer without the landing page controls.

@@ -2,8 +2,7 @@ const wallZ=12.6
 const eye=2.44
 const endDistance=5.8
 
-export function walk(camera,hall,progress){
- const wall=document.querySelector('#videoWall')
+export function walk(camera,hall,progress,wall,viewportHeight){
  const t=Math.min(1,Math.max(0,progress))
  const ramp=.14
  const travelled=t<ramp?t*t/(2*ramp):t>1-ramp?1-ramp-(1-t)**2/(2*ramp):t-ramp/2
@@ -12,8 +11,8 @@ export function walk(camera,hall,progress){
  camera.rotation.set(0,0,0)
  camera.near=.035
  const height=2*endDistance*Math.tan(camera.fov*Math.PI/360)
- hall.frame.scale.set(height*wall.offsetWidth/innerHeight+.045,height*wall.offsetHeight/innerHeight+.045,.12)
- wall.style.setProperty('--projection',endDistance/distance)
+ hall.frame.scale.set(height*wall[0]/viewportHeight+.045,height*wall[1]/viewportHeight+.045,.12)
+ return endDistance/distance
 
 }
 
@@ -32,7 +31,7 @@ export function buildHall(T,group){
   return mesh
  }
  const frame=block(0,1.76,-.065,5.98,3.11,.12,0x151719)
- const canvas=document.createElement('canvas')
+ const canvas=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas')
  canvas.width=canvas.height=128
  const ctx=canvas.getContext('2d')
  const wash=ctx.createRadialGradient(64,64,0,64,64,64)

@@ -153,19 +153,27 @@ function createEmberField({ pointer, homes, colorCount }) {
     }
   }
 
-  function seed(view) {
+  function seed(view,warm=false) {
     particles = createPool(poolCount(view, 250), (i) =>
       spawn({ color: i % colorCount }, randomItem(homes), 0, 0),
     );
     cursor = 0;
     // Embers need a few hundred frames to drift from the text to the edges, so run them ahead.
-    for (let i = 0; i < 600; i += 1) step(view, i / 60, 1);
+    if(warm){
+      for (let i=0;i<600;i++) step(view,i/60,1)
+    }else{
+      for(const p of particles){
+        p.x=p.px=Math.random()*view.width
+        p.y=p.py=Math.random()*view.height
+      }
+    }
   }
 
   return {
     get particles() {
       return particles;
     },
+    replace(pool){particles=pool;cursor=0},
     spray,
     step,
     seed,
@@ -220,15 +228,13 @@ function createSpringLetters({ pointer, onLetterStep }) {
     }
   }
 
-  measure();
-  if (document.fonts) document.fonts.ready.then(measure);
-  window.addEventListener("resize", measure);
+
 
   return { letters, measure, step };
 }
 const opening = document.querySelector(".opening");
 const canvas = document.querySelector("#field");
-const view = { ctx: canvas.getContext("2d"), width: 0, height: 0 };
+const view = { ctx: null, width: 0, height: 0 };
 const pointer = { x: -9999, y: -9999, down: false };
 const letterPointer = { x: -9999, y: -9999, down: false };
 let activeId = null;
@@ -362,7 +368,9 @@ function sync() {
     frame = requestAnimationFrame(tick);
   }
 }
+let seeder
 function resize() {
+  view.ctx??=canvas.getContext("2d");
   const ratio = Math.min(2, devicePixelRatio);
   view.width = canvas.clientWidth;
   view.height = canvas.clientHeight;
@@ -370,7 +378,19 @@ function resize() {
   canvas.height = Math.round(view.height * ratio);
   view.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   letters.measure();
-  field.seed(view);
+  seeder?.terminate()
+  const background=window.Worker&&location.protocol!=='file:'
+  field.seed(view,!background)
+  if(background){
+    seeder=new Worker('assets/seed.js')
+    seeder.onmessage=({data})=>{
+      field.replace(data)
+      seeder.terminate()
+      if(paused&&visible)still(view)
+    }
+    const homes=letters.letters.map(({hx,hy,x,y,w,h})=>({hx,hy,x,y,w,h}))
+    seeder.postMessage({width:view.width,height:view.height,homes})
+  }
 
   if (!paused && visible) still(view);
   sync();
@@ -423,7 +443,7 @@ function update(view, dt, k) {
 }
 
 function still(view) {
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 7; i += 1) {
     field.step(view, time, 1);
     drawTrails(field.particles, view, palette);
   }

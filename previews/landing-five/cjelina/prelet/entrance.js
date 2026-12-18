@@ -14,7 +14,7 @@ export function entrance({box}){
  box(x,23.5,2,.1,1.3,1.6,0xffcb70)
 }
 export function lights(T,group){
- const screen=document.createElement('canvas')
+ const screen=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas')
  screen.width=1024;screen.height=96
  const ctx=screen.getContext('2d')
  ctx.fillStyle='#132831';ctx.fillRect(0,0,1024,96)

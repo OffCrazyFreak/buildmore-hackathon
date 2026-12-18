@@ -1,24 +1,28 @@
 function loadGraphic(src){
  const image=new Image()
- image.onload=()=>{if(pos===1&&!locked)draw(1)}
+ image.decoding='async'
  image.src=src
  return image
 }
-const layers=region.layers.map(([x,y,d,src])=>[x,y,d,loadGraphic(src)])
 const citySpan=6144/862
-layers.push([region.fer[0]-citySpan/2,region.fer[1]-citySpan/2,citySpan,loadGraphic(window.cityTexture)])
-// Keep decoded map levels ready so the first zoom never has to decode a whole city.
-const mapReady=Promise.all(layers.map(async layer=>{
- const image=layer[3]
- await image.decode()
- const size=Math.min(image.width,layer[2]<10?3072:2304)
- const level=document.createElement('canvas')
- level.width=level.height=size
- const brush=level.getContext('2d',{alpha:false})
- brush.imageSmoothingQuality='medium'
- brush.drawImage(image,0,0,size,size)
- layer[3]=level
-})).catch(()=>{})
+const levels=[...region.layers,[region.fer[0]-citySpan/2,region.fer[1]-citySpan/2,citySpan,region.cityTexture]]
+const layers=levels.map(([x,y,d])=>[x,y,d,{width:0}])
+function showLevel(index,image){
+ layers[index][3]=image
+ if(pos===1&&!locked)draw(1)
+}
+function decodeLevel(index){
+ const image=loadGraphic(levels[index][3])
+ image.onload=()=>showLevel(index,image)
+}
+function loadLevels(){
+ if(location.protocol==='file:'||!window.Worker)return levels.forEach((_,i)=>decodeLevel(i))
+ const worker=new Worker('levels.js')
+ worker.onmessage=({data:{image,index}})=>image?showLevel(index,image):decodeLevel(index)
+ worker.onerror=()=>levels.forEach((_,i)=>decodeLevel(i))
+ worker.postMessage(levels.map(layer=>layer[3]))
+}
+requestAnimationFrame(loadLevels)
 const logos=Object.fromEntries(Object.entries(region.logos).map(([name,src])=>[name,loadGraphic(src)]))
 const outline=region.rings.flat()
 const boundary=new Path2D()
