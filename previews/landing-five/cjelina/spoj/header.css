@@ -104,3 +104,24 @@
  #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
  #tourHeader button{transition:color .16s}
 }
+#tourArrows button{
+ position:fixed;
+ bottom:calc(16px + env(safe-area-inset-bottom));
+ z-index:7;
+ width:44px;
+ height:44px;
+ display:grid;
+ place-items:center;
+ padding:0;
+ background:#090c0ade;
+ border:1px solid var(--green);
+ color:var(--green);
+ box-shadow:0 3px 14px #0005;
+}
+#tourArrows button:first-child{left:max(14px,2vw,env(safe-area-inset-left))}
+#tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
+#tourArrows button:disabled{opacity:.42;cursor:default}
+#tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
+@media(min-width:761px){
+ #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
+}

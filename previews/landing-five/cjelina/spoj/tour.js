@@ -102,7 +102,7 @@ function show(s,opacity){
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
 startCity()
-enableTap()
+const updateArrows=setupArrows()
 const updateHeader=setupHeader()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
@@ -143,6 +143,7 @@ function visit(i){
  direction=Math.sign(i-target)
  target=i
  updateHeader(i)
+ updateArrows(i)
  if(i>=4){
   document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
   document.querySelectorAll('#videoWall nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
