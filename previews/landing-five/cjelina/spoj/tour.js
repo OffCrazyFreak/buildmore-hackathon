@@ -131,6 +131,7 @@ function draw(p){
  const agenda=ease((p-2.6)/.4)*(1-ease((p-3)*4))
  show('#plan',agenda)
  get('#shade').style.opacity=ideas+agenda
+ window.setWallSparks(step>0)
  show('#room',ease(step/.09))
 
 }

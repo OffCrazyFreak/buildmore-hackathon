@@ -1,4 +1,4 @@
-(()=>{
+function createSparks(opening,canvas){
 function makeLetter(ch) {
   const el = document.createElement("span");
   el.className = "letter";
@@ -38,7 +38,7 @@ function splitText(el) {
 
 function splitAll() {
   const letters = [];
-  document
+  opening
     .querySelectorAll("[data-split]")
     .forEach((el) => letters.push(...splitText(el)));
   return letters;
@@ -185,20 +185,21 @@ function createSpringLetters({ pointer, onLetterStep }) {
   const letters = splitAll();
 
   function measure() {
-    const origin = opening.getBoundingClientRect();
+    const origin = canvas.getBoundingClientRect();
+    const scale = view.width / origin.width;
     for (const l of letters) l.el.style.transform = "";
     for (const l of letters) {
       const r = l.el.getBoundingClientRect();
-      l.hx = r.left - origin.left + r.width / 2;
-      l.hy = r.top - origin.top + r.height / 2;
-      l.w = r.width;
-      l.h = r.height;
+      l.hx = (r.left - origin.left + r.width / 2) * scale;
+      l.hy = (r.top - origin.top + r.height / 2) * scale;
+      l.w = r.width * scale;
+      l.h = r.height * scale;
     }
   }
 
   function step(time, k) {
     const damping = Math.pow(0.86, k);
-    const radius = Math.min(220, window.innerWidth * 0.22);
+    const radius = Math.min(220, view.width * 0.22);
     for (let i = 0; i < letters.length; i += 1) {
       const l = letters[i];
       const dx = l.hx + l.x - pointer.x;
@@ -232,8 +233,7 @@ function createSpringLetters({ pointer, onLetterStep }) {
 
   return { letters, measure, step };
 }
-const opening = document.querySelector(".opening");
-const canvas = document.querySelector("#field");
+
 const view = { ctx: null, width: 0, height: 0 };
 const pointer = { x: -9999, y: -9999, down: false };
 const letterPointer = { x: -9999, y: -9999, down: false };
@@ -246,8 +246,10 @@ function track(event) {
   )
     return;
   if (activeId === null && pointer.down) return;
-  pointer.x = event.clientX;
-  pointer.y = event.clientY;
+  if (!visible) return;
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = (event.clientX - rect.left) * view.width / rect.width;
+  pointer.y = (event.clientY - rect.top) * view.height / rect.height;
 }
 function resetPointer() {
   clearTimeout(releaseTimer);
@@ -259,7 +261,7 @@ function press(event) {
   if (
     !event.isPrimary ||
     event.button !== 0 ||
-    paused ||
+    !visible || paused ||
     activeId !== null
   )
     return;
@@ -448,11 +450,20 @@ function still(view) {
     drawTrails(field.particles, view, palette);
   }
 }
-window.setSparks = function setSparks(opacity) {
+return function setSparks(opacity) {
   canvas.style.opacity = opacity;
   if (visible === (opacity > 0)) return;
   visible = opacity > 0;
   resetPointer();
   sync();
 };
-})();
+}
+
+window.setSparks = createSparks(document.querySelector("#hero"), document.querySelector("#field"));
+let wallSparks;
+window.setWallSparks = function setWallSparks(visible) {
+  if (visible && !wallSparks) {
+    wallSparks = createSparks(document.querySelector("#wallBrand"), document.querySelector("#wallField"));
+  }
+  wallSparks?.(visible ? 1 : 0);
+};

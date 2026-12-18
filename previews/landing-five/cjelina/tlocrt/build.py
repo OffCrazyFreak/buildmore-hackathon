@@ -54,6 +54,13 @@ combined=change(combined,"connect-src 'none'","connect-src http://127.0.0.1:8743
 combined=change(combined,"<script>{read('spoj/scene.js')}</script>","")
 combined=change(combined,"{read('spoj/region.json')}","{read('spoj/assets/region.json')}")
 combined=change(combined,"{read('spoj/orbit.js')}","{read('spoj/orbit.js')}{read('spoj/renderer.js')}{read('spoj/tap.js')}")
+wallBrand=Path('spoj/hero.html').read_text().split('<button')[0].replace('id="hero" class="opening"', 'id="wallBrand"').replace('h1>', 'h2>').replace('h1 data', 'h2 data')+'</div>'
+wallForm=Path('ping/form.html').read_text().replace('<strong>BuildMore</strong>','')
+note=wallForm[wallForm.index('<p class="note">'):wallForm.index('</p>')+4]
+wallForm=wallForm.replace(note,'').replace('<h3>Tvoj studij</h3>','<h3>Tvoj studij</h3>'+note)
+combined=change(combined,"{read('ping/form.html')}","{wallForm}")
+combined=change(combined,'<div id="videoWall">','<div id="videoWall"><canvas id="wallField" aria-hidden="true"></canvas>{wallBrand}')
+combined=change(combined,"{read('spoj/hero.css')}","{read('spoj/hero.css')}{read('spoj/wall.css')}")
 exec(Path('spoj/assets.py').read_text())
 exec(compile(combined,'prelet/build.py','exec'))
 
