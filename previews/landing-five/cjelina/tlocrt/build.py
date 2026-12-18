@@ -61,6 +61,9 @@ wallForm=wallForm.replace(note,'').replace('<h3>Tvoj studij</h3>','<h3>Tvoj stud
 combined=change(combined,"{read('ping/form.html')}","{wallForm}")
 combined=change(combined,'<div id="videoWall">','<div id="videoWall"><canvas id="wallField" aria-hidden="true"></canvas>{wallBrand}')
 combined=change(combined,"{read('spoj/hero.css')}","{read('spoj/hero.css')}{read('spoj/wall.css')}")
+combined=change(combined,"<main>","<main>{read('spoj/header.html')}")
+combined=change(combined,"{read('spoj/wall.css')}","{read('spoj/wall.css')}{read('spoj/header.css')}")
+combined=change(combined,"{read('spoj/tap.js')}","{read('spoj/tap.js')}{read('spoj/header.js')}")
 exec(Path('spoj/assets.py').read_text())
 exec(compile(combined,'prelet/build.py','exec'))
 

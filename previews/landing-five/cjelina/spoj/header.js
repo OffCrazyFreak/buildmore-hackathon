@@ -1,0 +1,42 @@
+function setupHeader(){
+ const header=get('#tourHeader')
+ const toggle=get('#menuToggle')
+ const links=header.querySelectorAll('[data-stop]')
+ const compact=matchMedia('(max-width:760px)')
+ function menu(open){
+  toggle.setAttribute('aria-expanded',String(open))
+ }
+ toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
+ for(const button of links){
+  button.onclick=()=>{
+   if(compact.matches&&button!==links[0])toggle.focus({preventScroll:true})
+   menu(false)
+   go(Number(button.dataset.stop))
+  }
+ }
+ compact.addEventListener('change',()=>menu(false))
+ header.addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!header.contains(event.relatedTarget))menu(false)
+ })
+ window.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){
+   menu(false)
+   toggle.focus({preventScroll:true})
+  }
+ })
+ document.addEventListener('click',event=>{
+  if(!header.contains(event.target)&&toggle.getAttribute('aria-expanded')==='true'){
+   event.preventDefault()
+   menu(false)
+  }
+ },true)
+ return function updateHeader(stop){
+  menu(false)
+  header.inert=stop===0
+  const active=stop===2?1:stop
+  for(const button of links){
+   if(active===Number(button.dataset.stop))button.setAttribute('aria-current','location')
+   else button.removeAttribute('aria-current')
+  }
+ }
+}

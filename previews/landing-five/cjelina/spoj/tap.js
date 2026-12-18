@@ -1,8 +1,8 @@
 function enableTap(){
- const interactive='a,button,input,textarea,select,summary,label,form,[contenteditable],#videoWall'
+ const interactive='a,button,input,textarea,select,summary,label,form,[contenteditable],#tourHeader,#videoWall'
  let press
  window.addEventListener('pointerdown',event=>{
-  press=event.isPrimary&&event.button===0&&!locked&&!event.target.closest(interactive)
+  press=!document.querySelector('#menuToggle[aria-expanded=true]')&&event.isPrimary&&event.button===0&&!locked&&!event.target.closest(interactive)
    ?{x:event.clientX,y:event.clientY,section:target}:null
  },true)
  window.addEventListener('pointermove',event=>{

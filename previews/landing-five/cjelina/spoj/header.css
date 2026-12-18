@@ -1,0 +1,86 @@
+#tourHeader {
+ position:fixed;
+ inset:0 0 auto;
+ z-index:8;
+ color:#f5fff0;
+ text-shadow:0 1px 6px #050e06;
+}
+#tourHeader[inert]{opacity:0;pointer-events:none}
+#tourHeader::before {
+ content:"";
+ position:absolute;
+ inset:0 0 -70%;
+ z-index:-1;
+ pointer-events:none;
+ background:linear-gradient(#050c08f7,#050c08e6 45%,transparent);
+ mask-image:linear-gradient(black 50%,transparent);
+ backdrop-filter:blur(18px);
+}
+#tourHeader>div {
+ width:min(90%,1440px);
+ margin-inline:auto;
+ height:clamp(54px,8vh,78px);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+#tourHeader button {
+ border-radius:0;
+ padding:0;
+ min-height:44px;
+ font-weight:600;
+ text-shadow:inherit;
+}
+#tourHeader .brand{font:normal clamp(28px,2.4vw,39px)/1 Flight,sans-serif;letter-spacing:-.035em}
+#tourLinks {
+ position:static;
+ padding:0;
+ gap:clamp(24px,3vw,52px);
+ background:none;
+ font-size:clamp(16px,1.3vw,21px);
+}
+#tourLinks button{position:relative}
+#tourHeader :is(button:hover,button:focus-visible,[aria-current]){color:var(--green)}
+#tourLinks [aria-current]::after {
+ content:"";
+ position:absolute;
+ inset:auto 0 0;
+ height:2px;
+ background:currentColor;
+ box-shadow:0 0 10px #55ee4366;
+}
+#menuToggle {display:none}
+#credit {top:auto;bottom:10px;left:1%;font-size:10px}
+@media(min-width:801px) and (aspect-ratio>1/1){
+ #plan,#ideas{top:51%;max-height:80%}
+}
+@media(max-width:760px){
+ #tourHeader>div{height:60px}
+ #menuToggle{display:grid;place-items:center;width:44px;margin-right:-9px}
+ #menuToggle path{transform-origin:center}
+ #menuToggle[aria-expanded=true] path:first-child{transform:translateY(7px) rotate(45deg);transform-origin:13px 6px}
+ #menuToggle[aria-expanded=true] path:nth-child(2){opacity:0}
+ #menuToggle[aria-expanded=true] path:last-child{transform:translateY(-7px) rotate(-45deg);transform-origin:13px 20px}
+ #tourLinks {
+  position:absolute;
+  top:100%;
+  right:0;
+  left:0;
+  padding:0 5% 22px;
+  flex-direction:column;
+  gap:0;
+  background:linear-gradient(#050c08f5,#050c08fa 85%,transparent);
+  backdrop-filter:blur(16px);
+  mask-image:linear-gradient(black 90%,transparent);
+  max-height:calc(100dvh - 60px);
+  overflow:auto;
+ }
+ #menuToggle[aria-expanded=false]+nav{display:none}
+ #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
+ #tourLinks [aria-current]::after{inset:calc(50% - 3px) 2px auto auto;width:7px;height:7px;border-radius:50%}
+ #credit{bottom:auto;top:61px;left:5%;font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #tourHeader{transition:opacity .24s}
+ #tourHeader button{transition:color .16s}
+}
