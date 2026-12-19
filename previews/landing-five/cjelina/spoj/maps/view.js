@@ -62,7 +62,7 @@ function animateAtlas(c,mx,my){
 }
 let animation=0,lastPaint=0
 function playAtlas(now){
- if(pos!==1||locked||reduced.matches){animation=0;return}
+ if(pos!==2||locked||reduced.matches){animation=0;return}
  if(ctx&&now-lastPaint>32&&!document.hidden){
   lastPaint=now
   ctx.save();map(1);ctx.restore()

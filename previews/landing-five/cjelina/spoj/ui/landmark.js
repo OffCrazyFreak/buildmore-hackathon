@@ -10,7 +10,7 @@ function setupLandmark(sendVideo){
   hide()
  }
  function visible(){
-  return pointer&&pos===2&&!locked&&target===2
+  return pointer&&pos===3&&!locked&&target===3
  }
  function coords(view){
   if(!visible())return null

@@ -42,7 +42,7 @@ function setupHeader(){
  return function updateHeader(stop){
   header.toggleAttribute('data-home',stop===0)
   layout()
-  const active=stop===2?1:stop
+  const active=stop===3?2:stop
   for(const button of links){
    if(active===Number(button.dataset.stop))button.setAttribute('aria-current','location')
    else button.removeAttribute('aria-current')

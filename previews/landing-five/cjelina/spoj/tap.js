@@ -8,6 +8,6 @@ function setupArrows(){
  next.onclick=()=>move(1)
  return function updateArrows(stop){
   arrows.inert=stop===0
-  next.disabled=stop===6
+  next.disabled=stop===7
  }
 }

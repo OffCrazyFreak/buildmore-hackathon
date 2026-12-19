@@ -49,7 +49,7 @@ function prepareOrbit(onFrame){
  }
  video.addEventListener('error',fail)
  video.addEventListener('loadeddata',()=>{
-  if(pos!==2||locked||active||failed||reduced.matches)return
+  if(pos!==3||locked||active||failed||reduced.matches)return
   draw(pos)
   if(playingOrbit)cancelAnimationFrame(frame)
  })
