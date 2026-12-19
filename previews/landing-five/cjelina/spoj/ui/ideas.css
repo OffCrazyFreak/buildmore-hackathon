@@ -1,0 +1,22 @@
+#ideas li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:0}
+#ideas li:before{grid-row:1}
+.idea-info{
+ width:1.6em;height:1.6em;margin-left:.6em;padding:0;
+ border-radius:50%!important;
+ font:600 .8em/1 Georgia,serif;font-style:italic;
+ cursor:pointer;
+}
+.idea-info[aria-expanded="true"]{color:var(--green);border-color:#b6ff9270}
+.idea-note{
+ grid-column:2/4;
+ margin:.55em 0 .2em!important;
+ max-width:none;
+ padding:.6em .8em;
+ border:var(--glass-edge);
+ border-radius:12px;
+ font-size:.88em;
+ line-height:1.45;
+}
+@media(prefers-reduced-motion:no-preference){
+ .idea-note:not([hidden]){animation:revealLinks var(--reveal)}
+}
