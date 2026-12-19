@@ -36,9 +36,8 @@ def application():
 
 def build(landing, base_css, anchors, form_script, partners, faq):
     content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
-    title = content.select_one('#prices h1')
-    title.clear()
-    title.extend(['Otvoreno ', content.new_tag('br'), 'tržište'])
+    for section in BeautifulSoup(read('copy.html'), 'html.parser').find_all('section'):
+        content.select_one('#' + section['id']).replace_with(section)
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
     styles = bundle('plan hall region hero wall header glass credit ui/panels maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
