@@ -9,7 +9,7 @@ const levels=[...region.layers,[region.fer[0]-citySpan/2,region.fer[1]-citySpan/
 const layers=levels.map(([x,y,d])=>[x,y,d,{width:0}])
 function showLevel(index,image){
  layers[index][3]=image
- if(pos===1&&!locked)draw(1)
+ if(pos===2&&!locked)draw(2)
 }
 function decodeLevel(index){
  const image=loadGraphic(levels[index][3])

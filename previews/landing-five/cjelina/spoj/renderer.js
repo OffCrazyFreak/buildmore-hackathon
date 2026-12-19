@@ -80,7 +80,7 @@ function startCity(){
    busy=true
    pending=null
    // Only the city and FER exterior stops wait for the town; the rest draw FER first.
-   worker.postMessage(withShot({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))}),[surface])
+   worker.postMessage(withShot({...latest,canvas:surface,city:[3,4].includes(Math.round(pos))}),[surface])
   }catch{fallback()}
  }
  if(location.protocol==='file:')start()

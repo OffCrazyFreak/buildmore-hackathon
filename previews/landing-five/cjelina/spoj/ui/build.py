@@ -45,10 +45,12 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     for button in content.select('nav button'):
         if button.string == 'Pitanja':
             button.string = 'FAQ'
-    panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
+    goal = BeautifulSoup(read('goal.html'), 'html.parser').section
+    panels = '\n'.join(scene_panel(section) for section in [goal, *content.find_all('section', recursive=False)])
+    anchors = anchors.replace('<div data-tour="home"></div>', '<div data-tour="home"></div><div data-tour="goal"></div>')
     styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
-    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view tour ui/ideas', 'js')
+    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/ideas', 'js')
     scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -64,6 +66,7 @@ if(earlyScene&&/^\/(ideje|raspored)\/?$/.test(location.pathname))earlyScene.post
 <main>
 {read('header.html')}
 <canvas id="field" aria-hidden="true"></canvas>
+<canvas id="earth" aria-hidden="true"></canvas>
 <canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
 {read('hero.html')}
 {content.select_one('#pins')}

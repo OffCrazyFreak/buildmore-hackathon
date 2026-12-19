@@ -33,7 +33,7 @@ function hidePoster(){
  setTimeout(()=>{URL.revokeObjectURL(image.src);image.remove()},400)
 }
 function wantPoster(args){
- const stop=['home','about','theme','schedule'][Math.round(pos)]
+ const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
  if(posterTaken||!posterStops.includes(stop)||locked||Math.abs(pos-Math.round(pos))>1e-6||args[5]!==0)return false
  posterTaken=true
  return true
@@ -41,7 +41,7 @@ function wantPoster(args){
 async function savePoster(blob){
  if(!window.caches)return
  try{
-  const stop=['home','about','theme','schedule'][Math.round(pos)]
+  const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
   const cache=await caches.open(posterCache)
   const key=posterKey(stop)
   const version=key.split('/')[2]
