@@ -1,0 +1,75 @@
+:root {
+ --glass:rgba(5,15,10,.48);
+ --glass-filter:blur(3px) saturate(135%);
+ --glass-edge:1px solid #b6ff9233;
+ --reveal:.26s cubic-bezier(.2,.85,.25,1);
+ --dismiss:.18s ease-in;
+}
+#hero,#tourHeader[data-home],#videoWall {
+ --glass-filter:blur(.65px) saturate(135%);
+}
+#tourHeader::before,#tourHeader[data-compact] #tourLinks,
+#scrollCue,#tourArrows button,#credit,#pins b,
+#videoWall nav,#videoWall :is(.cta,#back),#shade,#prices::before {
+ background:var(--glass);
+ -webkit-backdrop-filter:var(--glass-filter);
+ backdrop-filter:var(--glass-filter);
+}
+#tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
+#credit,#pins b,#videoWall :is(.cta,#back) {
+ border:var(--glass-edge);
+ border-radius:12px;
+ color:#f5fff0;
+ text-shadow:0 1px 5px #031008;
+}
+#tourArrows button,#scrollCue,#videoWall :is(.cta,#back){
+ box-shadow:0 3px 14px #0003;
+}
+#tourArrows button:enabled:is(:hover,:focus-visible,:active),
+#scrollCue:is(:hover,:focus-visible,:active),
+#videoWall :is(.cta,#back):is(:hover,:focus-visible,:active){
+ color:var(--green);
+ border-color:#b6ff9270;
+ background:rgba(5,15,10,.68);
+}
+#tourArrows[inert] button{opacity:0;visibility:hidden;transform:translateY(7px) scale(.9)}
+#tourHeader::before {mask-image:linear-gradient(black 48%,transparent)}
+#shade,#prices::before{pointer-events:none}
+#shade,#tourHeader::before {
+ --glass-filter:blur(3px) saturate(135%) brightness(.62);
+}
+#shade {
+ left:27%;
+ mask-image:radial-gradient(ellipse 63% 90% at 68% 50%,black 68%,transparent);
+}
+#prices::before{mask-image:radial-gradient(ellipse,black 51%,transparent 73%)}
+#prices,#ideas,#plan{text-shadow:0 1px 4px #021205,0 1px 9px #021205}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #shade{
+  left:0;
+  top:calc(var(--copy-top,34vh) - 16vh);
+  mask-image:linear-gradient(transparent,black 16vh);
+ }
+ #prices::before{mask-image:linear-gradient(transparent,black 13vh)}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,#videoWall .cta,#videoWall summary{
+  transition:transform var(--reveal),opacity .18s,color .18s,background-color .18s,border-color .18s,visibility 0s;
+ }
+ #tourArrows[inert] button{
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
+ }
+ #tourHeader::before{transition:opacity var(--reveal)}
+ #tourHeader:not([data-home]) .brand,#tourHeader:not([data-compact]) #tourLinks{
+  animation:revealLinks var(--reveal);
+ }
+ #tourHeader[data-home]::before{transition-duration:.18s}
+ #tourHeader button{transition:color .18s,transform var(--reveal)}
+ button:enabled:active,#tourHeader button:active,#videoWall a.cta:active{transform:scale(.94)}
+ #scrollCue svg{transition:scale var(--reveal)}
+ #scrollCue:active svg{scale:.85}
+}
+@keyframes revealLinks {
+ from{opacity:0;translate:0 -7px}
+ to{opacity:1;translate:0 0}
+}

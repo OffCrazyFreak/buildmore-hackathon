@@ -22,9 +22,6 @@
  inset:0 0 -70%;
  z-index:-1;
  pointer-events:none;
- background:linear-gradient(#050c08f7,#050c08e6 45%,transparent);
- mask-image:linear-gradient(black 50%,transparent);
- backdrop-filter:blur(18px);
 }
 #tourHeader>div {
  width:min(90%,1440px);
@@ -86,17 +83,8 @@
   padding:0 16px;
   flex-direction:column;
   gap:0;
-  border-radius:12px;
-  border:1px solid #b6ff9233;
-  background:rgba(5,15,10,.48);
-  -webkit-backdrop-filter:blur(3px) saturate(135%);
-  backdrop-filter:blur(3px) saturate(135%);
   max-height:calc(100dvh - 82px);
   overflow:auto;
- }
- &[data-home] #tourLinks{
-  -webkit-backdrop-filter:blur(.65px) saturate(135%);
-  backdrop-filter:blur(.65px) saturate(135%);
  }
  #menuToggle[aria-expanded=false]+nav{
   visibility:hidden;
@@ -109,16 +97,14 @@
  #tourLinks [aria-current]::after{content:none}
 }
 @media(prefers-reduced-motion:no-preference){
- #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
- #tourHeader button{transition:color .16s}
  #tourHeader[data-compact] #menuToggle path{
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .16s;
  }
  #tourHeader[data-compact][data-motion] #tourLinks{
-  transition:transform .26s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s;
+  transition:transform var(--reveal),opacity .18s,visibility 0s;
  }
  #tourHeader[data-compact][data-motion] #menuToggle[aria-expanded=false]+nav{
-  transition:transform .18s ease-in,opacity .16s ease-in,visibility 0s .18s;
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
  }
 }
 #tourArrows button{
@@ -130,15 +116,10 @@
  display:grid;
  place-items:center;
  padding:0;
- background:#090c0ade;
- border:1px solid var(--green);
- color:var(--green);
- box-shadow:0 3px 14px #0005;
 }
 #tourArrows button:first-child{left:max(14px,2vw,env(safe-area-inset-left))}
 #tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
 #tourArrows button:disabled{opacity:.42;cursor:default}
-#tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
 @media(min-width:801px) and (aspect-ratio>1/1){
  #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
 }

@@ -18,6 +18,7 @@ for(let i=region.pins.length-1;i>0;i--){
 }
 const paths=Array.from({length:Math.max(coast.length,4200)},()=>[Math.random()-.5,Math.random()-.5,Math.random()*.24])
 let direction=0,fill=0,angle=0,lastOrbit=0
+let ideasTop,planTop
 function prepare(){
  ctx??=get('#sky').getContext('2d')
  width=innerWidth;height=innerHeight
@@ -47,6 +48,8 @@ function prepare(){
  for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
  if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
+ ideasTop=get("#ideas").offsetTop
+ planTop=get("#plan").offsetTop
  draw(pos)
 }
 function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
@@ -141,7 +144,9 @@ function draw(p,flight=null){
  show('#pins',passingCampus?0:ease((p-2.85)/.15)*(1-ease((p-3)*6)))
  const agenda=passingCampus?0:ease((p-2.6)/.4)*(1-ease((p-3)*4))
  show('#plan',agenda)
- get('#shade').style.opacity=ideas+agenda
+ const shade=get('#shade')
+ if(mobile&&(ideas||agenda))shade.style.setProperty('--copy-top',(ideas?ideasTop:planTop)+'px')
+ shade.style.opacity=ideas+agenda
  window.setWallSparks(step>0)
  show('#room',ease(step/.09))
 

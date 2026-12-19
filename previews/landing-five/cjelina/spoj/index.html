@@ -80,14 +80,10 @@ section,.screen{overscroll-behavior:contain}
  inset:0;
  pointer-events:none;
  opacity:0;
- background:radial-gradient(ellipse 42% 84% at 79% 48%, #061108f7 20%, #061108eb 54%, #061108ce 68%, #06110870 82%, transparent 100%);
 }
 #plan {text-shadow:0 1px 5px #061108}
 #plan p,#plan dd {color:#dae9ee}
 #credit {background:#0a1b0ccc;padding:4px 8px;border-radius:6px;color:#e3f3f4}
-@media(max-width:800px),(max-aspect-ratio:1/1){
- #shade {background:radial-gradient(ellipse 120% 55% at 49% 70%, #061108fa 28%, #061108ee 58%, #061108cb 70%, #06110865 85%, transparent)}
-}
 #ideas {text-shadow:0 1px 5px #061108;font-size:clamp(15px,min(1.35vw,2.1vh),21px)}
 #ideas h2 {font-size:clamp(42px,min(6vw,10vh),112px)}
 #ideas p {margin-top:.85em}
@@ -129,7 +125,7 @@ section,.screen{overscroll-behavior:contain}
  font-size:clamp(13px,calc(var(--u)*.027),32px);
  line-height:1.35;text-shadow:0 2px 6px #07150b;
 }
-#prices:before{content:'';position:absolute;inset:-26% -38% -29% -33%;background:radial-gradient(ellipse,#07150bfa 15%,#07150bf5 48%,#07150bbd 59%,transparent 73%);z-index:-1}
+#prices:before{content:'';position:absolute;inset:-26% -38% -29% -33%;z-index:-1}
 #prices h1{font-size:calc(var(--u)*.093);white-space:normal}
 #prices h1 br{display:block}
 #prices .topic{font-size:1em;margin-bottom:.45em;font-weight:650}
@@ -150,7 +146,7 @@ section,.screen{overscroll-behavior:contain}
  }
  #prices:before{
   inset:-12vh -6% calc(-74px - env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,#061108e8 13vh,#061108fa 29vh);
+
  }
  #prices h1{font-size:clamp(38px,min(14vw,6.8vh),76px)}
  #prices p{margin:.65em 0 0}
@@ -185,8 +181,8 @@ html,main {background:#090c0a;color:#f5fff0}
 #hero .when span {margin:0 .45em;color:var(--green)}
 #hero a {color:inherit;text-underline-offset:4px;text-decoration-color:#8caa86}
 #hero:not([inert]) :is(button,a) {pointer-events:auto}
-#scrollCue {display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;padding:0;margin-top:clamp(28px,6vh,66px);border:1px solid var(--green);border-radius:50%;background:#090c0ae6;color:var(--green);box-shadow:0 4px 12px #0006}
-#scrollCue:hover,#scrollCue:focus-visible {background:var(--green);color:#090c0a}
+#scrollCue {display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;padding:0;margin-top:clamp(28px,6vh,66px);}
+
 @keyframes bounceCue {
  0%,100% {transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}
  50% {transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}
@@ -267,7 +263,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 }
 #videoWall nav{
  padding:0;
- background:linear-gradient(#090c0a 78%,#090c0ad9);
+
  justify-content:space-between;
  font-size:clamp(11px,1.14cqw,17px);
  border-color:#b6ff9233;
@@ -301,7 +297,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #videoWall fieldset{margin:1em 0;min-width:0;border:1px solid #c1e9b64d}
 #videoWall .controls{margin:2cqh 0}
 #videoWall .cta{display:block;text-align:center;padding:.62em 1.6em;font-weight:700;text-decoration:none}
-#videoWall .cta:hover{background:#b6ff92;box-shadow:0 0 20px #42de3033}
+
 #videoWall details{padding:.75em 0}
 #videoWall summary{color:#e1eadc;list-style:none}
 #videoWall summary::after{content:'+';float:right;color:var(--green);font:1.25em monospace}
@@ -357,9 +353,6 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  inset:0 0 -70%;
  z-index:-1;
  pointer-events:none;
- background:linear-gradient(#050c08f7,#050c08e6 45%,transparent);
- mask-image:linear-gradient(black 50%,transparent);
- backdrop-filter:blur(18px);
 }
 #tourHeader>div {
  width:min(90%,1440px);
@@ -421,17 +414,8 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   padding:0 16px;
   flex-direction:column;
   gap:0;
-  border-radius:12px;
-  border:1px solid #b6ff9233;
-  background:rgba(5,15,10,.48);
-  -webkit-backdrop-filter:blur(3px) saturate(135%);
-  backdrop-filter:blur(3px) saturate(135%);
   max-height:calc(100dvh - 82px);
   overflow:auto;
- }
- &[data-home] #tourLinks{
-  -webkit-backdrop-filter:blur(.65px) saturate(135%);
-  backdrop-filter:blur(.65px) saturate(135%);
  }
  #menuToggle[aria-expanded=false]+nav{
   visibility:hidden;
@@ -444,16 +428,14 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #tourLinks [aria-current]::after{content:none}
 }
 @media(prefers-reduced-motion:no-preference){
- #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
- #tourHeader button{transition:color .16s}
  #tourHeader[data-compact] #menuToggle path{
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .16s;
  }
  #tourHeader[data-compact][data-motion] #tourLinks{
-  transition:transform .26s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s;
+  transition:transform var(--reveal),opacity .18s,visibility 0s;
  }
  #tourHeader[data-compact][data-motion] #menuToggle[aria-expanded=false]+nav{
-  transition:transform .18s ease-in,opacity .16s ease-in,visibility 0s .18s;
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
  }
 }
 #tourArrows button{
@@ -465,20 +447,90 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  display:grid;
  place-items:center;
  padding:0;
- background:#090c0ade;
- border:1px solid var(--green);
- color:var(--green);
- box-shadow:0 3px 14px #0005;
 }
 #tourArrows button:first-child{left:max(14px,2vw,env(safe-area-inset-left))}
 #tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
 #tourArrows button:disabled{opacity:.42;cursor:default}
-#tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
 @media(min-width:801px) and (aspect-ratio>1/1){
  #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 @media(max-width:800px),(max-aspect-ratio:1/1){
  #credit{bottom:auto;top:61px;left:5%;font-size:9px}
+}
+:root {
+ --glass:rgba(5,15,10,.48);
+ --glass-filter:blur(3px) saturate(135%);
+ --glass-edge:1px solid #b6ff9233;
+ --reveal:.26s cubic-bezier(.2,.85,.25,1);
+ --dismiss:.18s ease-in;
+}
+#hero,#tourHeader[data-home],#videoWall {
+ --glass-filter:blur(.65px) saturate(135%);
+}
+#tourHeader::before,#tourHeader[data-compact] #tourLinks,
+#scrollCue,#tourArrows button,#credit,#pins b,
+#videoWall nav,#videoWall :is(.cta,#back),#shade,#prices::before {
+ background:var(--glass);
+ -webkit-backdrop-filter:var(--glass-filter);
+ backdrop-filter:var(--glass-filter);
+}
+#tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
+#credit,#pins b,#videoWall :is(.cta,#back) {
+ border:var(--glass-edge);
+ border-radius:12px;
+ color:#f5fff0;
+ text-shadow:0 1px 5px #031008;
+}
+#tourArrows button,#scrollCue,#videoWall :is(.cta,#back){
+ box-shadow:0 3px 14px #0003;
+}
+#tourArrows button:enabled:is(:hover,:focus-visible,:active),
+#scrollCue:is(:hover,:focus-visible,:active),
+#videoWall :is(.cta,#back):is(:hover,:focus-visible,:active){
+ color:var(--green);
+ border-color:#b6ff9270;
+ background:rgba(5,15,10,.68);
+}
+#tourArrows[inert] button{opacity:0;visibility:hidden;transform:translateY(7px) scale(.9)}
+#tourHeader::before {mask-image:linear-gradient(black 48%,transparent)}
+#shade,#prices::before{pointer-events:none}
+#shade,#tourHeader::before {
+ --glass-filter:blur(3px) saturate(135%) brightness(.62);
+}
+#shade {
+ left:27%;
+ mask-image:radial-gradient(ellipse 63% 90% at 68% 50%,black 68%,transparent);
+}
+#prices::before{mask-image:radial-gradient(ellipse,black 51%,transparent 73%)}
+#prices,#ideas,#plan{text-shadow:0 1px 4px #021205,0 1px 9px #021205}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #shade{
+  left:0;
+  top:calc(var(--copy-top,34vh) - 16vh);
+  mask-image:linear-gradient(transparent,black 16vh);
+ }
+ #prices::before{mask-image:linear-gradient(transparent,black 13vh)}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,#videoWall .cta,#videoWall summary{
+  transition:transform var(--reveal),opacity .18s,color .18s,background-color .18s,border-color .18s,visibility 0s;
+ }
+ #tourArrows[inert] button{
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
+ }
+ #tourHeader::before{transition:opacity var(--reveal)}
+ #tourHeader:not([data-home]) .brand,#tourHeader:not([data-compact]) #tourLinks{
+  animation:revealLinks var(--reveal);
+ }
+ #tourHeader[data-home]::before{transition-duration:.18s}
+ #tourHeader button{transition:color .18s,transform var(--reveal)}
+ button:enabled:active,#tourHeader button:active,#videoWall a.cta:active{transform:scale(.94)}
+ #scrollCue svg{transition:scale var(--reveal)}
+ #scrollCue:active svg{scale:.85}
+}
+@keyframes revealLinks {
+ from{opacity:0;translate:0 -7px}
+ to{opacity:1;translate:0 0}
 }
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
@@ -498,7 +550,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   </nav>
  </div>
 </header>
-<div id="tourArrows" hidden>
+<div id="tourArrows" inert>
  <button type="button" aria-label="Prethodna sekcija">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
  </button>
@@ -1391,7 +1443,7 @@ function setupArrows(){
  previous.onclick=()=>move(-1)
  next.onclick=()=>move(1)
  return function updateArrows(stop){
-  arrows.hidden=stop===0
+  arrows.inert=stop===0
   next.disabled=stop===6
  }
 }
@@ -1466,6 +1518,7 @@ for(let i=region.pins.length-1;i>0;i--){
 }
 const paths=Array.from({length:Math.max(coast.length,4200)},()=>[Math.random()-.5,Math.random()-.5,Math.random()*.24])
 let direction=0,fill=0,angle=0,lastOrbit=0
+let ideasTop,planTop
 function prepare(){
  ctx??=get('#sky').getContext('2d')
  width=innerWidth;height=innerHeight
@@ -1495,6 +1548,8 @@ function prepare(){
  for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
  if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
+ ideasTop=get("#ideas").offsetTop
+ planTop=get("#plan").offsetTop
  draw(pos)
 }
 function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
@@ -1589,7 +1644,9 @@ function draw(p,flight=null){
  show('#pins',passingCampus?0:ease((p-2.85)/.15)*(1-ease((p-3)*6)))
  const agenda=passingCampus?0:ease((p-2.6)/.4)*(1-ease((p-3)*4))
  show('#plan',agenda)
- get('#shade').style.opacity=ideas+agenda
+ const shade=get('#shade')
+ if(mobile&&(ideas||agenda))shade.style.setProperty('--copy-top',(ideas?ideasTop:planTop)+'px')
+ shade.style.opacity=ideas+agenda
  window.setWallSparks(step>0)
  show('#room',ease(step/.09))
 
