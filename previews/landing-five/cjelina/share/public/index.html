@@ -445,7 +445,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourArrows button:enabled:is(:hover,:focus-visible,:active),
 #scrollCue:is(:hover,:focus-visible,:active),
 #videoWall :is(.cta,#back):is(:hover,:focus-visible,:active),
-.idea-info:is(:hover,:focus-visible){
+.idea-info:is(:hover,:focus-visible),li:has(.idea-note:popover-open) .idea-info{
  color:var(--green);
  border-color:#b6ff9270;
  background:rgba(5,15,10,.68);
@@ -603,27 +603,34 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  .scene-panel :is(ul,.agenda>div:last-child,li:last-child){margin-bottom:0;padding-bottom:0}
 }
 
-#ideas li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:0}
-#ideas li:before{grid-row:1}
+#ideas ul{display:grid;grid-template-columns:1fr 1fr;column-gap:1.4em}
+#ideas li{display:flex;align-items:baseline}
+#ideas li:before{flex:none}
 .idea-info{
- width:1.6em;height:1.6em;margin-left:.6em;padding:0;
+ display:inline-grid;place-items:center;
+ width:1.45em;height:1.45em;margin-left:.4em;padding:0;
+ vertical-align:.08em;
  border-radius:50%!important;
- font:600 .8em/1 Georgia,serif;font-style:italic;
+ font:italic 600 .78em/1 Georgia,serif;
  cursor:pointer;
 }
-.idea-info[aria-expanded="true"]{color:var(--green);border-color:#b6ff9270}
-.idea-note{
- grid-column:2/4;
- margin:.55em 0 .2em!important;
- max-width:none;
- padding:.6em .8em;
+#ideas .idea-note{
+ position:fixed;inset:auto;margin:0!important;
+ width:min(320px,calc(100vw - 24px));max-width:none;
+ padding:.7em .9em;
  border:var(--glass-edge);
  border-radius:12px;
- font-size:.88em;
+ color:#e8f3e6;
+ font-size:15px;
  line-height:1.45;
+ text-shadow:0 1px 5px #031008;
+ box-shadow:0 6px 24px #0006;
 }
+/* Copy shows through the usual glass, so the note needs a denser backing to stay readable. */
+#ideas .idea-note{background:rgba(5,15,10,.86);--glass-filter:blur(10px) saturate(135%)}
+#ideas .idea-note:not([data-placed]){opacity:0}
 @media(prefers-reduced-motion:no-preference){
- .idea-note:not([hidden]){animation:revealLinks var(--reveal)}
+ .idea-note[data-placed]{animation:revealLinks var(--reveal)}
 }
 
 #emberBrands{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:1}
@@ -671,7 +678,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 <div id="panels"><div class="scene-panel" data-placement="map"><section id="prices"><div class="topic">Tema</div><h1>Otvoreno <br/>tržište</h1><p>Od 15.05.2025. supermarketi, hipermarketi i diskonti svaki dan javno objavljuju cjenike za svaku svoju trgovinu (<a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2025_05_75_979.html" rel="noopener" target="_blank">stara odluka</a>). Od 17.11.2026. to je trajno pravilo za svakog trgovca s web stranicom (<a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2026_11_132_1584.html" rel="noopener" target="_blank">novi pravilnik</a>).</p><p>Milijuni redaka, bezbroj ideja.</p></section></div>
 <div class="scene-panel" data-placement="side"><section id="ideas"><h2>Prijedlozi <br/>ideja</h2>
 <p>Kreni od neke od sljedećih ili dođi sa svojom. Probaj pogurati što luđu ideju koja ti danas možda zvuči preambiciozno i vidi što sve AI danas može.</p>
-<ul><li><span>Nadogradi <a href="https://github.com/senko/cijene-api" rel="noopener" target="_blank">cijene-api</a>.</span><button aria-controls="idea1" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea1">cijene-api je otvoreni projekt koji svaki dan skuplja cjenike hrvatskih trgovaca. Dodaj mu ono što ti fali, recimo povijest cijena ili pametniju pretragu proizvoda. Ako ti prihvate izmjenu, tvoj kod koriste svi koji grade nad tim podacima.</p></li><li><span>Spoji cijene s nutritivnim vrijednostima.</span><button aria-controls="idea2" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea2">Cjenici imaju barkod, ali nemaju sastav ni kalorije. Spoji ih s otvorenom bazom proizvoda i pokaži koliko u kojoj trgovini košta 100 g proteina.</p></li><li><span>Napravi WhatsApp asistenta za kupnju.</span><button aria-controls="idea3" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea3">Pošalji popis za kupnju porukom, a asistent ti vrati gdje je ta košarica najjeftinija u tvojoj blizini. Neka razumije i glasovnu poruku i "ono plavo mlijeko".</p></li><li><span>Usporedi otvorene cijene u Hrvatskoj i Srbiji.</span><button aria-controls="idea4" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea4">Istraži koje susjedne zemlje objavljuju cijene i usporedi istu košaricu preko granice. Koliko isti proizvod istog lanca košta u Zagrebu, a koliko u Beogradu?</p></li><li><span>Predvidi promjenu cijene omiljene kave.</span><button aria-controls="idea5" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea5">Iz povijesti cijena nauči kada lanci spuštaju cijenu tvoje kave i koliko akcija traje. Javi kad se isplati kupiti zalihu.</p></li><li><span>Pronađi najjeftiniju trgovinu koja još radi.</span><button aria-controls="idea6" aria-expanded="false" aria-label="Više o ideji" class="idea-info" type="button">i</button><p class="idea-note" hidden="" id="idea6">Spoji cijene s radnim vremenom i lokacijama trgovina. U nedjelju navečer pokaži gdje još možeš kupiti sve s popisa i koliko će te to koštati.</p></li></ul></section></div>
+<ul><li><span>Nadogradi <a href="https://github.com/senko/cijene-api" rel="noopener" target="_blank">cijene-api</a><button aria-label="Više o ideji" class="idea-info" popovertarget="idea1" type="button">i</button></span><p class="idea-note" id="idea1" popover="">cijene-api je otvoreni projekt koji svaki dan skuplja cjenike hrvatskih trgovaca. Dodaj mu ono što ti fali, recimo povijest cijena ili pametniju pretragu proizvoda. Ako ti prihvate izmjenu, tvoj kod koriste svi koji grade nad tim podacima.</p></li><li><span>Spoji cijene s nutritivnim vrijednostima<button aria-label="Više o ideji" class="idea-info" popovertarget="idea2" type="button">i</button></span><p class="idea-note" id="idea2" popover="">Cjenici imaju barkod, ali nemaju sastav ni kalorije. Spoji ih s otvorenom bazom proizvoda i pokaži koliko u kojoj trgovini košta 100 g proteina.</p></li><li><span>Napravi WhatsApp asistenta za kupnju<button aria-label="Više o ideji" class="idea-info" popovertarget="idea3" type="button">i</button></span><p class="idea-note" id="idea3" popover="">Pošalji popis za kupnju porukom, a asistent ti vrati gdje je ta košarica najjeftinija u tvojoj blizini. Neka razumije i glasovnu poruku i "ono plavo mlijeko".</p></li><li><span>Usporedi otvorene cijene u Hrvatskoj i Srbiji<button aria-label="Više o ideji" class="idea-info" popovertarget="idea4" type="button">i</button></span><p class="idea-note" id="idea4" popover="">Istraži koje susjedne zemlje objavljuju cijene i usporedi istu košaricu preko granice. Koliko isti proizvod istog lanca košta u Zagrebu, a koliko u Beogradu?</p></li><li><span>Predvidi promjenu cijene omiljene kave<button aria-label="Više o ideji" class="idea-info" popovertarget="idea5" type="button">i</button></span><p class="idea-note" id="idea5" popover="">Iz povijesti cijena nauči kada lanci spuštaju cijenu tvoje kave i koliko akcija traje. Javi kad se isplati kupiti zalihu.</p></li><li><span>Pronađi najjeftiniju trgovinu koja još radi<button aria-label="Više o ideji" class="idea-info" popovertarget="idea6" type="button">i</button></span><p class="idea-note" id="idea6" popover="">Spoji cijene s radnim vremenom i lokacijama trgovina. U nedjelju navečer pokaži gdje još možeš kupiti sve s popisa i koliko će te to koštati.</p></li></ul></section></div>
 <div class="scene-panel" data-placement="side"><section id="plan"><h2>Raspored</h2><p>15.01. do 17.01.2027. · Hibridno</p><div class="agenda"><div><h3>Petak <time>15.01.</time></h3><dl><dt>15:00 do 17:00 · <a href="https://www.google.com/maps/search/?api=1&amp;query=FER+Zagreb" rel="noopener" target="_blank">FER</a> (B5)</dt><dd>Otvaranje i govori partnera.</dd><dt>18:00 do 21:00 · FER (A-201 i A-202) ili od kuće</dt><dd>Rad na rješenju.</dd></dl></div><div><h3>Subota <time>16.01.</time></h3><dl><dt>12:00 do 21:00 · FER (A-201 i A-202) ili od kuće</dt><dd>Rad na rješenju.</dd></dl></div><div><h3>Nedjelja <time>17.01.</time></h3><dl><dt>Do 12:00 · Online</dt><dd>Predaja rješenja (kod i videoprezentacija).</dd><dt>16:00 · FER (B5)</dt><dd>Pitchevi najboljih timova.</dd><dt>18:00 · FER (B5)</dt><dd>Proglašenje pobjednika, dodjela nagrada i zatvaranje hackathona.</dd></dl></div><div><h3>U tjednima iza</h3><dl><dt>Radionice i predavanja partnera</dt></dl></div></div></section></div></div>
 <div id="credit" inert>
  <button type="button" aria-label="Prikaži izvore karte" aria-controls="mapSources" aria-expanded="false">
@@ -2202,14 +2209,24 @@ restoreStop()
 document.fonts.load('100px Flight').then(()=>requestAnimationFrame(()=>setTimeout(prepare,0)))
 
 
-function toggleIdea(button){
- const note=get('#'+button.getAttribute('aria-controls'))
- const open=button.getAttribute('aria-expanded')!=='true'
- button.setAttribute('aria-expanded',open)
- note.hidden=!open
+function placeIdeaNote(note){
+ const button=document.querySelector(`[popovertarget="${note.id}"]`).getBoundingClientRect()
+ const gap=8,edge=12
+ const below=button.bottom+gap+note.offsetHeight<=innerHeight-edge
+ note.style.top=(below?button.bottom+gap:button.top-gap-note.offsetHeight)+'px'
+ note.style.left=Math.max(edge,Math.min(innerWidth-edge-note.offsetWidth,button.left+button.width/2-note.offsetWidth/2))+'px'
 }
-get('#ideas ul').addEventListener('click',event=>{
- const button=event.target.closest('.idea-info')
- if(button)toggleIdea(button)
-})
+function closeIdeaNotes(){
+ for(const note of document.querySelectorAll('.idea-note:popover-open'))note.hidePopover()
+}
+for(const note of document.querySelectorAll('.idea-note')){
+ note.addEventListener('toggle',event=>{
+  if(event.newState==='open')placeIdeaNote(note)
+  note.toggleAttribute('data-placed',event.newState==='open')
+ })
+}
+// Popovers live in the top layer, so they would outlast the section that opened them.
+new MutationObserver(closeIdeaNotes).observe(get('#ideas'),{attributes:true,attributeFilter:['inert']})
+get('#ideas').addEventListener('scroll',closeIdeaNotes,{passive:true})
+addEventListener('resize',closeIdeaNotes)
 </script></body></html>

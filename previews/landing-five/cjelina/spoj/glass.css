@@ -28,7 +28,7 @@
 #tourArrows button:enabled:is(:hover,:focus-visible,:active),
 #scrollCue:is(:hover,:focus-visible,:active),
 #videoWall :is(.cta,#back):is(:hover,:focus-visible,:active),
-.idea-info:is(:hover,:focus-visible){
+.idea-info:is(:hover,:focus-visible),li:has(.idea-note:popover-open) .idea-info{
  color:var(--green);
  border-color:#b6ff9270;
  background:rgba(5,15,10,.68);
