@@ -11,7 +11,12 @@ for(const width of [375,1440]){
  const press=async el=>mobile?el.tap({timeout:4000}):el.click({timeout:4000})
  async function checkMenu(){
   const box=await header.locator('nav').boundingBox()
-  assert.equal(box.width,260)
+  const label=await header.getByText('Raspored',{exact:true}).evaluate(button=>{
+   const range=document.createRange()
+   range.selectNodeContents(button)
+   return range.getBoundingClientRect().width
+  })
+  assert.ok(Math.abs(box.width-label-34)<1)
   assert.equal(width-box.x-box.width,10)
  }
  await f.locator('#scrollCue').waitFor()
