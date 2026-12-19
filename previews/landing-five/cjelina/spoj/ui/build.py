@@ -46,7 +46,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
         if button.string == 'Pitanja':
             button.string = 'FAQ'
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
-    styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/poster maps/styles', 'css')
+    styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
     scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view tour ui/ideas', 'js')
     scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
