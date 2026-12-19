@@ -35,3 +35,18 @@
  .market-chains img{width:25px;height:25px}
 }
 .market-chains[hidden]{display:none}
+#mapVariants{
+ position:fixed;z-index:7;right:max(10px,env(safe-area-inset-right));top:50%;
+ transform:translateY(-50%);display:grid;padding:3px;gap:2px;
+}
+#mapVariants button{
+ width:38px;height:40px;border:0;border-radius:9px;
+ background:transparent;color:inherit;font:600 16px/1 monospace;
+ transition:background var(--reveal),color var(--reveal);
+}
+#mapVariants button:is(:hover,:focus-visible){background:#b6ff9224}
+#mapVariants button[aria-pressed=true]{background:#b6ff92;color:#07130c}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #mapVariants{top:34%;right:max(5px,env(safe-area-inset-right))}
+ #mapVariants button{width:32px;height:36px}
+}

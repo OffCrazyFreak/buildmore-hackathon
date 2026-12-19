@@ -31,14 +31,15 @@ for(const ring of region.rings){
  for(const pt of ring)boundary.lineTo(...pt)
  boundary.closePath()
 }
-let groups=[],unit,scale,mapOffsetY=0
+let groups=[],unit,scale,mapOffsetY=0,mapWidth
 function layoutRegion(){
  const panel=get('#prices').parentElement
  const mapTop=mobile?92:0
  const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
  const mapHeight=Math.max(100,mapBottom-mapTop)
  mapOffsetY=mobile?(mapTop+mapBottom-height)/2:0
- scale=Math.min(width*.92/534,mapHeight*.91/525)
+ mapWidth=mobile?width-get("#mapVariants").offsetWidth-5:width
+ scale=Math.min(mapWidth*(mobile?.86:.92)/534,mapHeight*.91/525)
  unit=scale*534
  const size=Math.max(20,Math.min(36,unit*.046))
  const gap=size/scale
