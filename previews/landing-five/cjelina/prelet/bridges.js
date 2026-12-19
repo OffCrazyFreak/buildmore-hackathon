@@ -1,6 +1,7 @@
-export function bridges({box}) {
+export function bridges({box},only) {
   const stone=0xbebbac, asphalt=0x5d6772, steel=0x455b67, green=0x278368
   function span(x1,z1,x2,z2,width,kind) {
+    if(only&&only!==kind)return
     const length=Math.hypot(x2-x1,z2-z1)
     const yaw=Math.atan2(x2-x1,z2-z1),sin=Math.sin(yaw),cos=Math.cos(yaw)
     const railway=kind==='hendrix', pedestrian=kind==='savski', liberty=kind==='sloboda'

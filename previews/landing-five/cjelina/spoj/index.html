@@ -75,9 +75,9 @@ section,.screen{overscroll-behavior:contain}
 #hero span{color:#bfdbdf;font-size:.86em}
 #hero strong,.topic{color:#86ffda}
 .topic{font-size:1.25em;margin-bottom:.6em}
-#pins b{position:absolute;background:#092d38ed;border:1px solid #95ffe2;border-radius:12px;padding:3px 8px;white-space:nowrap;transform:translate(-50%,-100%);font-size:clamp(10px,1vw,16px)}
-#pins b:after{content:'';position:absolute;top:100%;left:50%;height:2vh;border-left:1px solid #95ffe2}
-@media(max-width:800px){#pins b{font-size:9px;padding:2px 4px}}
+:is(#pins b,#landmark){position:absolute;background:#092d38ed;border:1px solid #95ffe2;border-radius:12px;padding:3px 8px;white-space:nowrap;transform:translate(-50%,-100%);font-size:clamp(10px,1vw,16px)}
+:is(#pins b,#landmark):after{content:'';position:absolute;top:100%;left:50%;height:2vh;border-left:1px solid #95ffe2}
+@media(max-width:800px){:is(#pins b,#landmark){font-size:9px;padding:2px 4px}}
 #credit{position:fixed;left:2%;top:2%;font:11px system-ui;color:#b1cccf;z-index:4}
 
 #plan p,#plan dd {color:#dae9ee}
@@ -174,8 +174,8 @@ html,main {background:#090c0a;color:#f5fff0}
 #count,time,a,summary,.topic,.windowbar{color:var(--green)}
 li:before,button.active,.cta{background:var(--green);color:#091909}
 li:before{box-shadow:0 0 12px #52dd43}
-#pins b{background:#102813ed;border-color:var(--green)}
-#pins b:after{border-color:var(--green)}
+:is(#pins b,#landmark){background:#102813ed;border-color:var(--green)}
+:is(#pins b,#landmark):after{border-color:var(--green)}
 .screen{background:radial-gradient(circle at 0 0,#1d3c25,transparent 57%),#0c180e}
 nav{background:#101d12}
 input:not([type=checkbox]),textarea,select{background:#17291b;border-color:#637966}
@@ -429,14 +429,14 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  --glass-filter:blur(.65px) saturate(135%);
 }
 #tourHeader::before,#tourHeader[data-compact] #tourLinks,
-#scrollCue,#tourArrows button,#mapVariants,#credit,#pins b,
+#scrollCue,#tourArrows button,#mapVariants,#credit,:is(#pins b,#landmark),
 #videoWall nav::before,#videoWall :is(.cta,#back),.scene-panel::before {
  background:var(--glass);
  -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
  backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
 }
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
-#mapVariants,#credit,#pins b,#videoWall :is(.cta,#back) {
+#mapVariants,#credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back) {
  border:var(--glass-edge);
  border-radius:12px;
  color:#f5fff0;
@@ -488,6 +488,20 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 @keyframes revealLinks {
  from{opacity:0;translate:0 -7px}
  to{opacity:1;translate:0 0}
+}
+#landmark{
+ position:fixed;z-index:5;pointer-events:none;opacity:0;
+ max-width:calc(100vw - 16px);
+ translate:0 0;
+ transition:opacity var(--dismiss),translate var(--dismiss);
+}
+#landmark:after{margin-left:var(--offset,0px)}
+#landmark.raised{
+ opacity:1;translate:0 -2vh;
+ transition:opacity var(--reveal),translate var(--reveal);
+}
+@media(prefers-reduced-motion:reduce){
+ #landmark{transition:none}
 }
 
 #credit{
@@ -663,6 +677,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 </div>
 
 <div id="pins"><b>C</b><b>B · B5</b><b>A · A-201 i A-202</b><b>D</b></div>
+<b id="landmark"></b>
 <div id="panels"><div class="scene-panel" data-placement="map"><section id="prices"><div class="topic">Tema</div><h1>Otvoreno <br/>tržište</h1><p>Trgovci svakodnevno objavljuju cjenike. Što možeš izgraditi s tim podacima?</p></section></div>
 <div class="scene-panel" data-placement="side"><section id="ideas"><h2>Što bi ti <br/>napravio?</h2>
 <p>Uz AI agente u jednom vikendu pokušaj napraviti prototip koji ti danas zvuči preambiciozno.</p>
@@ -1415,7 +1430,9 @@ window.setWallSparks = function setWallSparks(visible) {
 };
 
 // Machines without a graphics driver can play the same camera path as a local video.
-function prepareOrbit(){
+const orbitLead=40/30
+function orbitAngle(time){return Math.max(0,time-orbitLead)*Math.PI*2/45}
+function prepareOrbit(onFrame){
  const canvas=get('#world')
  if(reduced.matches)return null
  const video=document.createElement('video')
@@ -1426,7 +1443,12 @@ function prepareOrbit(){
  video.setAttribute('aria-hidden','true')
  video.id='orbit'
  canvas.after(video)
- const lead=40/30
+ const lead=orbitLead
+ function track(_,frame){
+  onFrame(video,frame.mediaTime)
+  video.requestVideoFrameCallback(track)
+ }
+ if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(track)
  let active=false,failed=false,source=''
  let clip
  async function resize(){
@@ -1479,7 +1501,7 @@ function prepareOrbit(){
     play()
    }else{
     video.pause()
-    angle=Math.max(0,video.currentTime-lead)*Math.PI*2/45
+    angle=orbitAngle(video.currentTime)
     if(p<=1.31)video.currentTime=0
    }
   }
@@ -1487,13 +1509,69 @@ function prepareOrbit(){
  }
 }
 
+function setupLandmark(sendVideo){
+ const pin=get('#landmark')
+ let pointer=null,half=0
+ function hide(){
+  pin.classList.remove('raised')
+ }
+ function clear(){
+  pointer=null
+  hide()
+ }
+ function visible(){
+  return pointer&&pos===2&&!locked&&target===2
+ }
+ function coords(view){
+  if(!visible())return null
+  return {x:2*(pointer.x-view.left)/view.width-1,y:1-2*(pointer.y-view.top)/view.height}
+ }
+ function show(hit,view){
+  if(!hit||!visible())return hide()
+  const x=view.left+hit.x*view.width,y=view.top+hit.y*view.height
+  if(x<0||x>innerWidth||y<0||y>innerHeight)return hide()
+  if(pin.textContent!==hit.name){
+   pin.textContent=hit.name
+   half=pin.offsetWidth/2+8
+  }
+  const center=Math.max(half,Math.min(innerWidth-half,x))
+  pin.style.setProperty('--offset',x-center+'px')
+  pin.style.left=center+'px'
+  pin.style.top=y+'px'
+  pin.classList.add('raised')
+ }
+ function videoFrame(video,time){
+  if(!playingOrbit||!visible()||!video.videoWidth)return
+  const portrait=matchMedia('(max-aspect-ratio:1/1)').matches
+  const scale=Math.max(innerWidth/video.videoWidth,innerHeight/video.videoHeight)
+  const width=video.videoWidth*scale,height=video.videoHeight*scale
+  const view={width,height,left:(innerWidth-width)*(portrait?.5:.315),top:(innerHeight-height)*(portrait?.29:.48)}
+  sendVideo({args:[1,1,0,0,video.videoWidth<=800,orbitAngle(time)],w:video.videoWidth,h:video.videoHeight,
+   video:true,pointer:coords(view),view})
+ }
+ addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch'||event.target.closest('button,a,header,section'))return clear()
+  pointer={x:event.clientX,y:event.clientY}
+  if(!visible())return
+  if(playingOrbit){
+   const video=get('#orbit')
+   videoFrame(video,video.currentTime)
+  }else if(reduced.matches)window.fly(1,1,0,0,mobile,angle)
+ })
+ document.documentElement.addEventListener('pointerleave',clear)
+ addEventListener('blur',clear)
+ return {coords,show,hide,videoFrame}
+}
+
 function startCity(){
  let canvas=get('#world')
  const wall=get('#videoWall'),pins=document.querySelectorAll('#pins b')
  let worker,render,busy=false,pending,latest,started=false
+ const landmark=setupLandmark(data=>{pending=data;send()})
  let ready
  window.cityReady=new Promise(resolve=>{ready=resolve})
  function apply(result){
+  landmark.show(result.landmark,result.view)
   if(result.fallback){
    if(worker)return fallback()
    canvas.className='fallback'
@@ -1535,7 +1613,8 @@ function startCity(){
  }
  window.fly=function fly(...args){
   const wallSize=args[6]>=0?[wall.offsetWidth,wall.offsetHeight]:null
-  latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize}
+  const view={width:innerWidth,height:innerHeight,left:0,top:0}
+  latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize,view,pointer:landmark.coords(view)}
   pending=latest
   if(started)send()
  }
@@ -1548,7 +1627,7 @@ function startCity(){
    worker=new Worker('scene.js')
    worker.onerror=fallback
    worker.onmessage=({data})=>{
-    if(data.software){window.useRecordedFlight();return}
+    if(data.software){window.useRecordedFlight(landmark.videoFrame);return}
     busy=false
     apply(data)
     send()
@@ -1561,6 +1640,7 @@ function startCity(){
  }
  if(location.protocol==='file:')start()
  else requestAnimationFrame(()=>setTimeout(start,0))
+ return landmark
 }
 
 function setupArrows(){
@@ -2152,12 +2232,12 @@ function show(s,opacity){
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
 setupMaps()
-startCity()
+const cityLabel=startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
 const updateCredit=setupCredit()
 let orbitAt=null
-window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
+window.useRecordedFlight=onFrame=>{orbitAt??=prepareOrbit(onFrame)}
 let playingOrbit=false
 const forwardMs=2000
 const navigationMs=750
@@ -2219,6 +2299,7 @@ function visit(i,ms=navigationMs){
  const start=performance.now(),from=pos
  direction=Math.sign(i-from)
  target=i
+ cityLabel.hide()
  syncAddress(i)
  updateHeader(i)
  updateArrows(i)

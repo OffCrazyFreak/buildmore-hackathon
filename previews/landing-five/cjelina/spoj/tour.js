@@ -110,12 +110,12 @@ function show(s,opacity){
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
 setupMaps()
-startCity()
+const cityLabel=startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
 const updateCredit=setupCredit()
 let orbitAt=null
-window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
+window.useRecordedFlight=onFrame=>{orbitAt??=prepareOrbit(onFrame)}
 let playingOrbit=false
 const forwardMs=2000
 const navigationMs=750
@@ -177,6 +177,7 @@ function visit(i,ms=navigationMs){
  const start=performance.now(),from=pos
  direction=Math.sign(i-from)
  target=i
+ cityLabel.hide()
  syncAddress(i)
  updateHeader(i)
  updateArrows(i)

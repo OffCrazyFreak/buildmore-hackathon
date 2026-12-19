@@ -104,6 +104,7 @@ export function hybridFER(group,tools){
   walls(group,rings,h,code,new T.MeshLambertMaterial({color:code?ivory:0xaebbc1,side:T.DoubleSide}))
   surface(group,rings,h,code==='A'?0xe3e6e5:0xb6b8b2)
   if(code){
+   for(const mesh of group.children.slice(-2))mesh.userData.campusLabel='FER · Zgrada '+code
    for(const path of rings)facade(tools,path,h,code)
    rooftop(tools,code)
   }

@@ -35,8 +35,8 @@ html,main {background:#090c0a;color:#f5fff0}
 #count,time,a,summary,.topic,.windowbar{color:var(--green)}
 li:before,button.active,.cta{background:var(--green);color:#091909}
 li:before{box-shadow:0 0 12px #52dd43}
-#pins b{background:#102813ed;border-color:var(--green)}
-#pins b:after{border-color:var(--green)}
+:is(#pins b,#landmark){background:#102813ed;border-color:var(--green)}
+:is(#pins b,#landmark):after{border-color:var(--green)}
 .screen{background:radial-gradient(circle at 0 0,#1d3c25,transparent 57%),#0c180e}
 nav{background:#101d12}
 input:not([type=checkbox]),textarea,select{background:#17291b;border-color:#637966}

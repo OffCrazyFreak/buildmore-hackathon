@@ -9,14 +9,14 @@
  --glass-filter:blur(.65px) saturate(135%);
 }
 #tourHeader::before,#tourHeader[data-compact] #tourLinks,
-#scrollCue,#tourArrows button,#mapVariants,#credit,#pins b,
+#scrollCue,#tourArrows button,#mapVariants,#credit,:is(#pins b,#landmark),
 #videoWall nav::before,#videoWall :is(.cta,#back),.scene-panel::before {
  background:var(--glass);
  -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
  backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
 }
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
-#mapVariants,#credit,#pins b,#videoWall :is(.cta,#back) {
+#mapVariants,#credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back) {
  border:var(--glass-edge);
  border-radius:12px;
  color:#f5fff0;
@@ -68,4 +68,18 @@
 @keyframes revealLinks {
  from{opacity:0;translate:0 -7px}
  to{opacity:1;translate:0 0}
+}
+#landmark{
+ position:fixed;z-index:5;pointer-events:none;opacity:0;
+ max-width:calc(100vw - 16px);
+ translate:0 0;
+ transition:opacity var(--dismiss),translate var(--dismiss);
+}
+#landmark:after{margin-left:var(--offset,0px)}
+#landmark.raised{
+ opacity:1;translate:0 -2vh;
+ transition:opacity var(--reveal),translate var(--reveal);
+}
+@media(prefers-reduced-motion:reduce){
+ #landmark{transition:none}
 }
