@@ -1,0 +1,68 @@
+#videoWall .choices{border:0;padding:0;margin:1.4cqh 0;display:flex;flex-wrap:wrap;gap:.6em}
+#videoWall .choices legend{padding:0;margin-bottom:.4em;font-size:.93em}
+#videoWall .chip{position:relative;margin:0}
+#videoWall .chip input{position:absolute;opacity:0;inset:0;margin:0}
+#videoWall .chip span{
+ display:block;
+ padding:.48em 1.1em;
+ border:1px solid #c1e9b64d;
+ border-radius:6px;
+ background:#0e1510eb;
+ color:#e1eadc;
+ transition:color .18s,border-color .18s,background-color .18s;
+}
+#videoWall .chip :checked+span{color:var(--green);border-color:#b6ff9290;background:#13261a}
+#videoWall .chip input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+#videoWall .chip:hover span{border-color:#b6ff9270}
+#videoWall .hint{margin:-.6em 0 1.4cqh;font-size:.85em;color:#c5d0c3}
+#videoWall .hint strong{color:var(--green);font-weight:600}
+#videoWall .check{display:flex;align-items:flex-start;gap:.7em;cursor:pointer}
+#videoWall input[type=checkbox]{
+ appearance:none;
+ flex:none;
+ width:1.2em;height:1.2em;margin:.12em 0 0;
+ border:1px solid #c1e9b680;
+ border-radius:5px;
+ background:#0e1510eb center/80% no-repeat;
+ cursor:pointer;
+ transition:background-color .18s,border-color .18s;
+}
+#videoWall input[type=checkbox]:checked{
+ border-color:var(--green);
+ background-color:var(--green);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23091909' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
+}
+#videoWall input[type=checkbox]:hover{border-color:#b6ff92}
+#videoWall .combo{position:relative}
+#videoWall #facultyList{
+ position:absolute;
+ z-index:3;
+ inset:auto 0 auto;
+ margin:.3em 0 0;
+ padding:.3em;
+ list-style:none;
+ border:var(--glass-edge);
+ border-radius:8px;
+ background:#07110b;
+ box-shadow:0 8px 24px #0007;
+}
+#videoWall #facultyList li{padding:.45em .6em;border:0;border-radius:5px;cursor:pointer;color:#c5d0c3;font-size:.95em}
+#videoWall #facultyList li::before{content:none}
+#videoWall #facultyList strong{color:#f5fff0;margin-right:.3em}
+#videoWall #facultyList [aria-selected=true]{background:#1c3a22;color:#f5fff0}
+#wallDocs{
+ grid-row:3;
+ grid-column:1;
+ display:flex;
+ justify-content:center;
+ gap:.7em;
+ padding:0 0 3cqh;
+ font-size:clamp(10px,.95cqw,14px);
+ letter-spacing:.06em;
+ color:#8caa86;
+}
+#wallDocs a{color:#c5d0c3;text-underline-offset:4px;text-decoration-color:#8caa86}
+#wallDocs a:is(:hover,:focus-visible){color:var(--green)}
+@container (max-width:740px){
+ #wallDocs{grid-column:1/-1;font-size:11px;padding:1.2cqh 0 2cqh}
+}

@@ -28,10 +28,11 @@ def wall_brand():
 
 
 def application():
-    form = BeautifulSoup(Path('ping/form.html').read_text(), 'html.parser')
-    form.select_one('.windowbar strong').decompose()
-    form.h3.insert_after(form.select_one('.note').extract())
-    return form
+    return BeautifulSoup(read('ui/form.html'), 'html.parser')
+
+
+def wall_documents():
+    return BeautifulSoup('<div id="wallDocs" role="group" aria-label="Dokumenti"><a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">Pravilnik</a><span aria-hidden="true">·</span><a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">Privatnost</a></div>', 'html.parser')
 
 
 def build(landing, base_css, anchors, form_script, partners, faq):
@@ -39,7 +40,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     for section in BeautifulSoup(read('copy.html'), 'html.parser').find_all('section'):
         content.select_one('#' + section['id']).replace_with(section)
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
-    styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas maps/styles', 'css')
+    styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
     scripts = bundle('region sparks orbit ui/landmark renderer tap header credit ui/routes maps/atlas maps/cities maps/view tour ui/ideas', 'js')
     scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
@@ -64,10 +65,12 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <div class="screen">
 {content.nav}
 <article>{application()}</article><article>{partners}</article><article><h2>Česta pitanja</h2>{faq}</article>
-</div></div></div>
+</div>
+{wall_documents()}
+</div></div>
 </main>
 <b id="landmark"></b>
-<script>{form_script}</script>
+<script>{read('ui/form.js')}</script>
 <script>const sceneURL='scene.js?v={scene_version}';
 const routes={read('ui/routes.json')};
 const region={read('assets/region.json')};
