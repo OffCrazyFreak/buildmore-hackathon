@@ -47,11 +47,7 @@ function layoutEmberLogos(){
 function drawEmberLogos(left,top,size,alpha){
  brands.clearRect(0,0,width,height)
  brands.globalAlpha=alpha
- let active
  for(const marker of emberLogos){
-  const x=left+marker.dx*size,y=top+marker.dy*size
-  if(Math.hypot(pointerMap.x-x,pointerMap.y-y)<marker.size*.65)active={marker,x,y}
-  else badge(marker,x,y,1,brands)
+  badge(marker,left+marker.dx*size,top+marker.dy*size,1,brands)
  }
- if(active)badge(active.marker,active.x,active.y,1.35,brands)
 }

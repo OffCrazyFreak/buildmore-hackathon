@@ -1,11 +1,5 @@
-[data-map] #prices .topic,[data-map] .market-count{
- font:600 clamp(11px,1vw,16px)/1.4 monospace;text-transform:uppercase;letter-spacing:.16em;
- color:var(--green);text-shadow:0 0 15px #44df306b;margin:0 0 1em;
-}
-[data-map] #prices h1{text-shadow:0 0 26px #44df304f;letter-spacing:-.035em;line-height:.96}
-[data-map] #prices p{color:#d8e6d5;max-width:34ch;line-height:1.42;margin-top:1.15em}
 [data-map] .scene-panel[data-placement=map]::before{background:#090c0ac9;--glass-tone:brightness(.9)}
-[data-map] .market-count{margin:1.4em 0 0;letter-spacing:.09em;color:#b6ff92;font-size:clamp(11px,.94vw,16px)}
+[data-map] .market-count{margin:1.4em 0 0;color:var(--green);font-size:.85em;font-weight:600}
 .market-chains{display:flex;gap:7px;flex-wrap:wrap;margin-top:1.1em}
 .market-chains button{
  display:grid;place-items:center;min-width:42px;height:42px;padding:6px;border-radius:10px;
@@ -15,11 +9,8 @@
 .market-chains button:is(:hover,[aria-pressed=true]){border-color:var(--green);box-shadow:0 0 15px #44df3033}
 .market-chains button[aria-pressed=true]{background:#b6ff92;color:#07130c}
 @media(min-width:801px) and (aspect-ratio>1/1){
- [data-map] #prices{font-size:clamp(16px,min(1.48vw,2.4vh),26px)}
- [data-map] #prices h1{font-size:min(7.7vw,12vh)}
  [data-map] .scene-panel[data-placement=map]{width:36%;top:50%}
  [data-map=iskre] .scene-panel[data-placement=map]{left:52%;top:56%;width:34%}
- [data-map=iskre] #prices h1{font-size:min(7vw,10vh)}
  [data-map=reljef] .scene-panel[data-placement=map]{left:7%}
  [data-map=lanci] .scene-panel[data-placement=map]{left:59%}
  [data-map]:not([data-map=iskre]) .scene-panel[data-placement=map]::before{display:none}
@@ -27,8 +18,6 @@
 @media(max-width:800px),(max-aspect-ratio:1/1){
  [data-map] #prices h1{font-size:clamp(32px,10.4vw,70px)}
  [data-map] #prices h1 br{display:none}
- [data-map] #prices p{margin-top:.65em;max-width:38ch}
- [data-map] #prices .topic{margin-bottom:.55em}
  [data-map] .market-count{margin-top:1em}
  .market-chains{gap:5px;margin-top:.7em}
  .market-chains button{height:36px;min-width:36px;padding:4px}
