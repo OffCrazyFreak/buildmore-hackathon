@@ -7,7 +7,7 @@ import {houseRoofs} from '../prelet/houses'
 import {terrain} from '../tlocrt/city'
 import {texture,detail} from '../tlocrt/data'
 
-export function makeCity(canvas,images,cityFirst=true){
+export function makeCity(canvas,images,{gate=images,full}={}){
 const night=true
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.25,9000)
 function generate(city,bitmaps,three=T){
@@ -49,7 +49,11 @@ const townYaw=Math.PI/2-.07444
 const fer=generate(false)
 let town=null
 
-const renderer=canvas.getContext('webgl2',{antialias:true,alpha:true})&&new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+let renderer=null
+function attach(surface){
+ renderer=surface.getContext('webgl2',{antialias:true,alpha:true})&&new T.WebGLRenderer({canvas:surface,alpha:true,antialias:true})
+}
+if(canvas)attach(canvas)
 let pickLandmark
 function buildTown(bitmaps,three){
  town=generate(true,bitmaps,three)
@@ -124,7 +128,9 @@ if(images){
    if(slots.includes(image))textures.push(this)
   }
  }}
- render.ready=new Promise(resolve=>setTimeout(resolve,0))
+ let mapTextures=[]
+ // Waiting for the downloads (not the decodes) lets decoding run alongside the town build.
+ render.ready=Promise.resolve(gate)
   .then(()=>{
    buildTown(slots,three)
    // Drawing the stand-ins would fix the GPU texture at 1x1, so the town waits for its pixels.
@@ -132,42 +138,66 @@ if(images){
   })
   .then(()=>images)
   .then(async bitmaps=>{
+   mapTextures=textures.filter(texture=>slots.indexOf(texture.image)===0)
    for(const texture of textures){
     texture.image=bitmaps[slots.indexOf(texture.image)]
     texture.needsUpdate=true
     renderer?.initTexture(texture)
    }
    town.visible=true
+   // A town built before the canvas arrived compiles on its first frame instead.
    if(renderer)await renderer.compileAsync(scene,camera)
   })
+ // The full-size city texture replaces the small first one once it has decoded.
+ render.upgraded=full&&Promise.all([render.ready,full]).then(([,bitmap])=>{
+  for(const texture of mapTextures){
+   texture.dispose()
+   texture.image=bitmap
+   texture.needsUpdate=true
+  }
+ })
 }else{
  buildTown()
  render.ready=Promise.resolve()
 }
+render.attach=attach
 return render
 }
 
 if(typeof document==='undefined'){
+ // The page starts this worker before it has a canvas, so the terrain textures download and decode in the meantime.
+ const download=src=>fetch(src).then(response=>{
+  if(!response.ok)throw Error(response.status)
+  return response.blob()
+ })
+ const decode=blob=>createImageBitmap(blob,{imageOrientation:'flipY'})
+ const firstBlobs=Promise.all(['assets/zagreb-1024.webp',detail].map(download))
+ const textures=firstBlobs.then(blobs=>Promise.all(blobs.map(decode)))
+ const fullTexture=download(texture).then(decode)
+ for(const promise of [textures,fullTexture])promise.catch(()=>{})
+ const cityOptions={gate:firstBlobs,full:fullTexture}
  let render,latest,surface
  self.onmessage=async({data})=>{
+  // City pages say so before the canvas exists, so the town builds while the page is still loading.
+  if(data.warm){
+   render??=makeCity(null,textures,cityOptions)
+   return
+  }
   if(data.canvas){
    surface=data.canvas
    const gl=data.canvas.getContext('webgl2',{antialias:true,alpha:true})
    const info=gl?.getExtension('WEBGL_debug_renderer_info')
    if(!gl||info&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))self.postMessage({software:true})
-   const images=Promise.all([texture,detail].map(async src=>{
-    const response=await fetch(src)
-    if(!response.ok)throw Error(response.status)
-    return createImageBitmap(await response.blob(),{imageOrientation:'flipY'})
-   }))
-   render=makeCity(data.canvas,images)
+   if(render)render.attach(data.canvas)
+   else render=makeCity(data.canvas,textures,cityOptions)
+   render.upgraded?.then(()=>self.postMessage(render(latest)))
    if(data.city)await render.ready
    else render.ready.then(()=>self.postMessage(render(latest)))
   }
   latest=data
   const result=render(data)
   // The frame must be read before this task ends, while the drawing buffer still holds it.
-  const shot=data.snapshot&&!result.fallback?surface.convertToBlob({type:'image/webp',quality:.82}):null
+  const shot=data.snapshot&&!result.fallback?surface.convertToBlob({type:'image/webp',quality:.95}):null
   self.postMessage(result)
   shot?.then(blob=>self.postMessage({snapshot:blob}),()=>{})
  }

@@ -22,7 +22,8 @@ function loadLevels(){
  worker.onerror=()=>levels.forEach((_,i)=>decodeLevel(i))
  worker.postMessage(levels.map(layer=>layer[3]))
 }
-requestAnimationFrame(loadLevels)
+// The map tiles only show during the flight from Croatia into Zagreb, so their 3.5 MB load after the first paint.
+setTimeout(()=>window.cityReady.then(()=>(window.requestIdleCallback||setTimeout)(loadLevels,{timeout:1500})))
 const logos=Object.fromEntries(Object.entries(region.logos).map(([name,src])=>[name,loadGraphic(src)]))
 const outline=region.rings.flat()
 const boundary=new Path2D()
