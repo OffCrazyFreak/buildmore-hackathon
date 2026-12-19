@@ -19,11 +19,19 @@ for(const width of [1440,375]){
   assert.equal(await picker.locator('[aria-pressed=true]').innerText(),String(index+1))
   assert.equal(await page.evaluate(()=>mapStyle),index?key:null)
   if(key==='iskre'){
-   const shown=await page.evaluate(()=>emberLogos.filter(marker=>{
-    const name=marker.names[0]
-    return marker.size>0&&logos[name].naturalWidth&&region.pins.some(([x,y,id])=>id===name&&x===marker.x&&y===marker.y)
-   }).length)
-   assert.equal(shown,12)
+   const markers=await page.evaluate(()=>emberLogos.map(m=>[m.city,m.names.length,m.size]))
+   assert.equal(await page.locator('#emberBrands').evaluate(el=>getComputedStyle(el).opacity),'1')
+   assert.equal(markers.length,18)
+   assert.ok(await page.evaluate(()=>{
+    const copy=get('#prices').getBoundingClientRect()
+    return emberLogos.every((m,i)=>{
+     const x=mapX+m.dx*mapScale,y=mapY+m.dy*mapScale
+     const clear=x+m.size<=copy.left||x-m.size>=copy.right||y+m.size*.75<=copy.top||y-m.size*.75>=copy.bottom
+     return clear&&emberLogos.slice(0,i).every(other=>
+      Math.abs(other.dx-m.dx)*mapScale>m.size*1.7||Math.abs(other.dy-m.dy)*mapScale>m.size*1.15)
+    })
+   }))
+   assert.ok(markers.every(m=>m[1]===3&&m[2]>0))
   }
   await page.waitForTimeout(180)
   await page.screenshot({path:'/tmp/'+key+width+'.jpg',quality:94})

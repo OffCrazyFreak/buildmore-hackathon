@@ -33,24 +33,35 @@ function drawSky(c){
   c.fillRect(x,y,.4+noise(i+90)*.66,.68)
  }
 }
+let neighbours,landMask
 function drawEmbers(c){
- drawSky(c)
+ if(!neighbours){
+  const mask=atlasLayer()
+  mask.fill(boundary)
+  landMask=mask.getImageData(0,0,1440,1440).data
+  neighbours=document.createElement('canvas')
+  neighbours.width=2700
+  neighbours.height=2400
+  const background=neighbours.getContext('2d')
+  background.setTransform(1.5,0,0,1.5,1350,1200)
+  const borders=new Path2D(borderData)
+  background.strokeStyle='#4ee44b14'
+  background.lineWidth=3
+  background.stroke(borders)
+  background.strokeStyle='#83ed775c'
+  background.lineWidth=1
+  background.stroke(borders)
+ }
  c.fillStyle='#0c1b10'
  c.fill(boundary)
  c.globalCompositeOperation='lighter'
  outlinePath(c,6,'#32da2111')
  outlinePath(c,2,'#44df3033')
- outlinePath(c,.52,'#93ff80b5')
+ outlinePath(c,.85,'#93ff80d9')
+ c.clip(boundary)
  for(const [x,y] of region.pins){
   c.fillStyle='#52f43785'
   c.fillRect(x-.54,y-.54,1.08,1.08)
- }
- for(let i=0;i<14000;i++){
-  const [x,y]=outline[i%outline.length]
-  const u=noise(i+18273),r=Math.pow(u,4)*62
-  const dx=Math.cos(i*1.72),dy=Math.sin(i*1.72)
-  c.fillStyle=i%3?'#3ae82377':'#daffc79e'
-  c.fillRect(x+r*dx,y+r*dy,.4+u*.44,.65)
  }
  for(const g of groups.slice(0,40)){
   softLight(c,g.x,g.y,Math.min(24,Math.sqrt(g.n)*1.3),'#47ef3d54')
