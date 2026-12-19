@@ -87,10 +87,14 @@
   border-radius:12px;
   border:1px solid #b6ff9233;
   background:rgba(5,15,10,.48);
-  -webkit-backdrop-filter:blur(22px) saturate(135%);
-  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(3px) saturate(135%);
+  backdrop-filter:blur(3px) saturate(135%);
   max-height:calc(100dvh - 82px);
   overflow:auto;
+ }
+ &[data-home] #tourLinks{
+  -webkit-backdrop-filter:blur(.65px) saturate(135%);
+  backdrop-filter:blur(.65px) saturate(135%);
  }
  #menuToggle[aria-expanded=false]+nav{display:none}
  #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
