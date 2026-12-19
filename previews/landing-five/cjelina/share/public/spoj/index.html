@@ -1335,7 +1335,7 @@ function setupArrows(){
  const arrows=get('#tourArrows')
  const [previous,next]=arrows.querySelectorAll('button')
  function move(delta){
-  if(!locked||delta===-direction)go(target+delta)
+  if(!locked||delta===-direction)go(adjacent(delta))
  }
  previous.onclick=()=>move(-1)
  next.onclick=()=>move(1)
@@ -1500,7 +1500,7 @@ let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
 const forwardMs=2000
-const reverseMs=750
+const navigationMs=750
 const entrance=31/51
 function draw(p){
  pos=p
@@ -1528,28 +1528,43 @@ function draw(p){
  show('#room',ease(step/.09))
 
 }
-function visit(i){
+const wallPages=[...document.querySelectorAll('#videoWall article')]
+const wallTabs=[...document.querySelectorAll('#videoWall nav button')]
+let wallIndex=-1
+function drawWallPage(position){
+ const page=Math.max(0,position-4)
+ const index=Math.round(page)
+ if(index!==wallIndex){
+  wallIndex=index
+  wallPages.forEach((article,j)=>article.hidden=j!==index)
+  wallTabs.forEach((button,j)=>button.classList.toggle('active',j===index))
+  get('.screen').scrollTop=0
+ }
+ const offset=page-index
+ const article=wallPages[index]
+ article.style.opacity=1-ease(Math.abs(offset)*2)
+ article.style.transform=offset?'translateY('+(-offset*32)+'px)':''
+ article.inert=Math.abs(offset)>.15
+}
+function visit(i,ms=navigationMs){
  if(i===target)return
  cancelAnimationFrame(frame)
- const start=performance.now(),from=i===3&&pos>=4?4:pos
- direction=Math.sign(i-target)
+ const start=performance.now(),from=pos
+ direction=Math.sign(i-from)
  target=i
  updateHeader(i)
  updateArrows(i)
- if(i>=4){
-  document.querySelectorAll('article').forEach((el,j)=>el.hidden=j!==i-4)
-  document.querySelectorAll('#videoWall nav button').forEach((el,j)=>el.classList.toggle('active',j===i-4))
-  get('.screen').scrollTop=0
- }
- const span=Math.abs(i-from)
- const skip=reduced.matches||span>1.01||Math.min(i,from)>=4
- const duration=skip?0:(i<from?reverseMs:forwardMs)*span
+ const duration=reduced.matches?0:ms*Math.abs(i-from)
  const initial=fill
  locked=!!duration
  function tick(now){
   const t=duration?clamp((now-start)/duration):1
-  fill=i===0?initial*(1-t):mix(initial,1,ease(t*6))
-  draw(mix(from,i,t))
+  const p=t===1?i:mix(from,i,t)
+  fill=i===0?initial*ease(p):mix(initial,1,ease(t*6))
+  if(p>=4||pos>=4)drawWallPage(p)
+  // The camera is stationary while the video wall changes pages.
+  if(p>=4&&pos>=4)pos=p
+  else draw(p)
   if(t<1)frame=requestAnimationFrame(tick)
   else {
    locked=false
@@ -1562,6 +1577,7 @@ function visit(i){
  }
  if(duration)frame=requestAnimationFrame(tick);else tick(start)
 }
+drawWallPage(0)
 function circle(now){
  if(now-lastOrbit>=15&&!document.hidden){
   angle=(angle+Math.min(now-lastOrbit,120)*.00014)%(Math.PI*2)
@@ -1570,13 +1586,20 @@ function circle(now){
  }
  frame=requestAnimationFrame(circle)
 }
-function go(i){
+function go(i,ms=navigationMs){
  if(i<0||i>6)return
  window.scrollTo(0,i*innerHeight)
- visit(i)
+ visit(i,ms)
+}
+function adjacent(dir){
+ return dir<0?Math.max(0,Math.ceil(pos)-1):Math.min(6,Math.floor(pos)+1)
 }
 function advance(dir){
- if((!locked||dir===-direction) && (dir<0||target<4))go(target>=4?3:target+dir)
+ if(locked){
+  if(dir===-direction)go(adjacent(dir))
+  return
+ }
+ if(dir<0||target<4)go(target>=4?3:target+dir,dir<0?navigationMs:forwardMs)
 }
 function inner(el,dy){
  const pane=el.closest('.screen,section')
@@ -1620,7 +1643,7 @@ addEventListener('keydown',e=>{
  e.preventDefault()
  if(!e.repeat)advance(dir)
 })
-document.querySelectorAll('#videoWall nav button').forEach((button,j)=>button.onclick=()=>go(4+j))
+wallTabs.forEach((button,j)=>button.onclick=()=>go(4+j))
 addEventListener('scroll',()=>visit(Math.min(6,Math.floor((scrollY+.5)/innerHeight))))
 addEventListener('resize',()=>{prepare();go(target)})
 get('#scrollCue').onclick=()=>{if(!locked)go(1)}

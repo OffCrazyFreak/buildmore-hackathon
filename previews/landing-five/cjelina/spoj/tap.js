@@ -2,7 +2,7 @@ function setupArrows(){
  const arrows=get('#tourArrows')
  const [previous,next]=arrows.querySelectorAll('button')
  function move(delta){
-  if(!locked||delta===-direction)go(target+delta)
+  if(!locked||delta===-direction)go(adjacent(delta))
  }
  previous.onclick=()=>move(-1)
  next.onclick=()=>move(1)
