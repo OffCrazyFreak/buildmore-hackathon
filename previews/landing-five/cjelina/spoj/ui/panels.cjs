@@ -14,7 +14,7 @@ for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],
   const hit=await page.locator('#'+id).evaluate(section=>{
    const rect=section.getBoundingClientRect()
    const target=document.elementFromPoint(rect.left+10,rect.top+12)
-   const above=document.elementFromPoint(rect.left+10,rect.top-30)
+   const above=rect.left>60?document.elementFromPoint(rect.left-30,rect.top+12):document.elementFromPoint(rect.left+10,rect.top-30)
    const link=section.querySelector('a')
    const box=link?.getBoundingClientRect()
    return {
