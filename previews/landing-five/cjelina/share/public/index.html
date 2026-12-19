@@ -1833,6 +1833,7 @@ function drawAtlas(p,zoom,targetScale){
   ctx.drawImage(atlas,-360,-360,720,720)
   if(zoom<.15)animateAtlas(ctx,(pointerMap.x-left)/size,(pointerMap.y-top)/size)
   ctx.restore()
+  if(mapStyle==='iskre')drawEmberLogos(left,top,size,alpha)
  }
  return {left,top,size}
 }
@@ -1900,6 +1901,33 @@ function playAtlas(now){
 }
 function startAtlas(){
  if(mapStyle&&!animation&&!reduced.matches)animation=requestAnimationFrame(playAtlas)
+}
+
+// Anchor each logo to the nearest actual store of that chain.
+const emberLogos=[
+ ['konzum',-39,-169],['spar',-155,-115],['plodine',-222,-48],
+ ['kaufland',14,-234],['lidl',-104,79],['studenac',-8,161],
+ ['tommy',69,193],['ribola',195,245],['boso',218,-160],
+ ['ntl',124,-145],['ktc',40,-148],['gavranovic',-30,-81]
+].flatMap(([name,x,y])=>{
+ function distance(pin){return (pin[0]-x)**2+(pin[1]-y)**2}
+ const store=region.pins.filter(pin=>pin[2]===name)
+  .reduce((a,b)=>a&&distance(a)<distance(b)?a:b,null)
+ if(!store||!logos[name])return []
+ return {x:store[0],y:store[1],names:[name],n:1}
+})
+function drawEmberLogos(left,top,size,alpha){
+ const diameter=Math.min(mobile?25:38,size*43)
+ ctx.save()
+ ctx.globalAlpha=alpha
+ for(const marker of emberLogos){
+  const x=left+marker.x*size,y=top+marker.y*size
+  const hover=Math.hypot(pointerMap.x-x,pointerMap.y-y)<diameter*.75
+  marker.size=diameter*(hover?1.32:1)
+  softLight(ctx,x,y,marker.size,'#7aff5e80')
+  badge(marker,x,y,1)
+ }
+ ctx.restore()
 }
 
 function setupMaps(){
