@@ -427,14 +427,14 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  --glass-filter:blur(.65px) saturate(135%);
 }
 #tourHeader::before,#tourHeader[data-compact] #tourLinks,
-#scrollCue,#tourArrows button,#credit,#pins b,
+#scrollCue,#tourArrows button,#mapVariants,#credit,#pins b,
 #videoWall nav::before,#videoWall :is(.cta,#back),.scene-panel::before {
  background:var(--glass);
  -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
  backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
 }
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
-#credit,#pins b,#videoWall :is(.cta,#back) {
+#mapVariants,#credit,#pins b,#videoWall :is(.cta,#back) {
  border:var(--glass-edge);
  border-radius:12px;
  color:#f5fff0;
@@ -614,6 +614,21 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  .market-chains img{width:25px;height:25px}
 }
 .market-chains[hidden]{display:none}
+#mapVariants{
+ position:fixed;z-index:7;right:max(10px,env(safe-area-inset-right));top:50%;
+ transform:translateY(-50%);display:grid;padding:3px;gap:2px;
+}
+#mapVariants button{
+ width:38px;height:40px;border:0;border-radius:9px;
+ background:transparent;color:inherit;font:600 16px/1 monospace;
+ transition:background var(--reveal),color var(--reveal);
+}
+#mapVariants button:is(:hover,:focus-visible){background:#b6ff9224}
+#mapVariants button[aria-pressed=true]{background:#b6ff92;color:#07130c}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #mapVariants{top:34%;right:max(5px,env(safe-area-inset-right))}
+ #mapVariants button{width:32px;height:36px}
+}
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
 <main>
@@ -797,14 +812,15 @@ for(const ring of region.rings){
  for(const pt of ring)boundary.lineTo(...pt)
  boundary.closePath()
 }
-let groups=[],unit,scale,mapOffsetY=0
+let groups=[],unit,scale,mapOffsetY=0,mapWidth
 function layoutRegion(){
  const panel=get('#prices').parentElement
  const mapTop=mobile?92:0
  const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
  const mapHeight=Math.max(100,mapBottom-mapTop)
  mapOffsetY=mobile?(mapTop+mapBottom-height)/2:0
- scale=Math.min(width*.92/534,mapHeight*.91/525)
+ mapWidth=mobile?width-get("#mapVariants").offsetWidth-5:width
+ scale=Math.min(mapWidth*(mobile?.86:.92)/534,mapHeight*.91/525)
  unit=scale*534
  const size=Math.max(20,Math.min(36,unit*.046))
  const gap=size/scale
@@ -1650,7 +1666,7 @@ function setupCredit(){
 }
 
 const routeName=location.pathname.split('/').filter(Boolean).at(-1)||''
-const mapStyle=routes.maps.includes(routeName)?routeName:null
+let mapStyle=routes.maps.includes(routeName)?routeName:null
 const stops=Array.from(document.querySelectorAll('[data-tour]'),element=>element.dataset.tour)
 function syncAddress(index){
  if(location.protocol==='file:')return
@@ -1789,9 +1805,9 @@ function positionAtlas(){
  const space=mobile?get('#prices').parentElement.getBoundingClientRect().top-98:height*.8
  const relief=mapStyle==='reljef'
  const span=relief?558:534
- const available=mobile?width*.91:width*(mapStyle==='iskre'?.71:.51)
+ const available=mobile?mapWidth*.91:width*(mapStyle==='iskre'?.71:.51)
  mapScale=Math.min(available/span,space/(relief?500:535))
- mapX=mobile?width/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
+ mapX=mobile?mapWidth/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
  mapY=mobile?89+space/2:height*.515
  if(relief){mapX+=mapScale*15;mapY+=mapScale*22}
 }
@@ -1887,9 +1903,25 @@ function startAtlas(){
 }
 
 function setupMaps(){
- if(!mapStyle)return
  const panel=get('#prices')
- document.documentElement.dataset.map=mapStyle
+ const picker=document.createElement('nav')
+ picker.id='mapVariants'
+ picker.setAttribute('aria-label','Izvedba karte')
+ document.body.append(picker)
+ const styles=[null,...routes.maps]
+ styles.forEach((style,index)=>{
+  const button=document.createElement('button')
+  button.textContent=index+1
+  button.setAttribute('aria-label',(index+1)+'. '+(style||'Izvorna karta'))
+  button.onclick=()=>{
+   if(locked||style===mapStyle)return
+   mapStyle=style
+   syncAddress(1)
+   updateStyle()
+   startAtlas()
+  }
+  picker.append(button)
+ })
  const count=document.createElement('div')
  count.className='market-count'
  count.setAttribute('aria-live','polite')
@@ -1905,7 +1937,11 @@ function setupMaps(){
   for(const button of chains.children)button.setAttribute('aria-pressed',String(button.dataset.chain===id))
   updateCount()
   atlas=null
-  if(ctx){positionAtlas();draw(pos)}
+  if(ctx){
+   if(mapStyle)positionAtlas()
+   else layoutRegion()
+   draw(pos)
+  }
  }
  for(const id of ['','studenac','konzum','tommy','lidl','spar']){
   const button=document.createElement('button')
@@ -1920,9 +1956,15 @@ function setupMaps(){
   button.onclick=()=>selectChain(id)
   chains.append(button)
  }
- chains.hidden=mapStyle!=='lanci'
- count.hidden=mapStyle==='iskre'
- selectChain('')
+ function updateStyle(){
+  if(mapStyle)document.documentElement.dataset.map=mapStyle
+  else delete document.documentElement.dataset.map
+  styles.forEach((style,i)=>picker.children[i].setAttribute('aria-pressed',String(style===mapStyle)))
+  chains.hidden=mapStyle!=='lanci'
+  count.hidden=!mapStyle||mapStyle==='iskre'
+  selectChain('')
+ }
+ updateStyle()
  window.addEventListener('pointermove',event=>{
   pointerMap.x=event.clientX;pointerMap.y=event.clientY
  })
@@ -1989,7 +2031,7 @@ function map(p,flight){
  // One map unit spans 862 metres at FER. Match the first overhead frame.
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
  const k=scale*Math.pow(targetScale/scale,zoom)
- const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
+ const cx=mix(mapWidth,width,zoom)/2-zx*k+scale*(zx-4)*(1-zoom)
  const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
  const art=mapStyle?drawAtlas(p,zoom,targetScale):null
  if(!art)geography(cx,cy,k,ease((p-.32)/.62))
@@ -2066,7 +2108,9 @@ function draw(p,flight=null){
  const step=(p-3-entrance)/(1-entrance)
  show('#sky',p>0?1-rise:0)
  if(ctx&&p>0&&p<1.39){ctx.save();map(p,flight);ctx.restore()}
- show('#prices',flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09)))
+ const mapOpacity=flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09))
+ show('#prices',mapOpacity)
+ show('#mapVariants',mapOpacity)
  playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
  updateCredit(ease((p-.45)/.45)*(1-door))

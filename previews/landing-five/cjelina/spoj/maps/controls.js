@@ -1,7 +1,23 @@
 function setupMaps(){
- if(!mapStyle)return
  const panel=get('#prices')
- document.documentElement.dataset.map=mapStyle
+ const picker=document.createElement('nav')
+ picker.id='mapVariants'
+ picker.setAttribute('aria-label','Izvedba karte')
+ document.body.append(picker)
+ const styles=[null,...routes.maps]
+ styles.forEach((style,index)=>{
+  const button=document.createElement('button')
+  button.textContent=index+1
+  button.setAttribute('aria-label',(index+1)+'. '+(style||'Izvorna karta'))
+  button.onclick=()=>{
+   if(locked||style===mapStyle)return
+   mapStyle=style
+   syncAddress(1)
+   updateStyle()
+   startAtlas()
+  }
+  picker.append(button)
+ })
  const count=document.createElement('div')
  count.className='market-count'
  count.setAttribute('aria-live','polite')
@@ -17,7 +33,11 @@ function setupMaps(){
   for(const button of chains.children)button.setAttribute('aria-pressed',String(button.dataset.chain===id))
   updateCount()
   atlas=null
-  if(ctx){positionAtlas();draw(pos)}
+  if(ctx){
+   if(mapStyle)positionAtlas()
+   else layoutRegion()
+   draw(pos)
+  }
  }
  for(const id of ['','studenac','konzum','tommy','lidl','spar']){
   const button=document.createElement('button')
@@ -32,9 +52,15 @@ function setupMaps(){
   button.onclick=()=>selectChain(id)
   chains.append(button)
  }
- chains.hidden=mapStyle!=='lanci'
- count.hidden=mapStyle==='iskre'
- selectChain('')
+ function updateStyle(){
+  if(mapStyle)document.documentElement.dataset.map=mapStyle
+  else delete document.documentElement.dataset.map
+  styles.forEach((style,i)=>picker.children[i].setAttribute('aria-pressed',String(style===mapStyle)))
+  chains.hidden=mapStyle!=='lanci'
+  count.hidden=!mapStyle||mapStyle==='iskre'
+  selectChain('')
+ }
+ updateStyle()
  window.addEventListener('pointermove',event=>{
   pointerMap.x=event.clientX;pointerMap.y=event.clientY
  })

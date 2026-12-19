@@ -5,10 +5,19 @@ for(const width of [1440,375]){
  const page=await browser.newPage({viewport:{width,height:width===375?812:900},hasTouch:width===375,reducedMotion:'reduce'})
  const errors=[]
  page.on('pageerror',err=>{errors.push(err.message);console.log(err.message)})
- for(const key of ['iskre','reljef','lanci']){
-  await page.goto('http://127.0.0.1:8743/'+key+'/')
-  await page.waitForFunction(()=>pos===1&&ctx&&atlas)
-  assert.equal(await page.evaluate(()=>mapStyle),key)
+ const base='http://127.0.0.1:8743/'
+ await page.goto(base+'tema/')
+ await page.waitForFunction(()=>pos===1&&ctx)
+ const picker=page.locator('#mapVariants')
+ const options=picker.locator('button')
+ assert.deepEqual(await options.allTextContents(),['1','2','3','4'])
+ const press=async button=>width===375?button.tap():button.click()
+ const variants=['tema','iskre','reljef','lanci']
+ for(const [index,key] of variants.entries()){
+  await press(options.nth(index))
+  assert.equal(page.url(),base+key+'/')
+  assert.equal(await picker.locator('[aria-pressed=true]').innerText(),String(index+1))
+  assert.equal(await page.evaluate(()=>mapStyle),index?key:null)
   await page.waitForTimeout(180)
   await page.screenshot({path:'/tmp/'+key+width+'.jpg',quality:94})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
@@ -16,6 +25,11 @@ for(const width of [1440,375]){
  const chain=page.locator('[data-chain=konzum]')
  if(width===375)await chain.tap();else await chain.click()
  console.log(width,await page.locator('.market-count').innerText())
+ await press(options.first())
+ assert.equal(page.url(),base+'tema/')
+ assert.equal(await chain.isVisible(),false)
+ await page.evaluate(()=>go(2))
+ assert.equal(await picker.evaluate(el=>el.inert),true)
  assert.deepEqual(errors,[])
  await page.close()
 }

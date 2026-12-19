@@ -59,7 +59,7 @@ function map(p,flight){
  // One map unit spans 862 metres at FER. Match the first overhead frame.
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
  const k=scale*Math.pow(targetScale/scale,zoom)
- const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
+ const cx=mix(mapWidth,width,zoom)/2-zx*k+scale*(zx-4)*(1-zoom)
  const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
  const art=mapStyle?drawAtlas(p,zoom,targetScale):null
  if(!art)geography(cx,cy,k,ease((p-.32)/.62))
@@ -136,7 +136,9 @@ function draw(p,flight=null){
  const step=(p-3-entrance)/(1-entrance)
  show('#sky',p>0?1-rise:0)
  if(ctx&&p>0&&p<1.39){ctx.save();map(p,flight);ctx.restore()}
- show('#prices',flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09)))
+ const mapOpacity=flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09))
+ show('#prices',mapOpacity)
+ show('#mapVariants',mapOpacity)
  playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
  updateCredit(ease((p-.45)/.45)*(1-door))

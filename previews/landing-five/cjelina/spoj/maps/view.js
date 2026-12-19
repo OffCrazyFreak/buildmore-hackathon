@@ -4,9 +4,9 @@ function positionAtlas(){
  const space=mobile?get('#prices').parentElement.getBoundingClientRect().top-98:height*.8
  const relief=mapStyle==='reljef'
  const span=relief?558:534
- const available=mobile?width*.91:width*(mapStyle==='iskre'?.71:.51)
+ const available=mobile?mapWidth*.91:width*(mapStyle==='iskre'?.71:.51)
  mapScale=Math.min(available/span,space/(relief?500:535))
- mapX=mobile?width/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
+ mapX=mobile?mapWidth/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
  mapY=mobile?89+space/2:height*.515
  if(relief){mapX+=mapScale*15;mapY+=mapScale*22}
 }

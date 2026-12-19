@@ -1,5 +1,5 @@
 const routeName=location.pathname.split('/').filter(Boolean).at(-1)||''
-const mapStyle=routes.maps.includes(routeName)?routeName:null
+let mapStyle=routes.maps.includes(routeName)?routeName:null
 const stops=Array.from(document.querySelectorAll('[data-tour]'),element=>element.dataset.tour)
 function syncAddress(index){
  if(location.protocol==='file:')return
