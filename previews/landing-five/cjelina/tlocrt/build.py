@@ -35,7 +35,7 @@ exec(compile(alternate,'prelet/build.py','exec'))
 
 # Same projection for the surveyed landmarks, campus and OpenFreeMap layers.
 hybridImports="import {hybridFER} from '../spoj/fer'\nimport {addModels} from '../spoj/city'\n"
-subprocess.run([esbuild,'../spoj/main.js','--bundle','--minify','--outfile=../spoj/scene.js'],cwd='tlocrt',env={**os.environ,'NODE_PATH':str(modules)},check=True)
+subprocess.run(['node','spoj/bundle.mjs'],check=True)
 from runpy import run_path
 run_path('spoj/assets.py')
 run_path('spoj/ui/build.py')['build'](html, css, anchors, form, partners, faq)

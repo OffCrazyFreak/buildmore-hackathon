@@ -932,7 +932,7 @@ document.querySelector('#again').onclick=()=>{
 updateTeam()
 })();
 </script>
-<script>const sceneURL='scene.js?v=ce565485ba8f';
+<script>const sceneURL='scene.js?v=b42547d0e3df';
 const routes={
  "sections": {"home":"","about":"tema","theme":"ideje","schedule":"raspored","apply":"prijava","partners":"partneri","faq":"pitanja"}
 }
@@ -1776,7 +1776,8 @@ function startCity(){
    const surface=canvas.transferControlToOffscreen()
    busy=true
    pending=null
-   worker.postMessage({...latest,canvas:surface},[surface])
+   // Only the city and FER exterior stops wait for the town; the rest draw FER first.
+   worker.postMessage({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))},[surface])
   }catch{fallback()}
  }
  if(location.protocol==='file:')start()

@@ -7,10 +7,10 @@ import {houseRoofs} from '../prelet/houses'
 import {terrain} from '../tlocrt/city'
 import {texture,detail} from '../tlocrt/data'
 
-export function makeCity(canvas,images){
+export function makeCity(canvas,images,cityFirst=true){
 const night=true
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.25,9000)
-function generate(city){
+function generate(city,bitmaps,three=T){
  const group=new T.Group()
  const batches={}
  let seed=1329
@@ -25,7 +25,7 @@ function generate(city){
  }
  function box(x,z,w,d,y,h,color,turn,tilt){shape('box',x,z,w,h,d,y+h/2,color,turn,tilt)}
  const tools={box,shape,random,night}
- if(typeof city==='function')city(tools);else if(city){terrain(T,group,true,images)(true,true);addModels(group,generate)}else{hybridFER(group,tools)}
+ if(typeof city==='function')city(tools);else if(city){terrain(three,group,true,bitmaps)(true,true);addModels(group,generate)}else{hybridFER(group,tools)}
  const basics={...houseRoofs(T),spire:new T.ConeGeometry(1,1,8),round:new T.CylinderGeometry(1,1,1,16),roof:new T.ConeGeometry(1,1,4),glow:new T.BoxGeometry(),box:new T.BoxGeometry(),leaf:new T.IcosahedronGeometry(.55,0),trunk:new T.CylinderGeometry(.36,.5,1,6)}
  for(const [tile,instances] of Object.entries(batches)){
   if(!instances.length)continue
@@ -45,14 +45,20 @@ const sun=new T.DirectionalLight(0xffebce,2.1)
 sun.position.set(-80,110,63)
 const ambient=new T.HemisphereLight(0xc8e9ff,0x927c97,1.58);scene.add(sun,ambient)
 scene.fog=new T.FogExp2(0x0b2335,.000143)
-const town=generate(true),fer=generate(false)
-town.rotation.y=Math.PI/2-.07444
+const townYaw=Math.PI/2-.07444
+const fer=generate(false)
+let town=null
 
 const renderer=canvas.getContext('webgl2',{antialias:true,alpha:true})&&new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 let pickLandmark
+function buildTown(bitmaps,three){
+ town=generate(true,bitmaps,three)
+ town.rotation.y=townYaw
+ pickLandmark=null
+}
 let lastSize=''
 const mix=(a,b,t)=>a+(b-a)*t
-return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall,pointer,video,view}){
+function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall,pointer,video,view}){
  const result={pins:[]}
  if(!renderer&&!video)return {fallback:true}
  const aspect=w/h
@@ -70,7 +76,7 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
  camera.near=Math.max(.045,distance*.06)
  camera.far=Math.max(85,distance*3.4)
  scene.fog.density=.000138
- const start=town.rotation.y+orbit*.44+angle
+ const start=townYaw+orbit*.44+angle
  const facade=.365
  const delta=Math.atan2(Math.sin(start-facade),Math.cos(start-facade))
  const align=(1-door)**2
@@ -99,7 +105,7 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
    result.pins.push([(1+v.x)*50,(1-v.y)*50-2])
   })
  }
- if(pointer){
+ if(pointer&&town){
   pickLandmark??=landmarkPicker(town,fer)
   result.view=view
   result.landmark=pickLandmark(camera,pointer)
@@ -107,21 +113,57 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
  if(!video)renderer.render(scene,camera)
  return result
 }
+// The town and its terrain textures take most of the start-up, so FER can draw first.
+if(images){
+ // Geometry needs no pixels, so the town builds on stand-in images while the real ones decode.
+ const slots=[new OffscreenCanvas(1,1),new OffscreenCanvas(1,1)]
+ const textures=[]
+ const three={...T,Texture:class extends T.Texture{
+  constructor(image,...rest){
+   super(image,...rest)
+   if(slots.includes(image))textures.push(this)
+  }
+ }}
+ render.ready=new Promise(resolve=>setTimeout(resolve,0))
+  .then(()=>{
+   buildTown(slots,three)
+   // Drawing the stand-ins would fix the GPU texture at 1x1, so the town waits for its pixels.
+   town.visible=false
+  })
+  .then(()=>images)
+  .then(async bitmaps=>{
+   for(const texture of textures){
+    texture.image=bitmaps[slots.indexOf(texture.image)]
+    texture.needsUpdate=true
+    renderer?.initTexture(texture)
+   }
+   town.visible=true
+   if(renderer)await renderer.compileAsync(scene,camera)
+  })
+}else{
+ buildTown()
+ render.ready=Promise.resolve()
+}
+return render
 }
 
 if(typeof document==='undefined'){
- let render
+ let render,latest
  self.onmessage=async({data})=>{
   if(data.canvas){
    const gl=data.canvas.getContext('webgl2',{antialias:true,alpha:true})
    const info=gl?.getExtension('WEBGL_debug_renderer_info')
    if(!gl||info&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))self.postMessage({software:true})
-   const images=await Promise.all([texture,detail].map(async src=>{
-    const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))
-    return createImageBitmap(new Blob([bytes],{type:'image/webp'}),{imageOrientation:'flipY'})
+   const images=Promise.all([texture,detail].map(async src=>{
+    const response=await fetch(src)
+    if(!response.ok)throw Error(response.status)
+    return createImageBitmap(await response.blob(),{imageOrientation:'flipY'})
    }))
    render=makeCity(data.canvas,images)
+   if(data.city)await render.ready
+   else render.ready.then(()=>self.postMessage(render(latest)))
   }
+  latest=data
   self.postMessage(render(data))
  }
  self.onunhandledrejection=()=>self.postMessage({fallback:true})

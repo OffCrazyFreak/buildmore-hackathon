@@ -6,6 +6,7 @@ legacy=P('share/key').read_text().strip() if P('share/key').is_file() else ''
 out=P('share/public')
 out.mkdir(parents=True,exist_ok=True)
 (out/'spoj').mkdir(exist_ok=True)
+shutil.rmtree(out/"spoj/assets",ignore_errors=True)
 shutil.copytree("spoj/assets",out/"spoj/assets",dirs_exist_ok=True)
 for script in ["scene.js","levels.js"]:shutil.copyfile("spoj/"+script,out/"spoj"/script)
 for file in P('spoj/docs').glob('*.pdf'):shutil.copyfile(file,out/'spoj'/file.name)
