@@ -1,5 +1,4 @@
 #tourHeader {
- --edge:clamp(16px,2vw,40px);
  position:fixed;
  inset:0 0 auto;
  z-index:8;

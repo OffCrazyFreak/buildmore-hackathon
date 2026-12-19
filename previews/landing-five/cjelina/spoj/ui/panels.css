@@ -1,4 +1,4 @@
-:root{--controls-height:calc(74px + env(safe-area-inset-bottom))}
+:root{--controls-height:calc(74px + env(safe-area-inset-bottom));--edge:clamp(16px,2vw,40px)}
 #panels{
  position:fixed;
  inset:0;
@@ -13,7 +13,7 @@
 .scene-panel>section,.scene-panel::before{pointer-events:none}
 .scene-panel{
  position:absolute;
- right:5%;
+ right:var(--edge);
  top:51%;
  transform:translateY(-50%);
  width:42%;
@@ -36,6 +36,8 @@
  padding:0;
  text-shadow:0 1px 4px #021205,0 1px 9px #021205;
 }
+/* The schedule is only as wide as its longest line, up to half the screen. */
+.scene-panel:has(#plan){width:max-content;max-width:50%}
 .scene-panel[data-placement="map"]{
  top:56%;
  left:52%;
@@ -43,9 +45,10 @@
 }
 .scene-panel[data-placement="map"]::before{background:#090c0ac9;--glass-tone:brightness(.9);inset:-26% -38% -29% -33%}
 @media(max-width:800px),(max-aspect-ratio:1/1){
- .scene-panel,.scene-panel[data-placement="map"]{
+ .scene-panel,.scene-panel:has(#plan),.scene-panel[data-placement="map"]{
   left:5%;
   width:90%;
+  max-width:none;
   top:auto;
   bottom:var(--controls-height);
   transform:none;
