@@ -119,3 +119,4 @@
  #videoWall details::details-content{block-size:0;overflow:hidden;transition:block-size .3s cubic-bezier(.2,.85,.25,1),content-visibility .3s allow-discrete}
  #videoWall details[open]::details-content{block-size:auto}
 }
+#videoWall .reveal[data-settled] .reveal-inner{overflow:visible}
