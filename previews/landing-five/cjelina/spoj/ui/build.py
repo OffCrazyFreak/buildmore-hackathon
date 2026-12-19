@@ -36,6 +36,7 @@ def wall_documents():
 
 
 def build(landing, base_css, anchors, form_script, partners, faq):
+    faq = faq.replace('studentsku e-adresu', 'e-adresu').replace('ili od kuće', 'ili online') + read('faq-extra.html')
     content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
     for section in BeautifulSoup(read('copy.html'), 'html.parser').find_all('section'):
         content.select_one('#' + section['id']).replace_with(section)
