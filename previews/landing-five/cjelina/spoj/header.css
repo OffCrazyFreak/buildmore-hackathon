@@ -66,7 +66,6 @@
 }
 @media(max-width:760px){
  #tourHeader>div{height:60px}
- #credit{bottom:auto;top:61px;left:5%;font-size:9px}
 }
 #tourHeader[data-compact]{
  #menuToggle{display:grid;place-items:center;width:44px}
@@ -140,6 +139,9 @@
 #tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
 #tourArrows button:disabled{opacity:.42;cursor:default}
 #tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
-@media(min-width:761px){
+@media(min-width:801px) and (aspect-ratio>1/1){
  #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #credit{bottom:auto;top:61px;left:5%;font-size:9px}
 }

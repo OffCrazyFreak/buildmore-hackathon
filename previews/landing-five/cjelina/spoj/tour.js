@@ -59,7 +59,7 @@ function map(p,flight){
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
  const k=scale*Math.pow(targetScale/scale,zoom)
  const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
- const cy=height/2-zy*k+scale*(zy+4)*(1-zoom)
+ const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
  geography(cx,cy,k,ease((p-.32)/.62))
  ctx.fillStyle='#b6ff92'
  if(p<=0)return
