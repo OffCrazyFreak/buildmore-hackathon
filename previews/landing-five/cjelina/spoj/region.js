@@ -33,8 +33,7 @@ for(const ring of region.rings){
 }
 let groups=[],unit,scale,mapOffsetY=0
 function layoutRegion(){
- const panel=get('#prices')
- panel.style.left=panel.style.top=''
+ const panel=get('#prices').parentElement
  const mapTop=mobile?92:0
  const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
  const mapHeight=Math.max(100,mapBottom-mapTop)
@@ -71,8 +70,6 @@ function layoutRegion(){
  })
  if(mobile)return
  panel.style.setProperty('--u',unit+'px')
- panel.style.left=width/2+unit*.025+'px'
- panel.style.top=height/2+unit*.076+'px'
 }
 function badge(group,x,y,amount){
  const size=group.size
@@ -104,6 +101,19 @@ function badge(group,x,y,amount){
  }
  ctx.restore()
 }
+// Blend the edge of the offline mosaic into the scene on tall screens.
+function fadeMapEdge(bottom){
+ const fade=Math.min(160,height*.2)
+ if(bottom>=height+fade)return
+ const start=bottom-fade
+ const gradient=ctx.createLinearGradient(0,start,0,bottom)
+ gradient.addColorStop(0,'#0000')
+ gradient.addColorStop(1,'#000')
+ ctx.globalCompositeOperation='destination-out'
+ ctx.globalAlpha=1
+ ctx.fillStyle=gradient
+ ctx.fillRect(0,start,width,fade+1)
+}
 function geography(cx,cy,k,t){
  ctx.save()
  ctx.translate(cx,cy);ctx.scale(k,k)
@@ -120,6 +130,7 @@ function geography(cx,cy,k,t){
   ctx.save()
   ctx.setTransform(ctx.canvas.width/width,0,0,ctx.canvas.height/height,0,0)
   ctx.drawImage(img,(-cx-x*k)*factor,(-cy-y*k)*factor,width*factor,height*factor,0,0,width,height)
+  if(img===layers[0][3])fadeMapEdge(cy+(y+d)*k)
   ctx.restore()
  }
  ctx.globalAlpha=t*(1-ease((k/scale-1)/2))

@@ -1,0 +1,49 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--ignore-gpu-blocklist']});
+const assert=require('node:assert/strict')
+const page=await browser.newPage({reducedMotion:'reduce'})
+await page.goto('http://127.0.0.1:8743/spoj/')
+await page.evaluate(()=>window.cityReady)
+await page.waitForFunction(()=>layers[0][3].width>0)
+for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],[1440,900]]){
+ await page.setViewportSize({width,height})
+ await page.waitForFunction(()=>width===innerWidth&&height===innerHeight)
+ const result=await page.evaluate(()=>{
+  const panels=Array.from(document.querySelectorAll('.scene-panel'))
+  const styles=panels.map((panel,index)=>{
+   go(index+1)
+   const style=getComputedStyle(panel,'::before')
+   const rect=panel.getBoundingClientRect()
+   return {
+    blur:style.backdropFilter,
+    opacity:style.opacity,
+    gap:Math.round(get('#tourArrows button').getBoundingClientRect().top-rect.bottom),
+    bottom:Math.round(rect.bottom-parseFloat(style.bottom))
+   }
+  })
+  go(1)
+  const [,y,size]=layers[0]
+  const edge=Math.floor(height/2+mapOffsetY+scale*(y+4+size))
+  let alpha=null
+  if(edge<height){
+   const data=ctx.getImageData(0,edge-5,width,5).data
+   alpha=0
+   for(let i=3;i<data.length;i+=4)alpha=Math.max(alpha,data[i])
+  }
+  return {styles,alpha,width:document.documentElement.scrollWidth}
+ })
+ assert.equal(result.styles.length,3)
+ for(const style of result.styles){
+  assert.match(style.blur,/blur\(3px\)/)
+  assert.equal(style.opacity,'1')
+  if(width<800){
+   assert.equal(style.gap,14)
+   assert.equal(style.bottom,height)
+  }
+ }
+ if(width===386)assert.notEqual(result.alpha,null)
+ if(result.alpha!==null)assert.ok(result.alpha<20)
+ assert.equal(result.width,width)
+ console.log(width,'ok',result.alpha)
+}
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

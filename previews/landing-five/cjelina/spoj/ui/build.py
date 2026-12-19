@@ -1,0 +1,67 @@
+"""Compose Spoj from shared landing content and the local scene controls."""
+from pathlib import Path
+from bs4 import BeautifulSoup
+
+root = Path('spoj')
+
+
+def read(name):
+    return (root / name).read_text()
+
+
+def bundle(names, extension):
+    return '\n'.join(read(f'{name}.{extension}') for name in names.split())
+
+
+def scene_panel(section):
+    placement = 'map' if section['id'] == 'prices' else 'side'
+    return f'<div class="scene-panel" data-placement="{placement}">{section}</div>'
+
+
+def wall_brand():
+    brand = BeautifulSoup(read('hero.html'), 'html.parser').div
+    brand.button.decompose()
+    brand.attrs = {'id': 'wallBrand'}
+    brand.h1.name = 'h2'
+    return brand
+
+
+def application():
+    form = BeautifulSoup(Path('ping/form.html').read_text(), 'html.parser')
+    form.select_one('.windowbar strong').decompose()
+    form.h3.insert_after(form.select_one('.note').extract())
+    return form
+
+
+def build(landing, base_css, anchors, form_script, partners, faq):
+    content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
+    panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
+    styles = bundle('plan hall region hero wall header glass credit ui/panels', 'css')
+    scripts = bundle('region sparks orbit renderer tap header credit tour', 'js')
+    page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm">
+<title>BuildMore · Spoj</title><style>{base_css}
+{styles}</style><body>
+{anchors}
+<main>
+{read('header.html')}
+<canvas id="field" aria-hidden="true"></canvas>
+<canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
+{read('hero.html')}
+{content.select_one('#pins')}
+<div id="panels">{panels}</div>
+{read('credit.html')}
+<div id="room"><div id="videoWall">
+<canvas id="wallField" aria-hidden="true"></canvas>
+{wall_brand()}
+<div class="screen">
+{content.nav}
+<article>{application()}</article><article>{partners}</article><article><h2>Česta pitanja</h2>{faq}</article>
+</div></div></div>
+</main>
+<script>{form_script}</script>
+<script>const region={read('assets/region.json')};
+{scripts}</script></body></html>'''
+    (root / 'index.html').write_text(page.replace(' ↗', ''))

@@ -10,10 +10,10 @@
 }
 #tourHeader::before,#tourHeader[data-compact] #tourLinks,
 #scrollCue,#tourArrows button,#credit,#pins b,
-#videoWall nav,#videoWall :is(.cta,#back),#shade,#prices::before {
+#videoWall nav,#videoWall :is(.cta,#back),.scene-panel::before {
  background:var(--glass);
- -webkit-backdrop-filter:var(--glass-filter);
- backdrop-filter:var(--glass-filter);
+ -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
+ backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
 }
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
 #credit,#pins b,#videoWall :is(.cta,#back) {
@@ -34,23 +34,8 @@
 }
 #tourArrows[inert] button{opacity:0;visibility:hidden;transform:translateY(7px) scale(.9)}
 #tourHeader::before {mask-image:linear-gradient(black 48%,transparent)}
-#shade,#prices::before{pointer-events:none}
-#shade,#tourHeader::before {
- --glass-filter:blur(3px) saturate(135%) brightness(.62);
-}
-#shade {
- left:27%;
- mask-image:radial-gradient(ellipse 63% 90% at 68% 50%,black 68%,transparent);
-}
-#prices::before{mask-image:radial-gradient(ellipse,black 51%,transparent 73%)}
-#prices,#ideas,#plan{text-shadow:0 1px 4px #021205,0 1px 9px #021205}
-@media(max-width:800px),(max-aspect-ratio:1/1){
- #shade{
-  left:0;
-  top:calc(var(--copy-top,34vh) - 16vh);
-  mask-image:linear-gradient(transparent,black 16vh);
- }
- #prices::before{mask-image:linear-gradient(transparent,black 13vh)}
+.scene-panel::before,#tourHeader::before {
+ --glass-tone:brightness(.62);
 }
 @media(prefers-reduced-motion:no-preference){
  button,#videoWall .cta,#videoWall summary{
