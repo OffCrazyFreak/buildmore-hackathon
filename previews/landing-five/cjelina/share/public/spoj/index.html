@@ -134,10 +134,35 @@ section,.screen{overscroll-behavior:contain}
 #prices h1 br{display:block}
 #prices .topic{font-size:1em;margin-bottom:.45em;font-weight:650}
 #prices p{color:#e0edea;margin:.65em 0 0}
-@media(max-width:600px),(max-height:550px){
- #prices{width:calc(var(--u)*.415);font-size:clamp(12px,calc(var(--u)*.035),15px);line-height:1.21}
- #prices p{margin-top:.45em}
- #prices .topic{margin:0 0 .25em}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #prices,#ideas,#plan{
+  top:auto;
+  bottom:calc(74px + env(safe-area-inset-bottom));
+  transform:none;
+  padding-bottom:0;
+ }
+ #prices{
+  isolation:isolate;
+  left:5%;
+  width:90%;
+  font-size:clamp(16px,min(4.65vw,2.4vh),22px);
+  line-height:1.35;
+ }
+ #prices:before{
+  inset:-12vh -6% calc(-74px - env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#061108e8 13vh,#061108fa 29vh);
+ }
+ #prices h1{font-size:clamp(38px,min(14vw,6.8vh),76px)}
+ #prices p{margin:.65em 0 0}
+ #prices .topic{margin:0 0 .45em}
+ #ideas ul,#plan .agenda>div:last-child{margin-bottom:0;padding-bottom:0}
+ #ideas li:last-child{padding-bottom:0}
+ #ideas,#plan{max-height:min(62vh,100vh - 166px - env(safe-area-inset-bottom))}
+}
+@media(max-height:600px) and (max-width:800px){
+ #prices h1{font-size:clamp(26px,8vw,40px)}
+ #prices h1 br{display:none}
+ #prices{font-size:15px}
 }
 :root {
  --green:oklch(71.83% .2344 141.297);
@@ -376,7 +401,6 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 }
 @media(max-width:760px){
  #tourHeader>div{height:60px}
- #credit{bottom:auto;top:61px;left:5%;font-size:9px}
 }
 #tourHeader[data-compact]{
  #menuToggle{display:grid;place-items:center;width:44px}
@@ -450,8 +474,11 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
 #tourArrows button:disabled{opacity:.42;cursor:default}
 #tourArrows button:enabled:is(:hover,:focus-visible,:active){background:var(--green);color:#090c0a}
-@media(min-width:761px){
+@media(min-width:801px) and (aspect-ratio>1/1){
  #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #credit{bottom:auto;top:61px;left:5%;font-size:9px}
 }
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
@@ -613,9 +640,15 @@ for(const ring of region.rings){
  for(const pt of ring)boundary.lineTo(...pt)
  boundary.closePath()
 }
-let groups=[],unit,scale
+let groups=[],unit,scale,mapOffsetY=0
 function layoutRegion(){
- scale=Math.min(width*.92/534,height*.91/525)
+ const panel=get('#prices')
+ panel.style.left=panel.style.top=''
+ const mapTop=mobile?92:0
+ const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
+ const mapHeight=Math.max(100,mapBottom-mapTop)
+ mapOffsetY=mobile?(mapTop+mapBottom-height)/2:0
+ scale=Math.min(width*.92/534,mapHeight*.91/525)
  unit=scale*534
  const size=Math.max(20,Math.min(36,unit*.046))
  const gap=size/scale
@@ -645,7 +678,7 @@ function layoutRegion(){
   const names=Object.keys(g.counts).sort((a,b)=>g.counts[b]-g.counts[a]).slice(0,3)
   return {...g,names,size}
  })
- const panel=get('#prices')
+ if(mobile)return
  panel.style.setProperty('--u',unit+'px')
  panel.style.left=width/2+unit*.025+'px'
  panel.style.top=height/2+unit*.076+'px'
@@ -1474,7 +1507,7 @@ function map(p,flight){
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
  const k=scale*Math.pow(targetScale/scale,zoom)
  const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
- const cy=height/2-zy*k+scale*(zy+4)*(1-zoom)
+ const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
  geography(cx,cy,k,ease((p-.32)/.62))
  ctx.fillStyle='#b6ff92'
  if(p<=0)return

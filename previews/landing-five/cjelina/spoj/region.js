@@ -31,9 +31,15 @@ for(const ring of region.rings){
  for(const pt of ring)boundary.lineTo(...pt)
  boundary.closePath()
 }
-let groups=[],unit,scale
+let groups=[],unit,scale,mapOffsetY=0
 function layoutRegion(){
- scale=Math.min(width*.92/534,height*.91/525)
+ const panel=get('#prices')
+ panel.style.left=panel.style.top=''
+ const mapTop=mobile?92:0
+ const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
+ const mapHeight=Math.max(100,mapBottom-mapTop)
+ mapOffsetY=mobile?(mapTop+mapBottom-height)/2:0
+ scale=Math.min(width*.92/534,mapHeight*.91/525)
  unit=scale*534
  const size=Math.max(20,Math.min(36,unit*.046))
  const gap=size/scale
@@ -63,7 +69,7 @@ function layoutRegion(){
   const names=Object.keys(g.counts).sort((a,b)=>g.counts[b]-g.counts[a]).slice(0,3)
   return {...g,names,size}
  })
- const panel=get('#prices')
+ if(mobile)return
  panel.style.setProperty('--u',unit+'px')
  panel.style.left=width/2+unit*.025+'px'
  panel.style.top=height/2+unit*.076+'px'
