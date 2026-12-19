@@ -19,11 +19,10 @@ const institutions=[
  ['UNIN','Sveučilište Sjever']
 ]
 const form=document.querySelector('form')
-const stages=[...document.querySelectorAll('.stage')]
 const team=document.querySelector('#team')
 const faculty=form.elements.faks
 const list=document.querySelector('#facultyList')
-let step=0,matches=[],active=-1
+let matches=[],active=-1
 
 function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function label([abbr,name]){return abbr+' · '+name}
@@ -83,34 +82,27 @@ function updateTeam(){
 }
 form.elements.nacin.forEach(radio=>radio.addEventListener('change',updateTeam))
 
-function showStep(value){
- step=value
- stages.forEach((stage,i)=>{
-  stage.hidden=i!==step
-  stage.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=stage.hidden)
- })
- if(step===1)updateTeam()
- document.querySelector('#step').textContent=step===3?'Gotovo':'0'+(step+1)+' / 03'
- document.querySelector('#back').hidden=!step
- document.querySelector('.controls .cta').textContent=['Dalje','Dalje','Provjeri prijavu','Ispočetka'][step]
- if(step===3){
+const fields=document.querySelector('#fields')
+const done=document.querySelector('#done')
+function showDone(visible){
+ fields.hidden=visible
+ done.hidden=!visible
+ fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible)
+ if(visible){
   const name=form.elements.nacin.value==='tim'?form.elements.tim.value:'Samostalno'
   document.querySelector('#ticket').textContent=form.elements.ime.value+' · '+name+' · FER, Zagreb'
- }
-}
-function move(value){
- showStep(value)
- const title=stages[step].querySelector('h3')
- title.tabIndex=-1
- title.focus({preventScroll:true})
+ }else updateTeam()
  const pass=document.querySelector('.pass')
  if(pass.getBoundingClientRect().top<80)pass.scrollIntoView({block:'center',behavior:'instant'})
 }
-document.querySelector('#back').onclick=()=>move(step-1)
 form.onsubmit=event=>{
  event.preventDefault()
- if(step===3){form.reset();document.querySelector('#ticket').textContent=''}
- move((step+1)%4)
+ showDone(true)
 }
-showStep(0)
+document.querySelector('#again').onclick=()=>{
+ form.reset()
+ document.querySelector('#ticket').textContent=''
+ showDone(false)
+}
+updateTeam()
 })();

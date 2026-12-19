@@ -66,3 +66,5 @@
 @container (max-width:740px){
  #wallDocs{grid-column:1/-1;font-size:11px;padding:1.2cqh 0 2cqh}
 }
+/* Long articles scroll under the sticky tabs, so the tabs need a backing. */
+#videoWall .screen nav{background:linear-gradient(#090c0a 78%,#090c0a00)}

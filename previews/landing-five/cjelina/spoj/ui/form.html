@@ -1,15 +1,15 @@
-<div class="window pass"><div class="windowbar"><span>Proba · <output id="step">01 / 03</output></span></div>
-<div class="inner">
-<form autocomplete="off">
-<div class="stage"><h3>Tko si?</h3>
+<div class="window pass"><div class="inner">
+<h3>Prijava</h3>
 <p class="note">Prijave još nisu otvorene. Proba ništa ne šalje ni sprema.</p>
+<form autocomplete="off">
+<div id="fields">
 <label>Ime i prezime<input required name="ime" maxlength="100" autocomplete="name"></label>
 <label>E-adresa<input required type="email" name="email" maxlength="120" autocomplete="email"></label>
 <label class="combo">Fakultet
 <input required name="faks" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="facultyList" placeholder="Počni upisivati, npr. FER ili Algebra">
 <ul id="facultyList" role="listbox" hidden></ul></label>
-</div>
-<div class="stage" hidden><h3>Tvoj vikend</h3>
+<label>Godina studija
+<select required name="godina"><option value="" selected disabled>Odaberi</option><option>1. godina</option><option>2. godina</option><option>3. godina</option><option>4. godina</option><option>5. godina</option><option>Doktorski studij</option></select></label>
 <fieldset class="choices"><legend>Kako sudjeluješ?</legend>
 <label class="chip"><input type="radio" name="nacin" value="solo" checked><span>Samostalno</span></label>
 <label class="chip"><input type="radio" name="nacin" value="tim"><span>U timu</span></label>
@@ -18,12 +18,11 @@
 <p class="hint">Svi članovi tima moraju upisati <strong>identičan naziv tima</strong>, inače ne možemo spojiti tim.</p></div>
 <label>Kada ćeš raditi uživo na FER-u?
 <select name="fer"><option value="ne">Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
-</div>
-<div class="stage" hidden><h3>Tvoja ideja</h3>
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea rows="4" maxlength="600" required name="ideja"></textarea></label>
 <label class="check"><input type="checkbox" required><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">pravilnik</a> (nacrt).</span></label>
 <label class="check"><input type="checkbox" required><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">obavijesti o privatnosti</a> (nacrt).</span></label>
+<div class="controls"><button type="submit" class="cta">Provjeri prijavu</button></div>
 </div>
-<div class="stage" hidden><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output></div>
-<div class="controls"><button type="button" id="back" hidden>Natrag</button><button type="submit" class="cta">Dalje</button></div>
+<div id="done" hidden><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output>
+<div class="controls"><button type="button" class="cta" id="again">Ispočetka</button></div></div>
 </form></div></div>
