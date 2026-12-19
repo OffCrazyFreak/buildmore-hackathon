@@ -54,7 +54,11 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm http://127.0.0.1:8743/spoj/teams.json">
-<title>BuildMore Hackathon</title><style>{base_css}
+<title>BuildMore Hackathon</title><script>const sceneURL='scene.js?v={scene_version}';
+// Starting the 3D worker while the rest of the page parses saves its download and parse time.
+const earlyScene=location.protocol!=='file:'&&window.Worker&&HTMLCanvasElement.prototype.transferControlToOffscreen?new Worker(sceneURL):null
+if(earlyScene)earlyScene.onerror=()=>{{earlyScene.failed=true}}
+if(earlyScene&&/^\/(ideje|raspored)\/?$/.test(location.pathname))earlyScene.postMessage({{warm:true}})</script><style>{base_css}
 {styles}</style><body>
 {anchors}
 <main>
@@ -78,8 +82,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <b id="landmark"></b>
 <script>const institutions={read('ui/institutions.json')};
 {read('ui/form.js')}</script>
-<script>const sceneURL='scene.js?v={scene_version}';
-const routes={read('ui/routes.json')};
+<script>const routes={read('ui/routes.json')};
 const region={read('assets/region.json')};
 const borderData="{read('maps/borders.path')}";
 {scripts}</script></body></html>'''

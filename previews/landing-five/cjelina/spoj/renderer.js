@@ -67,7 +67,7 @@ function startCity(){
   if(!latest)window.fly(0,0,0,0,mobile,0)
   if(location.protocol==='file:'||!canvas.transferControlToOffscreen||!window.Worker)return fallback()
   try{
-   worker=new Worker(sceneURL)
+   worker=earlyScene&&!earlyScene.failed?earlyScene:new Worker(sceneURL)
    worker.onerror=fallback
    worker.onmessage=({data})=>{
     if(data.software){window.useRecordedFlight(landmark.videoFrame);return}
