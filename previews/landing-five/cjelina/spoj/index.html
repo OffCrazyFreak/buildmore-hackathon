@@ -771,19 +771,34 @@ b#landmark{
 .partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:1.2em 2.4em;margin:0;padding:0;list-style:none}
 #videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
 #videoWall .partnerLogos li::before,.partnerLogos li::before{content:none}
-.partnerLogos a{display:block;opacity:.82;transition:opacity .2s}
+.partnerLogos a{position:relative;display:block;opacity:.82;transition:opacity .2s}
 .partnerLogos a:is(:hover,:focus-visible){opacity:1}
 .partnerLogos img{display:block;width:auto;height:var(--logo-height,36px)}
 
-.heroPartners{display:flex;align-items:center;gap:1.1em;margin-top:clamp(20px,4.4vh,48px);--logo-height:clamp(26px,3.6vh,38px)}
-#hero .heroPartners>span{color:#d4e4d2;font:500 clamp(10px,min(.95vw,1.9vh),15px)/1 monospace;letter-spacing:.19em;text-transform:uppercase}
+/* A short note on hover or keyboard focus; the logo stays a plain link on touch. */
+.partnerLogos a[data-tip]::after{
+ content:attr(data-tip);
+ position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 4px;
+ padding:.45em .8em;border:1px solid #b6ff9238;border-radius:10px;
+ background:#0b140e;color:#f5fff0;font:500 13px/1.3 system-ui;white-space:nowrap;width:max-content;text-indent:0;
+ box-shadow:0 6px 24px #0006;
+ opacity:0;pointer-events:none;
+}
+.partnerLogos a[data-tip]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
+@media(prefers-reduced-motion:no-preference){
+ .partnerLogos a[data-tip]::after{transition:opacity .2s,translate .26s cubic-bezier(.2,.85,.25,1)}
+}
+
+/* The wall scrolls, so a note above the first item would be clipped; it opens downward there. */
+#videoWall .partnerList a[data-tip]::after{bottom:auto;top:calc(100% + 10px);left:0;translate:0 -4px}
+#videoWall .partnerList a[data-tip]:is(:hover,:focus-visible)::after{translate:0 0}
+
+.heroPartners{margin-top:clamp(34px,8vh,84px);--logo-height:clamp(28px,4.2vh,44px)}
 
 /* The wall repeats the hero beside its tabs, and the Partneri tab already lists every logo. */
 #wallBrand .heroPartners{display:none}
 
 #videoWall .partnerList{margin-bottom:2.2em;padding-bottom:1.6em;border-bottom:1px solid #b6ff9224;--logo-height:clamp(32px,3.4cqw,46px)}
-#videoWall .partnerList h3{margin:0 0 .9em}
-#videoWall .partnerList p{margin:1em 0 0}
 
 #poster{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s ease-out}
 #poster.gone{opacity:0}
@@ -824,7 +839,7 @@ b#landmark{
  <h1 data-split>BuildMore Hackathon</h1>
  <p lang="en" data-split>Prompt · Review · Ship · Repeat</p>
  <div class="when">15.01. do 17.01.2027. <span>·</span> <a href="https://www.google.com/maps/search/?api=1&query=FER+Zagreb" target="_blank" rel="noopener">FER, Zagreb</a></div>
- <div class="heroPartners" role="group" aria-label="Partneri"><span>Partneri</span><ul class="partnerLogos"><li><a href="https://www.fer.unizg.hr/" target="_blank" rel="noopener"><img src="assets/fer.svg" alt="FER, Fakultet elektrotehnike i računarstva" width="245" height="45"></a></li></ul></div>
+ <div class="heroPartners" role="group" aria-label="Partneri"><ul class="partnerLogos"><li><a href="https://www.fer.unizg.hr/" target="_blank" rel="noopener" data-tip="Hackathon sufinancira FER"><img src="assets/fer.svg" alt="FER" width="100" height="45"></a></li></ul></div>
  <button id="scrollCue" type="button" aria-label="Prikaži kartu i temu hackathona">
   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 6 6 6-6m-12 6 6 6 6-6"/></svg>
  </button>
@@ -856,7 +871,7 @@ b#landmark{
 <h2 data-split="">BuildMore Hackathon</h2>
 <p data-split="" lang="en">Prompt · Review · Ship · Repeat</p>
 <div class="when">15.01. do 17.01.2027. <span>·</span> <a href="https://www.google.com/maps/search/?api=1&amp;query=FER+Zagreb" rel="noopener" target="_blank">FER, Zagreb</a></div>
-<div aria-label="Partneri" class="heroPartners" role="group"><span>Partneri</span><ul class="partnerLogos"><li><a href="https://www.fer.unizg.hr/" rel="noopener" target="_blank"><img alt="FER, Fakultet elektrotehnike i računarstva" height="45" src="assets/fer.svg" width="245"/></a></li></ul></div>
+<div aria-label="Partneri" class="heroPartners" role="group"><ul class="partnerLogos"><li><a data-tip="Hackathon sufinancira FER" href="https://www.fer.unizg.hr/" rel="noopener" target="_blank"><img alt="FER" height="45" src="assets/fer.svg" width="100"/></a></li></ul></div>
 
 </div>
 <div class="screen">
@@ -889,8 +904,7 @@ b#landmark{
 <div class="controls"><button class="cta" id="again" type="button">Ispočetka</button></div></div>
 </form></div></div>
 </article><article><div class="copy">
-<div class="partnerList" role="group" aria-labelledby="partnerListTitle"><h3 id="partnerListTitle">Partneri</h3><ul class="partnerLogos"><li><a href="https://www.fer.unizg.hr/" target="_blank" rel="noopener"><img src="assets/fer.svg" alt="FER, Fakultet elektrotehnike i računarstva" width="245" height="45"></a></li></ul>
-<p class="fer">Fakultet elektrotehnike i računarstva Sveučilišta u Zagrebu sufinancira BuildMore i otvara svoje dvorane timovima.</p></div>
+<ul class="partnerLogos partnerList"><li><a href="https://www.fer.unizg.hr/" target="_blank" rel="noopener" data-tip="Hackathon sufinancira FER"><img src="assets/fer.svg" alt="FER" width="100" height="45"></a></li></ul>
 <h2>Pokaži kako se <i>danas</i> radi</h2>
 <p>Uloga inženjera u zadnje se dvije godine jako promijenila. Puno studenata misli da za njih više neće biti posla, a prilika je zapravo više nego ikad. Samo ne znaju kako to izgleda iznutra, kad se u tvrtkama sve okrene svakih šest mjeseci.</p>
 <p>Zato ne nudimo pakete s logom na majici. Zanima nas što tvojoj tvrtki fali u kontaktu sa studentima, kako želi da je vide i koji se dio vašeg posla premalo vidi.</p>
