@@ -1,0 +1,16 @@
+.partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:1.2em 2.4em;margin:0;padding:0;list-style:none}
+#videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
+#videoWall .partnerLogos li::before,.partnerLogos li::before{content:none}
+.partnerLogos a{display:block;opacity:.82;transition:opacity .2s}
+.partnerLogos a:is(:hover,:focus-visible){opacity:1}
+.partnerLogos img{display:block;width:auto;height:var(--logo-height,36px)}
+
+.heroPartners{display:flex;align-items:center;gap:1.1em;margin-top:clamp(20px,4.4vh,48px);--logo-height:clamp(26px,3.6vh,38px)}
+#hero .heroPartners>span{color:#d4e4d2;font:500 clamp(10px,min(.95vw,1.9vh),15px)/1 monospace;letter-spacing:.19em;text-transform:uppercase}
+
+/* The wall repeats the hero beside its tabs, and the Partneri tab already lists every logo. */
+#wallBrand .heroPartners{display:none}
+
+#videoWall .partnerList{margin-bottom:2.2em;padding-bottom:1.6em;border-bottom:1px solid #b6ff9224;--logo-height:clamp(32px,3.4cqw,46px)}
+#videoWall .partnerList h3{margin:0 0 .9em}
+#videoWall .partnerList p{margin:1em 0 0}
