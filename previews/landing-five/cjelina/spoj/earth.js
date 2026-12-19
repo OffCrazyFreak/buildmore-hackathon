@@ -129,7 +129,8 @@ function setupEarth(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,unit?gl.CLAMP_TO_EDGE:gl.REPEAT)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
-  gl.texParameterf(gl.TEXTURE_2D,0x84FE,Math.min(8,gl.getParameter(0x84FF)||1))
+  const sharp=gl.getExtension('EXT_texture_filter_anisotropic')
+  if(sharp)gl.texParameterf(gl.TEXTURE_2D,sharp.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  }
  function fetchImages(){
   images??=Promise.all(['assets/earth.webp',...earthLevels.map(([src])=>src)].map(src=>{
