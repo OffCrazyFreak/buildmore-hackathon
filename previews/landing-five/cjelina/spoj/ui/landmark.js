@@ -24,8 +24,11 @@ function setupLandmark(sendVideo){
   if(x<0||x>innerWidth||y<0||y>innerHeight)return hide()
   if(tracking?.id!==hit.id)tracking={id:hit.id,x:pointer.x,y:pointer.y,until:performance.now()+2200}
   if(pin.textContent!==hit.name){
+   // Switching straight to another building keeps the label raised, so replay its rise.
+   const swap=pin.classList.contains('raised')&&!reduced.matches
    pin.textContent=hit.name
    half=pin.offsetWidth/2+8
+   if(swap)pin.animate([{opacity:0,translate:'0 0'},{opacity:1,translate:'0 -2vh'}],{duration:260,easing:'cubic-bezier(.2,.85,.25,1)'})
   }
   const center=Math.max(half,Math.min(innerWidth-half,x))
   pin.style.setProperty('--offset',x-center+'px')
