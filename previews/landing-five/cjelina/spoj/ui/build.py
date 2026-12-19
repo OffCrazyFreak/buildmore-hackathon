@@ -36,6 +36,8 @@ def wall_documents():
 
 
 def build(landing, base_css, anchors, form_script, partners, faq):
+    photo = BeautifulSoup(str(partners), 'html.parser').select_one('#kontakt img')['src']
+    partners = read('ui/partners.html').replace('PHOTO', photo)
     faq = faq.replace('studentsku e-adresu', 'e-adresu').replace('ili od kuće', 'ili online') + read('faq-extra.html')
     content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
     for section in BeautifulSoup(read('copy.html'), 'html.parser').find_all('section'):
