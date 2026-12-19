@@ -21,13 +21,10 @@ export function landmarkPicker(town,fer){
    const bounds=new T.Box3().setFromObject(object)
    const roof=bounds.getCenter(new T.Vector3())
    roof.y=bounds.max.y
-   targets.push({object,label,bounds,roof})
+   targets.push({id:targets.length,object,label,bounds,roof})
   }
  }
- return function pick(camera,pointer){
-  camera.updateMatrixWorld()
-  // The composition shifts the projection after Three computes its inverse.
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+ function hitAt(camera,pointer){
   ray.setFromCamera(pointer,camera)
   let nearest=Infinity,selected
   for(const target of targets){
@@ -37,8 +34,23 @@ export function landmarkPicker(town,fer){
    nearest=hit.distance
    selected=target
   }
+  return selected
+ }
+ return function pick(camera,pointer){
+  camera.updateMatrixWorld()
+  // The composition shifts the projection after Three computes its inverse.
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  let selected=targets[pointer.follow]||hitAt(camera,pointer)
+  if(!selected){
+   for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4
+    selected=hitAt(camera,{x:pointer.x+pointer.dx*Math.cos(angle),y:pointer.y+pointer.dy*Math.sin(angle)})
+    if(selected)break
+   }
+  }
   if(!selected)return null
   const point=selected.roof.clone().project(camera)
-  return {name:selected.label,x:(1+point.x)/2,y:(1-point.y)/2}
+  if(point.z>1||point.z< -1)return null
+  return {id:selected.id,name:selected.label,x:(1+point.x)/2,y:(1-point.y)/2}
  }
 }
