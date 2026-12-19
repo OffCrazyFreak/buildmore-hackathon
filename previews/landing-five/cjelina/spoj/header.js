@@ -1,10 +1,13 @@
 function setupHeader(){
  const header=get('#tourHeader')
  const toggle=get('#menuToggle')
+ const panel=get('#tourLinks')
  const links=header.querySelectorAll('[data-stop]')
  const compact=matchMedia('(max-width:760px)')
  function menu(open){
+  if(open)header.setAttribute('data-motion','')
   toggle.setAttribute('aria-expanded',String(open))
+  panel.inert=!open&&header.hasAttribute('data-compact')
  }
  toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
  for(const button of links){
@@ -15,8 +18,10 @@ function setupHeader(){
   }
  }
  function layout(){
+  const collapsed=compact.matches||header.hasAttribute('data-home')
+  if(collapsed!==header.hasAttribute('data-compact'))header.removeAttribute('data-motion')
+  header.toggleAttribute('data-compact',collapsed)
   menu(false)
-  header.toggleAttribute('data-compact',compact.matches||header.hasAttribute('data-home'))
  }
  compact.addEventListener('change',layout)
  header.addEventListener('focusout',event=>{

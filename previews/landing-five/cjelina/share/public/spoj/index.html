@@ -381,13 +381,16 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourHeader[data-compact]{
  #menuToggle{display:grid;place-items:center;width:44px}
  &:not([data-home]) #menuToggle{margin-right:-9px}
- #menuToggle path{transform-origin:center}
- #menuToggle[aria-expanded=true] path:first-child{transform:translateY(7px) rotate(45deg);transform-origin:13px 6px}
- #menuToggle[aria-expanded=true] path:nth-child(2){opacity:0}
- #menuToggle[aria-expanded=true] path:last-child{transform:translateY(-7px) rotate(-45deg);transform-origin:13px 20px}
+ #menuToggle path{transform-origin:13px 13px}
+ #menuToggle path:first-child{transform-origin:13px 6px}
+ #menuToggle path:last-child{transform-origin:13px 20px}
+ #menuToggle[aria-expanded=true] path:first-child{transform:translateY(7px) rotate(45deg)}
+ #menuToggle[aria-expanded=true] path:nth-child(2){opacity:0;transform:scaleX(0)}
+ #menuToggle[aria-expanded=true] path:last-child{transform:translateY(-7px) rotate(-45deg)}
  #tourLinks {
   position:absolute;
   top:100%;
+  transform-origin:top right;
   right:calc(10px + env(safe-area-inset-right));
   width:max-content;
   max-width:calc(100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
@@ -406,14 +409,28 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   -webkit-backdrop-filter:blur(.65px) saturate(135%);
   backdrop-filter:blur(.65px) saturate(135%);
  }
- #menuToggle[aria-expanded=false]+nav{display:none}
+ #menuToggle[aria-expanded=false]+nav{
+  visibility:hidden;
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(-7px) scale(.9);
+ }
  #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
  #tourLinks button:first-child{border:0}
- #tourLinks [aria-current]::after{inset:calc(50% - 3px) -11px auto auto;width:6px;height:6px;border-radius:50%}
+ #tourLinks [aria-current]::after{content:none}
 }
 @media(prefers-reduced-motion:no-preference){
  #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
  #tourHeader button{transition:color .16s}
+ #tourHeader[data-compact] #menuToggle path{
+  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .16s;
+ }
+ #tourHeader[data-compact][data-motion] #tourLinks{
+  transition:transform .26s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s;
+ }
+ #tourHeader[data-compact][data-motion] #menuToggle[aria-expanded=false]+nav{
+  transition:transform .18s ease-in,opacity .16s ease-in,visibility 0s .18s;
+ }
 }
 #tourArrows button{
  position:fixed;
@@ -1348,10 +1365,13 @@ function setupArrows(){
 function setupHeader(){
  const header=get('#tourHeader')
  const toggle=get('#menuToggle')
+ const panel=get('#tourLinks')
  const links=header.querySelectorAll('[data-stop]')
  const compact=matchMedia('(max-width:760px)')
  function menu(open){
+  if(open)header.setAttribute('data-motion','')
   toggle.setAttribute('aria-expanded',String(open))
+  panel.inert=!open&&header.hasAttribute('data-compact')
  }
  toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
  for(const button of links){
@@ -1362,8 +1382,10 @@ function setupHeader(){
   }
  }
  function layout(){
+  const collapsed=compact.matches||header.hasAttribute('data-home')
+  if(collapsed!==header.hasAttribute('data-compact'))header.removeAttribute('data-motion')
+  header.toggleAttribute('data-compact',collapsed)
   menu(false)
-  header.toggleAttribute('data-compact',compact.matches||header.hasAttribute('data-home'))
  }
  compact.addEventListener('change',layout)
  header.addEventListener('focusout',event=>{
