@@ -71,7 +71,8 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 </div></div>
 </main>
 <b id="landmark"></b>
-<script>{read('ui/form.js')}</script>
+<script>const institutions={read('ui/institutions.json')};
+{read('ui/form.js')}</script>
 <script>const sceneURL='scene.js?v={scene_version}';
 const routes={read('ui/routes.json')};
 const region={read('assets/region.json')};

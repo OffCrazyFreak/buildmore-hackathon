@@ -19,10 +19,11 @@ for(const width of [1440,375]){
  await page.fill('[name=ime]','Ana Horvat')
  await page.fill('[name=email]','ana@example.com')
  const faculty=page.locator('[name=faks]')
- for(const [typed,expected] of [['fer','FER'],['algeb','Algebra'],['elektrotehnike i rač','FER'],['tvz','TVZ'],['rit','RIT'],['pmf','PMF'],['sveucilište sj','UNIN']]){
+ for(const [typed,expected] of [['fer','FER'],['algeb','Algebra'],['elektrotehnike i rač','FER'],['tvz','TVZ'],['rit','RIT'],['pmf','PMF'],['sveucilište sj','UNIN'],['pravni','Pravo'],['zvu','FZS'],['zsem','ZŠEM'],['vern','VERN'],['velika gor','VVG'],['zapresic','Baltazar'],['libertas','Libertas'],['protestant','Sveučilišni centar']]){
   await faculty.fill(typed)
   const options=await page.locator('#facultyList li').allTextContents()
   assert.ok(options.some(text=>text.startsWith(expected)),typed+' -> '+options.join('|'))
+  if(typed==='fer')assert.ok(options[0].startsWith('FER '),'exact abbreviation first: '+options[0])
  }
  await faculty.fill('fer')
  await page.locator('#facultyList li').first().dispatchEvent('pointerdown')
