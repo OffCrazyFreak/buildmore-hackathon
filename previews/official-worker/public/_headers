@@ -1,4 +1,8 @@
-/BuildMore-pravilnik-nacrt.pdf
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+/spoj/*.pdf
   X-Robots-Tag: noindex
-/font-*
-  Cache-Control: public, max-age=31536000, immutable
+/spoj/assets/*
+  Cache-Control: public, max-age=86400
