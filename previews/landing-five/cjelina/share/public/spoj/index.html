@@ -318,7 +318,13 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourHeader[data-home]{pointer-events:none}
 #tourHeader[data-home] :is(#menuToggle,#tourLinks){pointer-events:auto}
 #tourHeader[data-home] .brand{display:none}
-#tourHeader[data-home]>div{justify-content:flex-end}
+#tourHeader[data-home]>div{
+ width:100%;
+ height:auto;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
+ justify-content:flex-end;
+}
+
 #tourHeader[data-home]::before{opacity:0}
 #tourHeader::before {
  content:"";
@@ -373,7 +379,8 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #credit{bottom:auto;top:61px;left:5%;font-size:9px}
 }
 #tourHeader[data-compact]{
- #menuToggle{display:grid;place-items:center;width:44px;margin-right:-9px}
+ #menuToggle{display:grid;place-items:center;width:44px}
+ &:not([data-home]) #menuToggle{margin-right:-9px}
  #menuToggle path{transform-origin:center}
  #menuToggle[aria-expanded=true] path:first-child{transform:translateY(7px) rotate(45deg);transform-origin:13px 6px}
  #menuToggle[aria-expanded=true] path:nth-child(2){opacity:0}
@@ -399,7 +406,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 @media(min-width:761px){
  #tourHeader[data-home] #tourLinks{
   left:auto;
-  right:max(5%,50% - 720px);
+  right:calc(10px + env(safe-area-inset-right));
   width:260px;
   padding:0 22px 10px;
   border-radius:12px;
