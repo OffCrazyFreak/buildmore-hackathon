@@ -16,13 +16,6 @@
 }
 
 #tourHeader[data-home]::before{opacity:0}
-#tourHeader::before {
- content:"";
- position:absolute;
- inset:0 0 -70%;
- z-index:-1;
- pointer-events:none;
-}
 #tourHeader>div {
  width:min(90%,1440px);
  margin-inline:auto;

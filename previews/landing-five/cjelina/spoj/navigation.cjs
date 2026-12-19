@@ -6,7 +6,7 @@ for(const width of [375,1440]){
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:8743/#spoj/home')
- const f=page.frameLocator('iframe'),main=f.locator('main')
+ const f=page,main=f.locator('main')
  await main.waitFor()
  await main.evaluate(()=>window.cityReady)
  const tap=async(x,y)=>width===375?page.touchscreen.tap(x,y):page.mouse.click(x,y)

@@ -28,12 +28,9 @@ if legacy:(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{l
 ''')
 (out/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (out/'404.html').write_text('<!doctype html><title>404</title>404')
-html=P('viewer.html').read_text().replace('Galerija verzija','BuildMore · Spoj').replace('SWITCHCSS',P('../izbor/switcher.css').read_text()).replace('SWITCHJS',P('../izbor/switcher.js').read_text()).replace('DATAPAGES',json.dumps([dict(name={'ponoc':'Ponoć'}.get(n,n.capitalize()),dir=n,desktop=n+'-1440-home.jpg') for n in names]))
-html=html.replace('</style>', '''#overview{color:#b3ff93}#overview[aria-pressed=true]{color:#10210a}
-#parts{display:flex;flex-wrap:wrap;gap:6px;padding:12px 2vw 0}
-#parts button{flex:auto}
-@media(max-width:620px){aside{width:100%}aside button{flex:auto;padding:10px 6px}nav:has(main) section{margin:auto}#parts button{padding:9px 5px}}
-</style>''')
-(out/'index.html').write_text(html)
+# Serve the tour at the root and resolve the local scene assets beside its source.
+page=(out/'spoj/index.html').read_text()
+page=page.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="spoj/">',1)
+(out/'index.html').write_text(page.replace('href="#','href="../#'))
 P('share/wrangler.json').write_text(json.dumps(dict(name='buildmore-pregled',compatibility_date='2026-01-01',workers_dev=False,preview_urls=False,routes=[dict(pattern="preview.buildmore.pingai.eu",custom_domain=True)],assets=dict(directory='./public'))))
 print(out)
