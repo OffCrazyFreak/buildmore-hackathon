@@ -1,0 +1,35 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--ignore-gpu-blocklist']});
+const assert=require('node:assert/strict')
+const errors=[]
+async function openCity(reducedMotion){
+ const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion})
+ page.on('pageerror',error=>errors.push(error.message))
+ await page.goto('http://127.0.0.1:8743/ideje/')
+ await page.evaluate(()=>window.cityReady)
+ return page
+}
+const page=await openCity('reduce')
+const label=page.locator('#landmark.raised')
+for(const [x,y,name] of [[216,280,'Toranj Cibona'],[165,333,'HOTO toranj'],[315,554,'Eurotower'],[408,201,'Hotel Westin'],[456,466,'FER · Zgrada B']]){
+ await page.mouse.move(x,y)
+ await label.filter({hasText:name}).waitFor({timeout:3000})
+ assert.equal(await label.textContent(),name)
+}
+await page.mouse.move(413,460)
+await label.waitFor({state:'hidden',timeout:3000})
+await page.mouse.move(216,280)
+await label.waitFor({timeout:3000})
+await page.evaluate(()=>go(3))
+await label.waitFor({state:'hidden',timeout:3000})
+await page.close()
+const live=await openCity('no-preference')
+await live.mouse.move(454,468)
+await live.waitForSelector('#landmark.raised',{timeout:4000})
+const before=await live.locator('#landmark').evaluate(pin=>pin.style.left)
+await live.waitForFunction(left=>get('#landmark').style.left!==left,before,{timeout:3000})
+await live.mouse.move(1100,220)
+await live.waitForSelector('#landmark.raised',{state:'hidden',timeout:3000})
+assert.deepEqual(errors,[])
+console.log('Five landmarks, rotation, pointer exit and schedule OK')
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

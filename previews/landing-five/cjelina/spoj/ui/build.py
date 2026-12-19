@@ -40,7 +40,8 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     title.extend(['Otvoreno ', content.new_tag('br'), 'tržište'])
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
     styles = bundle('plan hall region hero wall header glass credit ui/panels maps/styles', 'css')
-    scripts = bundle('region sparks orbit renderer tap header credit ui/routes maps/atlas maps/cities maps/view maps/controls tour', 'js')
+    base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
+    scripts = bundle('region sparks orbit ui/landmark renderer tap header credit ui/routes maps/atlas maps/cities maps/view maps/controls tour', 'js')
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -54,6 +55,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
 {read('hero.html')}
 {content.select_one('#pins')}
+<b id="landmark"></b>
 <div id="panels">{panels}</div>
 {read('credit.html')}
 <div id="room"><div id="videoWall">

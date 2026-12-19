@@ -1,5 +1,7 @@
 // Machines without a graphics driver can play the same camera path as a local video.
-function prepareOrbit(){
+const orbitLead=40/30
+function orbitAngle(time){return Math.max(0,time-orbitLead)*Math.PI*2/45}
+function prepareOrbit(onFrame){
  const canvas=get('#world')
  if(reduced.matches)return null
  const video=document.createElement('video')
@@ -10,7 +12,12 @@ function prepareOrbit(){
  video.setAttribute('aria-hidden','true')
  video.id='orbit'
  canvas.after(video)
- const lead=40/30
+ const lead=orbitLead
+ function track(_,frame){
+  onFrame(video,frame.mediaTime)
+  video.requestVideoFrameCallback(track)
+ }
+ if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(track)
  let active=false,failed=false,source=''
  let clip
  async function resize(){
@@ -63,7 +70,7 @@ function prepareOrbit(){
     play()
    }else{
     video.pause()
-    angle=Math.max(0,video.currentTime-lead)*Math.PI*2/45
+    angle=orbitAngle(video.currentTime)
     if(p<=1.31)video.currentTime=0
    }
   }

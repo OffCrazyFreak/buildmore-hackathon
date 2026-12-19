@@ -1,0 +1,53 @@
+function setupLandmark(sendVideo){
+ const pin=get('#landmark')
+ let pointer=null,half=0
+ function hide(){
+  pin.classList.remove('raised')
+ }
+ function clear(){
+  pointer=null
+  hide()
+ }
+ function visible(){
+  return pointer&&pos===2&&!locked&&target===2
+ }
+ function coords(view){
+  if(!visible())return null
+  return {x:2*(pointer.x-view.left)/view.width-1,y:1-2*(pointer.y-view.top)/view.height}
+ }
+ function show(hit,view){
+  if(!hit||!visible())return hide()
+  const x=view.left+hit.x*view.width,y=view.top+hit.y*view.height
+  if(x<0||x>innerWidth||y<0||y>innerHeight)return hide()
+  if(pin.textContent!==hit.name){
+   pin.textContent=hit.name
+   half=pin.offsetWidth/2+8
+  }
+  const center=Math.max(half,Math.min(innerWidth-half,x))
+  pin.style.setProperty('--offset',x-center+'px')
+  pin.style.left=center+'px'
+  pin.style.top=y+'px'
+  pin.classList.add('raised')
+ }
+ function videoFrame(video,time){
+  if(!playingOrbit||!visible()||!video.videoWidth)return
+  const portrait=matchMedia('(max-aspect-ratio:1/1)').matches
+  const scale=Math.max(innerWidth/video.videoWidth,innerHeight/video.videoHeight)
+  const width=video.videoWidth*scale,height=video.videoHeight*scale
+  const view={width,height,left:(innerWidth-width)*(portrait?.5:.315),top:(innerHeight-height)*(portrait?.29:.48)}
+  sendVideo({args:[1,1,0,0,video.videoWidth<=800,orbitAngle(time)],w:video.videoWidth,h:video.videoHeight,
+   video:true,pointer:coords(view),view})
+ }
+ addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch'||event.target.closest('button,a,header,section'))return clear()
+  pointer={x:event.clientX,y:event.clientY}
+  if(!visible())return
+  if(playingOrbit){
+   const video=get('#orbit')
+   videoFrame(video,video.currentTime)
+  }else if(reduced.matches)window.fly(1,1,0,0,mobile,angle)
+ })
+ document.documentElement.addEventListener('pointerleave',clear)
+ addEventListener('blur',clear)
+ return {coords,show,hide,videoFrame}
+}

@@ -24,11 +24,18 @@ export function addModels(parent,generate){
   const dx=(x-196)*1.18,dz=z-115
   box(-98.6+.047*dx-dz,234.6+dx+.047*dz,w*1.18,d,y,h,color,-Math.PI/2+.047)
  }))
+ twin.userData.landmark='twin'
  parent.add(twin)
- const models={cathedral,dolac,mark,lotrscak,hnk,pavilion,station,mestrovic,lisinski,esplanade,westin,cibona,zagrep,hoto,strojar,zgtower,bridges}
+ for(const name of ['savski','hendrix','jadran','mladost','sloboda']){
+  const bridge=generate(tools=>bridges(tools,name))
+  bridge.userData.landmark=name
+  parent.add(bridge)
+ }
+ const models={cathedral,dolac,mark,lotrscak,hnk,pavilion,station,mestrovic,lisinski,esplanade,westin,cibona,zagrep,hoto,strojar,zgtower}
  for(const [name,make] of Object.entries(models)){
   const group=generate(make)
   const [sx,sz,dx,dz,base]=fit.metrics[name]||[1,1,0,0,0]
+  group.userData.landmark=name
   group.position.set(dx,-base-.08,dz)
   group.scale.set(sx,1,sz)
   parent.add(group)

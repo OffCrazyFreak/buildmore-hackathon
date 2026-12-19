@@ -2,9 +2,11 @@ function startCity(){
  let canvas=get('#world')
  const wall=get('#videoWall'),pins=document.querySelectorAll('#pins b')
  let worker,render,busy=false,pending,latest,started=false
+ const landmark=setupLandmark(data=>{pending=data;send()})
  let ready
  window.cityReady=new Promise(resolve=>{ready=resolve})
  function apply(result){
+  landmark.show(result.landmark,result.view)
   if(result.fallback){
    if(worker)return fallback()
    canvas.className='fallback'
@@ -46,7 +48,8 @@ function startCity(){
  }
  window.fly=function fly(...args){
   const wallSize=args[6]>=0?[wall.offsetWidth,wall.offsetHeight]:null
-  latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize}
+  const view={width:innerWidth,height:innerHeight,left:0,top:0}
+  latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize,view,pointer:landmark.coords(view)}
   pending=latest
   if(started)send()
  }
@@ -59,7 +62,7 @@ function startCity(){
    worker=new Worker('scene.js')
    worker.onerror=fallback
    worker.onmessage=({data})=>{
-    if(data.software){window.useRecordedFlight();return}
+    if(data.software){window.useRecordedFlight(landmark.videoFrame);return}
     busy=false
     apply(data)
     send()
@@ -72,4 +75,5 @@ function startCity(){
  }
  if(location.protocol==='file:')start()
  else requestAnimationFrame(()=>setTimeout(start,0))
+ return landmark
 }

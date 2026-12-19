@@ -1,3 +1,4 @@
+import {landmarkPicker} from './landmarks'
 import {walk} from './hall'
 import {hybridFER} from './fer'
 import {addModels} from './city'
@@ -48,20 +49,21 @@ const town=generate(true),fer=generate(false)
 town.rotation.y=Math.PI/2-.07444
 
 const renderer=canvas.getContext('webgl2',{antialias:true,alpha:true})&&new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+let pickLandmark
 let lastSize=''
 const mix=(a,b,t)=>a+(b-a)*t
-return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall}){
+return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall,pointer,video,view}){
  const result={pins:[]}
  if(!renderer)return {fallback:true}
  const aspect=w/h
 
  const size=[w,h].join()
- if(size!==lastSize){
+ if(!video&&size!==lastSize){
   lastSize=size
   renderer.setPixelRatio(Math.min(1.5,dpr,Math.sqrt(1500000/(w*h))))
   renderer.setSize(w,h,false)
-  camera.aspect=aspect
  }
+ camera.aspect=aspect
  const campus=mobile?Math.max(425,285/aspect):Math.max(280,595/aspect)
  const cityDistance=(mobile?2350:1820)*1.15
  const distance=campus*Math.pow(mix(2750,cityDistance,orbit)/campus,1-close)*Math.pow(5/campus,door)
@@ -97,7 +99,12 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
    result.pins.push([(1+v.x)*50,(1-v.y)*50-2])
   })
  }
- renderer.render(scene,camera)
+ if(pointer){
+  pickLandmark??=landmarkPicker(town,fer)
+  result.view=view
+  result.landmark=pickLandmark(camera,pointer)
+ }
+ if(!video)renderer.render(scene,camera)
  return result
 }
 }
