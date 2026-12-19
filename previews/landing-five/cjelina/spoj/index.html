@@ -388,34 +388,22 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #tourLinks {
   position:absolute;
   top:100%;
-  right:0;
-  left:0;
-  padding:0 5% 22px;
+  right:calc(10px + env(safe-area-inset-right));
+  width:min(260px,100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
+  padding:0 22px 10px;
   flex-direction:column;
   gap:0;
-  background:linear-gradient(#050c08f5,#050c08fa 85%,transparent);
+  border-radius:12px;
+  border:1px solid #b6ff9233;
+  background:#08110dea;
   backdrop-filter:blur(16px);
-  mask-image:linear-gradient(black 90%,transparent);
-  max-height:calc(100dvh - 60px);
+  max-height:calc(100dvh - 82px);
   overflow:auto;
  }
  #menuToggle[aria-expanded=false]+nav{display:none}
  #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
+ #tourLinks button:first-child{border:0}
  #tourLinks [aria-current]::after{inset:calc(50% - 3px) 2px auto auto;width:7px;height:7px;border-radius:50%}
-}
-@media(min-width:761px){
- #tourHeader[data-home] #tourLinks{
-  left:auto;
-  right:calc(10px + env(safe-area-inset-right));
-  width:260px;
-  padding:0 22px 10px;
-  border-radius:12px;
-  border:1px solid #b6ff9233;
-  background:#08110dea;
-  mask-image:none;
-  max-height:calc(100dvh - 82px);
- }
- #tourHeader[data-home] #tourLinks button:first-child{border:0}
 }
 @media(prefers-reduced-motion:no-preference){
  #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
