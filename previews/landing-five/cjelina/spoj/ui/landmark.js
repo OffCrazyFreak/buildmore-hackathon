@@ -56,7 +56,10 @@ function setupLandmark(sendVideo){
   }else if(reduced.matches)window.fly(1,1,0,0,mobile,angle)
  }
  addEventListener('pointermove',trackCity,{capture:true,passive:true})
- document.documentElement.addEventListener('pointerleave',clear)
+ // A click or tap names the building too, which touch screens need because they have no hover.
+ addEventListener('pointerdown',trackCity,{capture:true,passive:true})
+ // A finger lifts off right after a tap, so only a mouse leaving the page hides the name.
+ document.documentElement.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')clear()})
  addEventListener('blur',clear)
  return {coords,show,hide,videoFrame}
 }

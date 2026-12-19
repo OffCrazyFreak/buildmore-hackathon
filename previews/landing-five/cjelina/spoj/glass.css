@@ -70,7 +70,8 @@
  from{opacity:0;translate:0 -7px}
  to{opacity:1;translate:0 0}
 }
-#landmark{
+/* b#landmark outranks the shared :is(#pins b,#landmark) rule, which would pin the label inside the scrolled page. */
+b#landmark{
  position:fixed;z-index:5;pointer-events:none;opacity:0;
  max-width:calc(100vw - 16px);
  translate:0 0;
@@ -82,5 +83,5 @@
  transition:opacity var(--reveal),translate var(--reveal);
 }
 @media(prefers-reduced-motion:reduce){
- #landmark{transition:none}
+ b#landmark,b#landmark.raised{transition:none}
 }
