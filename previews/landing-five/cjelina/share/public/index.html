@@ -2559,6 +2559,7 @@ window.useRecordedFlight=onFrame=>{orbitAt??=prepareOrbit(onFrame)}
 let playingOrbit=false
 const forwardMs=2000
 const navigationMs=750
+const wallTabMs=250
 const entrance=31/51
 function draw(p,flight=null){
  pos=p
@@ -2621,9 +2622,10 @@ function visit(i,ms=navigationMs){
  syncAddress(i)
  updateHeader(i)
  updateArrows(i)
- const duration=reduced.matches?0:ms*Math.abs(i-from)
  const startView=Math.min(from,4),endView=Math.min(i,4)
  const wallOnly=startView===4&&endView===4
+ // Switching wall tabs only swaps text on the same screen, so it stays quick at any distance.
+ const duration=reduced.matches?0:wallOnly&&ms>0?wallTabMs:ms*Math.abs(i-from)
  const flight=Math.abs(endView-startView)>1?new Set([Math.round(startView),endView]):null
  if(!wallOnly&&i>=4)drawWallPage(i)
  else if(!wallOnly&&from>=4)drawWallPage(wallIndex+4)
