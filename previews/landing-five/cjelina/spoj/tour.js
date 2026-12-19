@@ -47,6 +47,7 @@ function prepare(){
  for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
  if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
+ if(mapStyle)positionAtlas()
  draw(pos)
 }
 function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
@@ -60,19 +61,23 @@ function map(p,flight){
  const k=scale*Math.pow(targetScale/scale,zoom)
  const cx=width/2-zx*k+scale*(zx-4)*(1-zoom)
  const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
- geography(cx,cy,k,ease((p-.32)/.62))
+ const art=mapStyle?drawAtlas(p,zoom,targetScale):null
+ if(!art)geography(cx,cy,k,ease((p-.32)/.62))
  ctx.fillStyle='#b6ff92'
  if(p<=0)return
  ctx.globalAlpha=ease(p*5)*(1-ease((p-.94)/.18))
  const n=paths.length
  for(let i=0;ctx.globalAlpha&&i<n;i++){
   const [x,y]=pixels[Math.floor(i*pixels.length/n)]||[0,0]
-  const [a,b]=coast[Math.floor(i*coast.length/n)]
+  const point=coast[Math.floor(i*coast.length/n)]
+  const [a,b]=art?project(...point):point
+  const toX=art?art.left+a*art.size:cx+a*k
+  const toY=art?art.top+b*art.size:cy+b*k
   const [dx,dy,delay]=paths[i],u=ease((p-delay)/.76),arc=4*u*(1-u)
-  ctx.fillRect(mix(x,cx+a*k,u)+dx*width*.55*arc,mix(y,cy+b*k,u)+dy*height*.8*arc,mobile?1:1.55,mobile?1:1.55)
+  ctx.fillRect(mix(x,toX,u)+dx*width*.55*arc,mix(y,toY,u)+dy*height*.8*arc,mobile?1:1.55,mobile?1:1.55)
  }
  ctx.globalAlpha=1
- if(passing)return
+ if(passing||art)return
  const shown=ease((p-.78)/.22)*Math.max(fill,ease((p-1)/.08))
  ctx.fillStyle='#ffc27e'
  ctx.globalAlpha=.62*(1-ease((zoom-.5)/.4))
@@ -104,6 +109,7 @@ function show(s,opacity){
  el.inert=opacity<.95
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
+setupMaps()
 startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
@@ -116,6 +122,7 @@ const navigationMs=750
 const entrance=31/51
 function draw(p,flight=null){
  pos=p
+ if(mapStyle)get('#mapPicker').hidden=p!==1
  show("#hero",1-ease(p*4))
  window.setSparks(1-ease(p/.74))
  const rise=ease((p-1.31)/.08)
@@ -200,6 +207,7 @@ function visit(i,ms=navigationMs){
   if(t<1)frame=requestAnimationFrame(tick)
   else {
    locked=false
+   if(i===1)startAtlas()
    if(duration)finished=performance.now()
    if(i===2&&!reduced.matches&&!playingOrbit){
     lastOrbit=performance.now()
