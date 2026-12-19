@@ -31,6 +31,9 @@ body.single{padding:0;overflow:hidden}
 .single section button:last-child{background:#afff88;color:#101310}
 .single section :focus-visible{outline:2px solid white}
 
+body.single.map-view nav{bottom:env(safe-area-inset-bottom)}
+body.single.map-view section{padding:0 3px}
+body.single.map-view section :is(select,button){height:21px;font-size:11px}
 body.single nav{left:50%;right:auto;transform:translateX(-50%);width:max-content;padding:0;border:0}
 #overview{color:#b3ff93}#overview[aria-pressed=true]{color:#10210a}
 #parts{display:flex;flex-wrap:wrap;gap:6px;padding:12px 2vw 0}
@@ -57,7 +60,11 @@ let picking=false,selection=[],group=[],part='home',progress=0,bySection=false,m
 let lastUrl='',pendingResize,pendingSave
 history.scrollRestoration='manual'
 
+function updateMapView(){
+ document.body.classList.toggle('map-view',['about','theme','schedule'].includes(part))
+}
 function save(push=false){
+ updateMapView()
  clearTimeout(pendingSave)
  const target=group.length?group.map(i=>data[i].dir).join('+'):bySection?'sekcije':'galerija'
  const hash=target==='galerija'&&!mobile?'':'#'+target+'/'+part+(mobile?'/mobile':'')
@@ -74,6 +81,7 @@ function restore(){
  const ids=target.split('+').map(dir=>data.findIndex(page=>page.dir===dir))
  mobile=mode==='mobile'
  part=Object.hasOwn(parts,key)?key:'home'
+ updateMapView()
  progress=history.state?.progress||0
  bySection=target==='sekcije'||Boolean(history.state?.bySection&&ids[0]>=0)
  if(ids.length<=Math.min(2,data.length)&&ids.every(i=>i>=0))openPages(ids,false)

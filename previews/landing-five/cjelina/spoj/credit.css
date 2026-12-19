@@ -1,0 +1,38 @@
+#credit{
+ position:fixed;
+ top:auto;
+ left:50%;
+ bottom:calc(38px + env(safe-area-inset-bottom));
+ transform:translate(-50%,50%);
+ display:grid;
+ place-items:center;
+ width:26px;
+ height:26px;
+ border-radius:14px;
+ font:500 10px/1.2 system-ui,sans-serif;
+ white-space:nowrap;
+}
+#credit:has([aria-expanded=true]){width:min(198px,100vw - 120px)}
+#credit button,#mapSources{
+ position:absolute;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:44px;
+}
+#credit button{width:44px;padding:0}
+#credit button:hover,#credit a:hover{color:var(--green)}
+#mapSources{gap:4px}
+#mapSources a{color:inherit;text-underline-offset:2px;text-decoration-color:#c3d9c180}
+#credit button[aria-expanded=true],#mapSources[inert]{
+ opacity:0;
+ visibility:hidden;
+ transform:scale(.88);
+ pointer-events:none;
+}
+@media(max-width:319px){#credit{font-size:9px}}
+@media(prefers-reduced-motion:no-preference){
+ #credit{transition:width var(--reveal)}
+ #credit button,#mapSources{transition:opacity .15s .1s,transform var(--reveal),visibility 0s .1s}
+ #credit button[aria-expanded=true],#mapSources[inert]{transition:opacity .1s,transform .15s,visibility 0s .1s}
+}
