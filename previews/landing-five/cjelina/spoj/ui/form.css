@@ -112,3 +112,10 @@
 }
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 #videoWall article h2+details{border-top:0}
+#videoWall summary::after{transition:rotate .25s}
+#videoWall details[open] summary::after{content:'+';rotate:45deg}
+@media(prefers-reduced-motion:no-preference){
+ #videoWall details{interpolate-size:allow-keywords}
+ #videoWall details::details-content{block-size:0;overflow:hidden;transition:block-size .3s cubic-bezier(.2,.85,.25,1),content-visibility .3s allow-discrete}
+ #videoWall details[open]::details-content{block-size:auto}
+}
