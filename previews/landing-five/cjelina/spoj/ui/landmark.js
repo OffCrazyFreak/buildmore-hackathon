@@ -1,9 +1,5 @@
 function setupLandmark(sendVideo){
- const pin=get('#landmark'),copy=get('#ideas')
- const observer=new ResizeObserver(()=>{
-  copy.toggleAttribute('data-scrollable',copy.scrollHeight>copy.clientHeight+1)
- })
- observer.observe(copy)
+ const pin=get('#landmark')
  let pointer=null,half=0,tracking=null
  function hide(){
   tracking=null

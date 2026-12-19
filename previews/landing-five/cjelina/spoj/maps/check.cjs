@@ -22,6 +22,8 @@ for(const width of [1440,375]){
    const title=getComputedStyle(get('#prices h1'))
    const ideas=getComputedStyle(get('#ideas h2'))
    const copy=get('#prices')
+   const rect=copy.getBoundingClientRect()
+   if(document.elementFromPoint(rect.left+10,rect.top+12)!==get('#sky'))return false
    return title.textShadow===ideas.textShadow&&title.fontFamily===ideas.fontFamily&&
     title.color===ideas.color&&copy.scrollWidth<=copy.clientWidth
   }))

@@ -550,9 +550,12 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  z-index:2;
  pointer-events:none;
 }
-#world:not([inert]),#orbit:not([hidden]),#ideas:not([inert]) a{pointer-events:auto}
-#ideas,.scene-panel::before{pointer-events:none}
-#ideas[data-scrollable]:not([inert]){pointer-events:auto}
+#world:not([inert]),#sky:not([inert]),#orbit:not([hidden]),
+.scene-panel>section:not([inert]) :is(a,button),
+.scene-panel>section[data-scrollable]:not([inert]){
+ pointer-events:auto;
+}
+.scene-panel>section,.scene-panel::before{pointer-events:none}
 .scene-panel{
  position:absolute;
  right:5%;
@@ -1520,11 +1523,7 @@ function prepareOrbit(onFrame){
 }
 
 function setupLandmark(sendVideo){
- const pin=get('#landmark'),copy=get('#ideas')
- const observer=new ResizeObserver(()=>{
-  copy.toggleAttribute('data-scrollable',copy.scrollHeight>copy.clientHeight+1)
- })
- observer.observe(copy)
+ const pin=get('#landmark')
  let pointer=null,half=0,tracking=null
  function hide(){
   tracking=null
@@ -2249,10 +2248,16 @@ function show(s,opacity){
  if(el.tagName==='SECTION')el.parentElement.style.setProperty('--reveal-copy',opacity)
  el.style.opacity=opacity
  el.inert=opacity<.95
- if(el.id==='world'||el.id==='ideas')return
- el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
+ if(el.tagName==='CANVAS'||el.tagName==='SECTION')return
+ el.style.pointerEvents=el.inert?'none':'auto'
 }
 setupMaps()
+const panelObserver=new ResizeObserver(entries=>{
+ for(const {target:panel} of entries){
+  panel.toggleAttribute('data-scrollable',panel.scrollHeight>panel.clientHeight+1)
+ }
+})
+for(const panel of document.querySelectorAll('.scene-panel>section'))panelObserver.observe(panel)
 const cityLabel=startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()

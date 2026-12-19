@@ -5,9 +5,12 @@
  z-index:2;
  pointer-events:none;
 }
-#world:not([inert]),#orbit:not([hidden]),#ideas:not([inert]) a{pointer-events:auto}
-#ideas,.scene-panel::before{pointer-events:none}
-#ideas[data-scrollable]:not([inert]){pointer-events:auto}
+#world:not([inert]),#sky:not([inert]),#orbit:not([hidden]),
+.scene-panel>section:not([inert]) :is(a,button),
+.scene-panel>section[data-scrollable]:not([inert]){
+ pointer-events:auto;
+}
+.scene-panel>section,.scene-panel::before{pointer-events:none}
 .scene-panel{
  position:absolute;
  right:5%;

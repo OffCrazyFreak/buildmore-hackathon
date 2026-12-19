@@ -8,6 +8,23 @@ await page.waitForFunction(()=>layers[0][3].width>0)
 for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],[1440,900]]){
  await page.setViewportSize({width,height})
  await page.waitForFunction(()=>width===innerWidth&&height===innerHeight)
+ for(const [index,id] of ['prices','ideas','plan'].entries()){
+  await page.evaluate(stop=>go(stop),index+1)
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  const hit=await page.locator('#'+id).evaluate(section=>{
+   const rect=section.getBoundingClientRect()
+   const target=document.elementFromPoint(rect.left+10,rect.top+12)
+   const link=section.querySelector('a')
+   const box=link?.getBoundingClientRect()
+   return {
+    surface:target.closest('section')?.id||target.id,
+    scrollable:section.scrollHeight>section.clientHeight+1,
+    linkWorks:!box||box.top>=rect.bottom||document.elementFromPoint(box.left+4,box.top+4).closest('a')===link
+   }
+  })
+  assert.equal(hit.surface,hit.scrollable?id:index===0?'sky':'world',id+' at '+width)
+  assert.ok(hit.linkWorks)
+ }
  const result=await page.evaluate(()=>{
   const panels=Array.from(document.querySelectorAll('.scene-panel'))
   const styles=panels.map((panel,index)=>{

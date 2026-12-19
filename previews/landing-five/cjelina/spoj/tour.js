@@ -107,10 +107,16 @@ function show(s,opacity){
  if(el.tagName==='SECTION')el.parentElement.style.setProperty('--reveal-copy',opacity)
  el.style.opacity=opacity
  el.inert=opacity<.95
- if(el.id==='world'||el.id==='ideas')return
- el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
+ if(el.tagName==='CANVAS'||el.tagName==='SECTION')return
+ el.style.pointerEvents=el.inert?'none':'auto'
 }
 setupMaps()
+const panelObserver=new ResizeObserver(entries=>{
+ for(const {target:panel} of entries){
+  panel.toggleAttribute('data-scrollable',panel.scrollHeight>panel.clientHeight+1)
+ }
+})
+for(const panel of document.querySelectorAll('.scene-panel>section'))panelObserver.observe(panel)
 const cityLabel=startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
