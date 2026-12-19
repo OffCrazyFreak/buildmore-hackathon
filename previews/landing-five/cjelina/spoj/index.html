@@ -712,6 +712,9 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 /* Long articles scroll under the sticky tabs, so the tabs need a backing. */
 #videoWall .screen nav{background:linear-gradient(#090c0a 78%,#090c0a00)}
 
+#poster{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s ease-out}
+#poster.gone{opacity:0}
+
 #emberBrands{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:1}
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
@@ -990,7 +993,7 @@ document.querySelector('#again').onclick=()=>{
 updateTeam()
 })();
 </script>
-<script>const sceneURL='scene.js?v=b42547d0e3df';
+<script>const sceneURL='scene.js?v=c57697648f94';
 const routes={
  "sections": {"home":"","about":"tema","theme":"ideje","schedule":"raspored","apply":"prijava","partners":"partneri","faq":"pitanja"}
 }
@@ -1762,14 +1765,68 @@ function setupLandmark(sendVideo){
  return {coords,show,hide,videoFrame}
 }
 
+// The city takes a moment to build, so a refresh shows the last first frame this screen drew.
+const posterCache='buildmore-posters'
+const posterStops=['theme','schedule']
+let posterTaken=false,posterShown=null
+
+function posterKey(stop){
+ const version=new URL(sceneURL,location.href).searchParams.get('v')
+ return `/poster/${version}/${stop}/${innerWidth}x${innerHeight}@${devicePixelRatio}`
+}
+function stopAtLoad(){
+ const slug=location.pathname.split('/').filter(Boolean).at(-1)||''
+ return Object.keys(routes.sections).find(key=>routes.sections[key]===slug)
+}
+async function showPoster(){
+ const stop=stopAtLoad()
+ if(!posterStops.includes(stop)||!window.caches)return
+ try{
+  const response=await (await caches.open(posterCache)).match(posterKey(stop))
+  if(!response||posterShown===false)return
+  const image=document.createElement('img')
+  image.id='poster'
+  image.alt=''
+  image.src=URL.createObjectURL(await response.blob())
+  get('#world').before(image)
+  posterShown=image
+ }catch{}
+}
+function hidePoster(){
+ const image=posterShown
+ posterShown=false
+ if(!image)return
+ image.classList.add('gone')
+ setTimeout(()=>{URL.revokeObjectURL(image.src);image.remove()},400)
+}
+function wantPoster(args){
+ const stop=['home','about','theme','schedule'][Math.round(pos)]
+ if(posterTaken||!posterStops.includes(stop)||locked||Math.abs(pos-Math.round(pos))>1e-6||args[5]!==0)return false
+ posterTaken=true
+ return true
+}
+async function savePoster(blob){
+ if(!window.caches)return
+ try{
+  const stop=['home','about','theme','schedule'][Math.round(pos)]
+  const cache=await caches.open(posterCache)
+  const key=posterKey(stop)
+  const version=key.split('/')[2]
+  for(const request of await cache.keys())if(!new URL(request.url).pathname.startsWith('/poster/'+version+'/'))await cache.delete(request)
+  await cache.put(key,new Response(blob,{headers:{'content-type':blob.type}}))
+ }catch{}
+}
+showPoster()
+
 function startCity(){
  let canvas=get('#world')
  const wall=get('#videoWall'),pins=document.querySelectorAll('#pins b')
- let worker,render,busy=false,pending,latest,started=false
+ let worker,render,busy=false,pending,latest,started=false,shotWanted=false
  const landmark=setupLandmark(data=>{pending=data;send()})
  let ready
  window.cityReady=new Promise(resolve=>{ready=resolve})
  function apply(result){
+  hidePoster()
   landmark.show(result.landmark,result.view)
   if(result.fallback){
    if(worker)return fallback()
@@ -1782,13 +1839,19 @@ function startCity(){
   if(result.projection)wall.style.setProperty('--projection',result.projection)
   ready()
  }
+ // Frames replace each other while the worker is busy, so the request rides on whichever one is sent next.
+ function withShot(data){
+  if(!shotWanted)return data
+  shotWanted=false
+  return {...data,snapshot:true}
+ }
  function send(){
   if(!pending||busy)return
   const data=pending
   pending=null
   if(worker){
    busy=true
-   worker.postMessage(data)
+   worker.postMessage(withShot(data))
   }else if(render)apply(render(data))
  }
  function fallback(){
@@ -1814,6 +1877,7 @@ function startCity(){
   const wallSize=args[6]>=0?[wall.offsetWidth,wall.offsetHeight]:null
   const view={width:innerWidth,height:innerHeight,left:0,top:0}
   latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize,view,pointer:landmark.coords(view)}
+  if(wantPoster(args))shotWanted=true
   pending=latest
   if(started)send()
  }
@@ -1827,6 +1891,7 @@ function startCity(){
    worker.onerror=fallback
    worker.onmessage=({data})=>{
     if(data.software){window.useRecordedFlight(landmark.videoFrame);return}
+    if(data.snapshot){savePoster(data.snapshot);return}
     busy=false
     apply(data)
     send()
@@ -1835,7 +1900,7 @@ function startCity(){
    busy=true
    pending=null
    // Only the city and FER exterior stops wait for the town; the rest draw FER first.
-   worker.postMessage({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))},[surface])
+   worker.postMessage(withShot({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))}),[surface])
   }catch{fallback()}
  }
  if(location.protocol==='file:')start()

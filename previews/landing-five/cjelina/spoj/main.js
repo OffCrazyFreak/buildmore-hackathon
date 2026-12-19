@@ -148,9 +148,10 @@ return render
 }
 
 if(typeof document==='undefined'){
- let render,latest
+ let render,latest,surface
  self.onmessage=async({data})=>{
   if(data.canvas){
+   surface=data.canvas
    const gl=data.canvas.getContext('webgl2',{antialias:true,alpha:true})
    const info=gl?.getExtension('WEBGL_debug_renderer_info')
    if(!gl||info&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))self.postMessage({software:true})
@@ -164,7 +165,11 @@ if(typeof document==='undefined'){
    else render.ready.then(()=>self.postMessage(render(latest)))
   }
   latest=data
-  self.postMessage(render(data))
+  const result=render(data)
+  // The frame must be read before this task ends, while the drawing buffer still holds it.
+  const shot=data.snapshot&&!result.fallback?surface.convertToBlob({type:'image/webp',quality:.82}):null
+  self.postMessage(result)
+  shot?.then(blob=>self.postMessage({snapshot:blob}),()=>{})
  }
  self.onunhandledrejection=()=>self.postMessage({fallback:true})
 }else{

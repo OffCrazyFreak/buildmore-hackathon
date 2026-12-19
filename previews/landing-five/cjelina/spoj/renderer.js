@@ -1,11 +1,12 @@
 function startCity(){
  let canvas=get('#world')
  const wall=get('#videoWall'),pins=document.querySelectorAll('#pins b')
- let worker,render,busy=false,pending,latest,started=false
+ let worker,render,busy=false,pending,latest,started=false,shotWanted=false
  const landmark=setupLandmark(data=>{pending=data;send()})
  let ready
  window.cityReady=new Promise(resolve=>{ready=resolve})
  function apply(result){
+  hidePoster()
   landmark.show(result.landmark,result.view)
   if(result.fallback){
    if(worker)return fallback()
@@ -18,13 +19,19 @@ function startCity(){
   if(result.projection)wall.style.setProperty('--projection',result.projection)
   ready()
  }
+ // Frames replace each other while the worker is busy, so the request rides on whichever one is sent next.
+ function withShot(data){
+  if(!shotWanted)return data
+  shotWanted=false
+  return {...data,snapshot:true}
+ }
  function send(){
   if(!pending||busy)return
   const data=pending
   pending=null
   if(worker){
    busy=true
-   worker.postMessage(data)
+   worker.postMessage(withShot(data))
   }else if(render)apply(render(data))
  }
  function fallback(){
@@ -50,6 +57,7 @@ function startCity(){
   const wallSize=args[6]>=0?[wall.offsetWidth,wall.offsetHeight]:null
   const view={width:innerWidth,height:innerHeight,left:0,top:0}
   latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize,view,pointer:landmark.coords(view)}
+  if(wantPoster(args))shotWanted=true
   pending=latest
   if(started)send()
  }
@@ -63,6 +71,7 @@ function startCity(){
    worker.onerror=fallback
    worker.onmessage=({data})=>{
     if(data.software){window.useRecordedFlight(landmark.videoFrame);return}
+    if(data.snapshot){savePoster(data.snapshot);return}
     busy=false
     apply(data)
     send()
@@ -71,7 +80,7 @@ function startCity(){
    busy=true
    pending=null
    // Only the city and FER exterior stops wait for the town; the rest draw FER first.
-   worker.postMessage({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))},[surface])
+   worker.postMessage(withShot({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))}),[surface])
   }catch{fallback()}
  }
  if(location.protocol==='file:')start()
