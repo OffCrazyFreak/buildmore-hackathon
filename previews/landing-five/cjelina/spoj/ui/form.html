@@ -1,26 +1,25 @@
 <div class="window pass"><div class="inner">
-<h3>Prijava</h3>
-<p class="note">Prijave još nisu otvorene. Proba ništa ne šalje ni sprema.</p>
-<form autocomplete="off">
+<h3>Prijavi se</h3>
+<form autocomplete="off" novalidate>
 <div id="fields">
 <label>Ime i prezime<input required name="ime" maxlength="100" autocomplete="name"></label>
 <label>E-adresa<input required type="email" name="email" maxlength="120" autocomplete="email"></label>
 <label class="combo">Fakultet
 <input required name="faks" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="facultyList" placeholder="Počni upisivati, npr. FER ili Algebra">
-<ul id="facultyList" role="listbox" hidden></ul></label>
-<label>Godina studija
-<select required name="godina"><option value="" selected disabled>Odaberi</option><option>1. godina</option><option>2. godina</option><option>3. godina</option><option>4. godina</option><option>5. godina</option><option>Doktorski studij</option></select></label>
+<ul id="facultyList" class="menu" role="listbox" hidden></ul></label>
+<label>Razina studija
+<select required name="razina"><option value="" selected disabled>Odaberi</option><option>Prediplomski</option><option>Diplomski</option><option>Doktorski</option></select></label>
 <fieldset class="choices"><legend>Kako sudjeluješ?</legend>
 <label class="chip"><input type="radio" name="nacin" value="solo" checked><span>Samostalno</span></label>
 <label class="chip"><input type="radio" name="nacin" value="tim"><span>U timu</span></label>
 </fieldset>
-<div id="team" hidden><label>Naziv tima<input name="tim" maxlength="60"></label>
-<p class="hint">Svi članovi tima moraju upisati <strong>identičan naziv tima</strong>, inače ne možemo spojiti tim.</p></div>
+<div id="team" class="reveal" inert><div class="reveal-inner"><label>Naziv tima<input name="tim" maxlength="60"></label>
+<p class="hint">Svi članovi tima moraju upisati <strong>identičan naziv tima</strong>, inače ne možemo spojiti tim.</p></div></div>
 <label>Kada ćeš raditi uživo na FER-u?
-<select name="fer"><option value="ne">Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
+<select name="fer"><option value="ne" selected>Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea rows="4" maxlength="600" required name="ideja"></textarea></label>
-<label class="check"><input type="checkbox" required><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">pravilnik</a> (nacrt).</span></label>
-<label class="check"><input type="checkbox" required><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">obavijesti o privatnosti</a> (nacrt).</span></label>
+<label class="check"><input type="checkbox" name="pravilnik" required><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">pravilnik</a> (nacrt).</span></label>
+<label class="check"><input type="checkbox" name="privola" required><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">obavijesti o privatnosti</a> (nacrt).</span></label>
 <div class="controls"><button type="submit" class="cta">Provjeri prijavu</button></div>
 </div>
 <div id="done" hidden><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output>

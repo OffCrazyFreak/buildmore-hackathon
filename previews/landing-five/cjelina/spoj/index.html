@@ -627,15 +627,15 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  width:min(320px,calc(100vw - 24px));max-width:none;
  padding:.7em .9em;
  border:var(--glass-edge);
- border-radius:12px;
+ border-radius:8px;
  color:#e8f3e6;
- font-size:15px;
+ font-size:14px;
  line-height:1.45;
  text-shadow:0 1px 5px #031008;
  box-shadow:0 6px 24px #0006;
 }
 /* Copy shows through the usual glass, so the note needs a denser backing to stay readable. */
-#ideas .idea-note{background:rgba(5,15,10,.86);--glass-filter:blur(10px) saturate(135%)}
+#ideas .idea-note{background:#0b140e;border-color:#b6ff9238}
 #ideas .idea-note:not([data-placed]){opacity:0}
 @media(prefers-reduced-motion:no-preference){
  .idea-note[data-placed]{animation:revealLinks var(--reveal)}
@@ -663,9 +663,9 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #videoWall input[type=checkbox]{
  appearance:none;
  flex:none;
- width:1.2em;height:1.2em;margin:.12em 0 0;
+ width:1.15em;height:1.15em;margin:.15em 0 0;
  border:1px solid #c1e9b680;
- border-radius:5px;
+ border-radius:4px;
  background:#0e1510eb center/80% no-repeat;
  cursor:pointer;
  transition:background-color .18s,border-color .18s;
@@ -676,23 +676,55 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23091909' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
 }
 #videoWall input[type=checkbox]:hover{border-color:#b6ff92}
-#videoWall .combo{position:relative}
-#videoWall #facultyList{
- position:absolute;
- z-index:3;
- inset:auto 0 auto;
- margin:.3em 0 0;
- padding:.3em;
- list-style:none;
- border:var(--glass-edge);
- border-radius:8px;
- background:#07110b;
- box-shadow:0 8px 24px #0007;
+#videoWall .combo,#videoWall .select{position:relative}
+#videoWall :is(input:not([type=checkbox]),textarea,.select-trigger):focus-visible{outline:0;border-color:var(--green);box-shadow:0 0 0 3px #52dd4333}
+#videoWall .select-trigger{
+ display:flex;align-items:center;justify-content:space-between;gap:.6em;
+ width:100%;margin-top:.28em;text-align:left;cursor:pointer;
+ padding:.48em .7em;font-size:1.05em;color:inherit;
+ border:1px solid #c1e9b64d;border-radius:6px;background:#0e1510eb;
+ transition:border-color .18s,box-shadow .18s;
 }
-#videoWall #facultyList li{padding:.45em .6em;border:0;border-radius:5px;cursor:pointer;color:#c5d0c3;font-size:.95em}
-#videoWall #facultyList li::before{content:none}
-#videoWall #facultyList strong{color:#f5fff0;margin-right:.3em}
-#videoWall #facultyList [aria-selected=true]{background:#1c3a22;color:#f5fff0}
+#videoWall .select-trigger::after{
+ content:"";flex:none;width:.9em;height:.9em;opacity:.7;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e1eadc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center/contain no-repeat;
+ transition:transform .2s;
+}
+#videoWall .select-trigger[aria-expanded=true]::after{transform:rotate(180deg)}
+#videoWall .select-trigger.placeholder{color:#8e9d8b}
+#videoWall .select-trigger:hover{border-color:#b6ff9270}
+#videoWall .menu{
+ position:absolute;z-index:4;inset:100% 0 auto;
+ margin:.35em 0 0;padding:.3em;list-style:none;
+ max-height:15em;overflow:auto;scrollbar-width:thin;
+ border:1px solid #b6ff9238;border-radius:8px;
+ background:#0b140e;box-shadow:0 10px 30px #000a;
+}
+#videoWall .menu[hidden]{display:none}
+#videoWall .menu li{
+ display:flex;align-items:center;justify-content:space-between;gap:.8em;
+ padding:.45em .6em;border:0;border-radius:5px;cursor:pointer;
+ color:#c5d0c3;font-size:.95em;
+}
+#videoWall .menu li::before{content:none}
+#videoWall .menu strong{color:#f5fff0;margin-right:.3em}
+#videoWall .menu li:is(:hover,.active,[aria-selected=true].active),#videoWall #facultyList [aria-selected=true]{background:#1a3320;color:#f5fff0}
+#videoWall .select .menu [aria-selected=true]::after{
+ content:"";flex:none;width:.9em;height:.9em;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2383ed77' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#videoWall .error{margin:-.9cqh 0 1.4cqh;font-size:.85em;color:#ff9b8f}
+#videoWall .check+.error{margin-top:-.5em}
+#videoWall [aria-invalid=true]:not([type=checkbox]),#videoWall .select-trigger[aria-invalid=true]{border-color:#ff8a7ab3}
+#videoWall input[type=checkbox][aria-invalid=true]{border-color:#ff8a7a}
+#videoWall .reveal{
+ display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+ transition:grid-template-rows .32s cubic-bezier(.2,.85,.25,1),opacity .25s,visibility 0s .32s;
+}
+#videoWall .reveal[data-open]{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+#videoWall .reveal-inner{min-height:0;overflow:hidden}
+#videoWall .reveal-inner>label:first-child{margin-top:0}
+@media(prefers-reduced-motion:reduce){#videoWall .reveal{transition:none}}
 #wallDocs{
  grid-row:3;
  grid-column:1;
@@ -710,7 +742,10 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #wallDocs{grid-column:1/-1;font-size:11px;padding:1.2cqh 0 2cqh}
 }
 /* Long articles scroll under the sticky tabs, so the tabs need a backing. */
-#videoWall .screen nav{background:linear-gradient(#090c0a 78%,#090c0a00)}
+#videoWall .screen nav{background:#090c0a}
+#videoWall .screen nav::before{content:none}
+#videoWall input[type=checkbox]:focus-visible{outline:0;box-shadow:0 0 0 3px #52dd4333;border-color:var(--green)}
+#videoWall select[hidden]{display:none}
 
 #poster{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s ease-out}
 #poster.gone{opacity:0}
@@ -759,7 +794,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 <div id="pins"><b>C</b><b>B · B5</b><b>A · A-201 i A-202</b><b>D</b></div>
 <div id="panels"><div class="scene-panel" data-placement="map"><section id="prices"><div class="topic">Tema</div><h1>Otvoreno tržište</h1><p>Od 15.05.2025. supermarketi, hipermarketi i diskonti svaki dan javno objavljuju cjenike za svaku svoju trgovinu (<a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2025_05_75_979.html" rel="noopener" target="_blank">stara odluka</a>). Od 17.11.2026. to je trajno pravilo za svakog trgovca s web stranicom (<a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2026_11_132_1584.html" rel="noopener" target="_blank">novi pravilnik</a>).</p><p>Milijuni CSV redaka, bezbroj ideja. Što ćeš s tim podacima napraviti je na tebi!</p></section></div>
 <div class="scene-panel" data-placement="side"><section id="ideas"><h2>Prijedlozi ideja</h2>
-<p>Kreni od neke od sljedećih ili dođi sa svojom. Probaj pogurati što luđu ideju koja ti danas možda zvuči preambiciozno i vidi što sve AI danas može. Na kraju vikenda dijelimo nagrade, a više o njima piše u <a data-go="faq" href="/pitanja/">Pitanjima</a>.</p>
+<p>Kreni od neke od sljedećih ili dođi sa svojom. Probaj pogurati što luđu ideju koja ti danas možda zvuči preambiciozno i vidi što sve AI danas može. Najinovativnija rješenja očekuje nagradni font.</p>
 <ul><li><span><a href="https://github.com/senko/cijene-api" rel="noopener" target="_blank">cijene-api</a><button aria-label="Više o ideji" class="idea-info" popovertarget="idea1" type="button">i</button></span><p class="idea-note" id="idea1" popover="">Nadogradi cijene-api, otvoreni projekt koji svaki dan skuplja cjenike hrvatskih trgovaca. Dodaj mu ono što ti fali, recimo povijest cijena ili pametniju pretragu proizvoda. Ako ti prihvate izmjenu, tvoj kod koriste svi koji grade nad tim podacima.</p></li><li><span>Nutritivne vrijednosti<button aria-label="Više o ideji" class="idea-info" popovertarget="idea2" type="button">i</button></span><p class="idea-note" id="idea2" popover="">Spoji cijene s nutritivnim vrijednostima. Cjenici imaju barkod, ali nemaju sastav ni kalorije, pa ih spoji s otvorenom bazom proizvoda i pokaži koliko u kojoj trgovini košta 100 g proteina.</p></li><li><span>WhatsApp asistent<button aria-label="Više o ideji" class="idea-info" popovertarget="idea3" type="button">i</button></span><p class="idea-note" id="idea3" popover="">Napravi asistenta za kupnju na WhatsAppu. Pošalji mu popis porukom, a on ti vrati gdje je ta košarica najjeftinija u tvojoj blizini. Neka razumije i glasovnu poruku i "ono plavo mlijeko".</p></li><li><span>Cijene preko granice<button aria-label="Više o ideji" class="idea-info" popovertarget="idea4" type="button">i</button></span><p class="idea-note" id="idea4" popover="">Usporedi otvorene cijene u Hrvatskoj i Srbiji. Istraži kako susjedne zemlje objavljuju cijene i provjeri koliko isti proizvod istog lanca košta u Zagrebu, a koliko u Beogradu.</p></li><li><span>Predviđanje cijena<button aria-label="Više o ideji" class="idea-info" popovertarget="idea5" type="button">i</button></span><p class="idea-note" id="idea5" popover="">Predvidi kada će pojeftiniti tvoja omiljena kava. Iz povijesti cijena nauči kada lanci spuštaju cijenu i koliko akcija traje, pa javi kad se isplati kupiti zalihu.</p></li><li><span>Radno vrijeme<button aria-label="Više o ideji" class="idea-info" popovertarget="idea6" type="button">i</button></span><p class="idea-note" id="idea6" popover="">Pronađi najjeftiniju trgovinu koja još radi. Spoji cijene s radnim vremenom i lokacijama trgovina, pa u nedjelju navečer pokaži gdje još možeš kupiti sve s popisa i koliko će te to koštati.</p></li></ul></section></div>
 <div class="scene-panel" data-placement="side"><section id="plan"><h2>Raspored</h2><p>15.01. do 17.01.2027. · Hibridno · Radionice i predavanja partnera u tjednima iza</p><div class="agenda"><div><h3>Petak <time>15.01.</time></h3><dl><dt>15:00 do 17:00 · FER (B5)</dt><dd>Otvaranje i govori partnera.</dd><dt>18:00 do 21:00 · FER (A-201 i A-202) ili Online</dt><dd>Rad na rješenju.</dd></dl></div><div><h3>Subota <time>16.01.</time></h3><dl><dt>12:00 do 21:00 · FER (A-201 i A-202) ili Online</dt><dd>Rad na rješenju.</dd></dl></div><div><h3>Nedjelja <time>17.01.</time></h3><dl><dt>Do 12:00 · Online</dt><dd>Predaja rješenja (kod i videoprezentacija).</dd><dt>16:00 · FER (B5)</dt><dd>Pitchevi najboljih timova.</dd><dt>18:00 · FER (B5)</dt><dd>Proglašenje pobjednika, dodjela nagrada i zatvaranje hackathona.</dd></dl></div></div></section></div></div>
 <div id="credit" inert>
@@ -785,30 +820,29 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 
 </div>
 <div class="screen">
-<nav><button>Prijava</button><button>Partneri</button><button>Pitanja</button></nav>
+<nav><button>Prijava</button><button>Partneri</button><button>FAQ</button></nav>
 <article><div class="window pass"><div class="inner">
-<h3>Prijava</h3>
-<p class="note">Prijave još nisu otvorene. Proba ništa ne šalje ni sprema.</p>
-<form autocomplete="off">
+<h3>Prijavi se</h3>
+<form autocomplete="off" novalidate="">
 <div id="fields">
 <label>Ime i prezime<input autocomplete="name" maxlength="100" name="ime" required=""/></label>
 <label>E-adresa<input autocomplete="email" maxlength="120" name="email" required="" type="email"/></label>
 <label class="combo">Fakultet
 <input aria-autocomplete="list" aria-controls="facultyList" aria-expanded="false" maxlength="120" name="faks" placeholder="Počni upisivati, npr. FER ili Algebra" required="" role="combobox"/>
-<ul hidden="" id="facultyList" role="listbox"></ul></label>
-<label>Godina studija
-<select name="godina" required=""><option disabled="" selected="" value="">Odaberi</option><option>1. godina</option><option>2. godina</option><option>3. godina</option><option>4. godina</option><option>5. godina</option><option>Doktorski studij</option></select></label>
+<ul class="menu" hidden="" id="facultyList" role="listbox"></ul></label>
+<label>Razina studija
+<select name="razina" required=""><option disabled="" selected="" value="">Odaberi</option><option>Prediplomski</option><option>Diplomski</option><option>Doktorski</option></select></label>
 <fieldset class="choices"><legend>Kako sudjeluješ?</legend>
 <label class="chip"><input checked="" name="nacin" type="radio" value="solo"/><span>Samostalno</span></label>
 <label class="chip"><input name="nacin" type="radio" value="tim"/><span>U timu</span></label>
 </fieldset>
-<div hidden="" id="team"><label>Naziv tima<input maxlength="60" name="tim"/></label>
-<p class="hint">Svi članovi tima moraju upisati <strong>identičan naziv tima</strong>, inače ne možemo spojiti tim.</p></div>
+<div class="reveal" id="team" inert=""><div class="reveal-inner"><label>Naziv tima<input maxlength="60" name="tim"/></label>
+<p class="hint">Svi članovi tima moraju upisati <strong>identičan naziv tima</strong>, inače ne možemo spojiti tim.</p></div></div>
 <label>Kada ćeš raditi uživo na FER-u?
-<select name="fer"><option value="ne">Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
+<select name="fer"><option selected="" value="ne">Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea maxlength="600" name="ideja" required="" rows="4"></textarea></label>
-<label class="check"><input required="" type="checkbox"/><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" rel="noopener" target="_blank">pravilnik</a> (nacrt).</span></label>
-<label class="check"><input required="" type="checkbox"/><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" rel="noopener" target="_blank">obavijesti o privatnosti</a> (nacrt).</span></label>
+<label class="check"><input name="pravilnik" required="" type="checkbox"/><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" rel="noopener" target="_blank">pravilnik</a> (nacrt).</span></label>
+<label class="check"><input name="privola" required="" type="checkbox"/><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" rel="noopener" target="_blank">obavijesti o privatnosti</a> (nacrt).</span></label>
 <div class="controls"><button class="cta" type="submit">Provjeri prijavu</button></div>
 </div>
 <div hidden="" id="done"><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output>
@@ -938,6 +972,7 @@ function search(){
 }
 function choose(index){
  faculty.value=label(matches[index])
+ clearError(faculty)
  matches=[]
  active=-1
  render()
@@ -962,11 +997,130 @@ faculty.addEventListener('keydown',event=>{
 
 function updateTeam(){
  const inTeam=form.elements.nacin.value==='tim'
- team.hidden=!inTeam
+ team.toggleAttribute('data-open',inTeam)
+ team.inert=!inTeam
  form.elements.tim.required=inTeam
  form.elements.tim.disabled=!inTeam
+ if(!inTeam)clearError(form.elements.tim)
 }
 form.elements.nacin.forEach(radio=>radio.addEventListener('change',updateTeam))
+
+// Selects: the native element stays as the value holder, a listbox button replaces its look.
+function enhanceSelect(select){
+ const wrap=document.createElement('div')
+ wrap.className='select'
+ const button=document.createElement('button')
+ button.type='button'
+ button.className='select-trigger'
+ button.setAttribute('aria-haspopup','listbox')
+ button.setAttribute('aria-expanded','false')
+ const menu=document.createElement('ul')
+ menu.className='menu'
+ menu.role='listbox'
+ menu.hidden=true
+ menu.id='menu-'+select.name
+ button.setAttribute('aria-controls',menu.id)
+ wrap.append(button,menu)
+ select.before(wrap)
+ select.hidden=true
+ select.tabIndex=-1
+ let active=-1
+ const options=[...select.options].filter(option=>!option.disabled)
+ function paint(){
+  const chosen=select.selectedOptions[0]
+  button.textContent=chosen&&!chosen.disabled?chosen.textContent:select.options[0].textContent
+  button.classList.toggle('placeholder',!chosen||chosen.disabled)
+  menu.replaceChildren(...options.map((option,i)=>{
+   const item=document.createElement('li')
+   item.role='option'
+   item.id=menu.id+'-'+i
+   item.textContent=option.textContent
+   item.setAttribute('aria-selected',option.selected)
+   item.classList.toggle('active',i===active)
+   item.addEventListener('pointerdown',event=>{event.preventDefault();pick(i)})
+   return item
+  }))
+ }
+ function open(){
+  active=Math.max(0,options.findIndex(option=>option.selected))
+  menu.hidden=false
+  button.setAttribute('aria-expanded','true')
+  paint()
+ }
+ function close(){
+  menu.hidden=true
+  button.setAttribute('aria-expanded','false')
+ }
+ function pick(i){
+  select.value=options[i].value
+  select.dispatchEvent(new Event('change',{bubbles:true}))
+  clearError(select)
+  close()
+  paint()
+  button.focus()
+ }
+ button.addEventListener('click',()=>menu.hidden?open():close())
+ button.addEventListener('blur',close)
+ button.addEventListener('keydown',event=>{
+  const {key}=event
+  if(['ArrowDown','ArrowUp','Enter',' '].includes(key)){
+   event.preventDefault()
+   if(menu.hidden){open();return}
+   if(key==='Enter'||key===' ')return pick(active)
+   active=(active+(key==='ArrowDown'?1:-1)+options.length)%options.length
+   paint()
+  }else if(key==='Escape'&&!menu.hidden){
+   event.stopPropagation()
+   close()
+  }
+ })
+ select.addEventListener('invalid',()=>button.focus())
+ form.addEventListener('reset',()=>setTimeout(paint))
+ paint()
+ select.closeMenu=close
+ select.trigger=button
+}
+form.querySelectorAll('select').forEach(enhanceSelect)
+
+// Errors: one message under the field, replacing the browser's bubble.
+const messages={
+ valueMissing:field=>field.type==='checkbox'?'Ovo moraš prihvatiti.':field.tagName==='SELECT'?'Odaberi jednu opciju.':field.name==='tim'?'Upiši naziv tima.':'Ovo polje je obavezno.',
+ typeMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.'
+}
+function slot(field){
+ const owner=field.closest('label')||field
+ let note=owner.nextElementSibling
+ if(!note?.classList.contains('error')){
+  note=document.createElement('p')
+  note.className='error'
+  note.id='error-'+(field.name||field.id)
+  note.hidden=true
+  owner.after(note)
+ }
+ return note
+}
+function clearError(field){
+ const note=slot(field)
+ note.hidden=true
+ field.removeAttribute('aria-invalid')
+ field.removeAttribute('aria-describedby')
+ field.trigger?.removeAttribute('aria-invalid')
+}
+function showError(field){
+ const reason=Object.keys(messages).find(key=>field.validity[key])
+ const note=slot(field)
+ note.textContent=messages[reason](field)
+ note.hidden=false
+ field.setAttribute('aria-invalid','true')
+ field.setAttribute('aria-describedby',note.id)
+ field.trigger?.setAttribute('aria-invalid','true')
+}
+form.addEventListener('input',event=>{
+ if(event.target.validity?.valid)clearError(event.target)
+})
+form.addEventListener('change',event=>{
+ if(event.target.validity?.valid)clearError(event.target)
+})
 
 const fields=document.querySelector('#fields')
 const done=document.querySelector('#done')
@@ -983,6 +1137,14 @@ function showDone(visible){
 }
 form.onsubmit=event=>{
  event.preventDefault()
+ const invalid=[...form.querySelectorAll('input,textarea,select')].filter(field=>!field.disabled&&!field.validity.valid)
+ form.querySelectorAll('.error').forEach(note=>note.hidden=true)
+ invalid.forEach(showError)
+ if(invalid.length){
+  const first=invalid[0]
+  ;(first.trigger||first).focus({preventScroll:false})
+  return
+ }
  showDone(true)
 }
 document.querySelector('#again').onclick=()=>{
@@ -2506,8 +2668,4 @@ for(const note of document.querySelectorAll('.idea-note')){
 new MutationObserver(closeIdeaNotes).observe(get('#ideas'),{attributes:true,attributeFilter:['inert']})
 get('#ideas').addEventListener('scroll',closeIdeaNotes,{passive:true})
 addEventListener('resize',closeIdeaNotes)
-get('#ideas [data-go]').addEventListener('click',event=>{
- event.preventDefault()
- go(stops.indexOf(event.currentTarget.dataset.go))
-})
 </script></body></html>
