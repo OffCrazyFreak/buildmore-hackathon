@@ -18,7 +18,22 @@ for(const width of [1440,375]){
   assert.equal(page.url(),base+key+'/')
   assert.equal(await picker.locator('[aria-pressed=true]').innerText(),String(index+1))
   assert.equal(await page.evaluate(()=>mapStyle),index?key:null)
+  assert.ok(await page.evaluate(()=>{
+   const title=getComputedStyle(get('#prices h1'))
+   const ideas=getComputedStyle(get('#ideas h2'))
+   const copy=get('#prices')
+   return title.textShadow===ideas.textShadow&&title.fontFamily===ideas.fontFamily&&
+    title.color===ideas.color&&copy.scrollWidth<=copy.clientWidth
+  }))
   if(key==='iskre'){
+   const before=await page.evaluate(()=>logoSurface.toDataURL())
+   await page.evaluate(()=>{
+    const marker=emberLogos[0]
+    pointerMap.x=mapX+marker.dx*mapScale
+    pointerMap.y=mapY+marker.dy*mapScale
+    draw(1)
+   })
+   assert.ok(await page.evaluate(data=>logoSurface.toDataURL()===data,before))
    const markers=await page.evaluate(()=>emberLogos.map(m=>[m.city,m.names.length,m.size]))
    assert.equal(await page.locator('#emberBrands').evaluate(el=>getComputedStyle(el).opacity),'1')
    assert.equal(markers.length,18)
