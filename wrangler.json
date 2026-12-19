@@ -1,0 +1,15 @@
+{
+  "name": "buildmore",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "buildmore.pingai.eu/*",
+      "zone_name": "pingai.eu"
+    }
+  ]
+}
