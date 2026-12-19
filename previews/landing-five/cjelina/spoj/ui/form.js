@@ -1,10 +1,6 @@
 ;(()=>{
 const form=document.querySelector('form')
 const team=document.querySelector('#team')
-const faculty=form.elements.faks
-const list=document.querySelector('#facultyList')
-let matches=[],active=-1
-
 // Exact abbreviations first, then abbreviation and word starts, then any part of the name.
 function rank([abbr,name,aliases=''],query){
  const short=[abbr,...aliases.split(' ')].map(plain)
@@ -15,70 +11,110 @@ function rank([abbr,name,aliases=''],query){
  return plain(name+' '+aliases).includes(query)?3:4
 }
 function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function label([abbr,name]){return abbr?abbr+' · '+name:name}
-function render(){
- list.replaceChildren(...matches.map(([abbr,name],i)=>{
-  const item=document.createElement('li')
-  item.id='faculty'+i
-  item.role='option'
-  item.setAttribute('aria-selected',i===active)
-  const strong=document.createElement('strong')
-  strong.textContent=abbr
-  item.append(strong,(abbr?' ':'')+name)
-  item.addEventListener('pointerdown',event=>{event.preventDefault();choose(i)})
-  return item
- }))
- list.hidden=!matches.length
- faculty.setAttribute('aria-expanded',!list.hidden)
- if(active>=0)faculty.setAttribute('aria-activedescendant','faculty'+active)
- else faculty.removeAttribute('aria-activedescendant')
+
+// A menu near the bottom of the wall would hang outside its scroll area, so scroll just enough to show it.
+function revealMenu(menu){
+ const pane=menu.closest('.screen')
+ if(!pane||menu.hidden)return
+ const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+12
+ if(overflow>0)pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
-function search(){
- const query=plain(faculty.value.trim())
- matches=query?institutions
+// One suggestion list for any text field; it shows from minLength typed characters.
+function combobox(input,list,{find,label,minLength=1}){
+ let matches=[],active=-1
+ function render(){
+  list.replaceChildren(...matches.map(([lead,rest],i)=>{
+   const item=document.createElement('li')
+   item.id=list.id+'-'+i
+   item.role='option'
+   item.setAttribute('aria-selected',i===active)
+   const strong=document.createElement('strong')
+   strong.textContent=lead
+   item.append(strong,rest?(lead?' ':'')+rest:'')
+   item.addEventListener('pointerdown',event=>{event.preventDefault();choose(i)})
+   return item
+  }))
+  list.hidden=!matches.length
+  input.setAttribute('aria-expanded',!list.hidden)
+  revealMenu(list)
+  if(active>=0)input.setAttribute('aria-activedescendant',list.id+'-'+active)
+  else input.removeAttribute('aria-activedescendant')
+ }
+ async function search(){
+  const query=plain(input.value.trim())
+  const found=query.length>=minLength?await find(query):[]
+  if(query!==plain(input.value.trim()))return
+  matches=found.length===1&&plain(label(found[0]))===query?[]:found
+  active=-1
+  render()
+ }
+ function choose(index){
+  input.value=label(matches[index])
+  clearError(input)
+  matches=[]
+  active=-1
+  render()
+ }
+ input.addEventListener('input',search)
+ input.addEventListener('blur',()=>{matches=[];render()})
+ input.addEventListener('keydown',event=>{
+  if(!matches.length)return
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault()
+   active=(active+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length
+   render()
+  }else if(event.key==='Enter'&&active>=0){
+   event.preventDefault()
+   choose(active)
+  }else if(event.key==='Escape'){
+   event.stopPropagation()
+   matches=[]
+   render()
+  }
+ })
+}
+
+combobox(form.elements.faks,document.querySelector('#facultyList'),{
+ label:([abbr,name])=>abbr?abbr+' · '+name:name,
+ find:query=>institutions
   .map(entry=>[rank(entry,query),entry])
   .filter(([score])=>score<4)
   .sort((a,b)=>a[0]-b[0])
   .slice(0,6)
-  .map(([,entry])=>entry):[]
- if(matches.length===1&&plain(label(matches[0]))===query)matches=[]
- active=-1
- render()
+  .map(([,entry])=>entry)
+})
+
+// Team names already registered, so members type the same one. The list is served next to the page once applications open.
+let teamNames
+function registeredTeams(){
+ teamNames??=fetch('teams.json').then(response=>response.ok?response.json():[]).catch(()=>[])
+ return teamNames
 }
-function choose(index){
- faculty.value=label(matches[index])
- clearError(faculty)
- matches=[]
- active=-1
- render()
-}
-faculty.addEventListener('input',search)
-faculty.addEventListener('blur',()=>{matches=[];render()})
-faculty.addEventListener('keydown',event=>{
- if(!matches.length)return
- if(event.key==='ArrowDown'||event.key==='ArrowUp'){
-  event.preventDefault()
-  active=(active+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length
-  render()
- }else if(event.key==='Enter'&&active>=0){
-  event.preventDefault()
-  choose(active)
- }else if(event.key==='Escape'){
-  event.stopPropagation()
-  matches=[]
-  render()
- }
+combobox(form.elements.tim,document.querySelector('#teamList'),{
+ minLength:3,
+ label:([name])=>name,
+ find:async query=>(await registeredTeams())
+  .filter(name=>plain(name).includes(query))
+  .sort((a,b)=>plain(b).startsWith(query)-plain(a).startsWith(query))
+  .slice(0,6)
+  .map(name=>[name,''])
 })
 
 function updateTeam(){
  const inTeam=form.elements.nacin.value==='tim'
+ if(inTeam!==team.hasAttribute('data-open'))team.removeAttribute('data-settled')
  team.toggleAttribute('data-open',inTeam)
+ if(inTeam&&matchMedia('(prefers-reduced-motion: reduce)').matches)team.setAttribute('data-settled','')
  team.inert=!inTeam
  form.elements.tim.required=inTeam
  form.elements.tim.disabled=!inTeam
  if(!inTeam)clearError(form.elements.tim)
 }
 form.elements.nacin.forEach(radio=>radio.addEventListener('change',updateTeam))
+// The panel clips while it slides, then lets the team suggestions hang below it.
+team.addEventListener('transitionend',event=>{
+ if(event.target===team&&event.propertyName==='grid-template-rows'&&team.hasAttribute('data-open'))team.setAttribute('data-settled','')
+})
 
 // Selects: the native element stays as the value holder, a listbox button replaces its look.
 function enhanceSelect(select){
@@ -121,6 +157,7 @@ function enhanceSelect(select){
   menu.hidden=false
   button.setAttribute('aria-expanded','true')
   paint()
+  revealMenu(menu)
  }
  function close(){
   menu.hidden=true

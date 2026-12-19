@@ -53,7 +53,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm http://127.0.0.1:8743/spoj/teams.json">
 <title>BuildMore Hackathon</title><style>{base_css}
 {styles}</style><body>
 {anchors}
