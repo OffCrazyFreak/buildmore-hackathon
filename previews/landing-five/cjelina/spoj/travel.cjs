@@ -8,18 +8,22 @@ await page.goto('http://127.0.0.1:8743/spoj/')
 await page.evaluate(()=>window.cityReady)
 async function travel(selector,end){
  const result=await page.evaluate(async({selector,end})=>{
-  const start=performance.now(),from=pos,seen=new Set([pos])
+  const start=performance.now(),from=pos,seen=new Set(),shown=new Set()
   document.querySelector(selector).click()
   while(locked&&performance.now()-start<6000){
    await new Promise(requestAnimationFrame)
-   if(Math.abs(pos-Math.round(pos))<.13)seen.add(Math.round(pos))
+   if(pos<4&&Math.abs(pos-Math.round(pos))<.13)seen.add(Math.round(pos))
+   for(const [index,id] of ['hero','prices','ideas','plan','room'].entries()){
+    if(+document.getElementById(id).style.opacity>.01)shown.add(index===4?4+wallIndex:index)
+   }
   }
-  return {from,seen:[...seen],pos,elapsed:Math.round(performance.now()-start)}
+  return {from,seen:[...seen],shown:[...shown],pos,elapsed:Math.round(performance.now()-start)}
  },{selector,end})
  console.log(result)
  const distance=Math.abs(end-result.from)
  assert.equal(result.pos,end)
- assert.equal(result.seen.length,distance+1)
+ for(const stop of result.shown)assert.ok(stop===result.from||stop===end)
+ for(let stop=Math.min(end,result.from)+1;stop<Math.min(4,Math.max(end,result.from));stop++)assert.ok(result.seen.includes(stop))
  assert.ok(Math.abs(result.elapsed-distance*750)<200)
 }
 await page.click('#menuToggle')

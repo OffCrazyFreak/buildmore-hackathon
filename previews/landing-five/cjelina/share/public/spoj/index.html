@@ -1449,9 +1449,10 @@ function prepare(){
  draw(pos)
 }
 function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function map(p){
+function map(p,flight){
  ctx.clearRect(0,0,width,height)
- const zoom=ease((p-1)/.35)
+ const passing=flight&&!flight.has(1)
+ const zoom=passing?ease((p-.76)/.61):ease((p-1)/.35)
  const [zx,zy]=region.fer
  // One map unit spans 862 metres at FER. Match the first overhead frame.
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
@@ -1470,6 +1471,7 @@ function map(p){
   ctx.fillRect(mix(x,cx+a*k,u)+dx*width*.55*arc,mix(y,cy+b*k,u)+dy*height*.8*arc,mobile?1:1.55,mobile?1:1.55)
  }
  ctx.globalAlpha=1
+ if(passing)return
  const shown=ease((p-.78)/.22)*Math.max(fill,ease((p-1)/.08))
  ctx.fillStyle='#ffc27e'
  ctx.globalAlpha=.62*(1-ease((zoom-.5)/.4))
@@ -1486,7 +1488,7 @@ function map(p){
   const t=ease((shown-.75*i/groups.length)*4)
   if(t)badge(g,cx+g.x*k,cy+g.y*k,t)
  })
- if(p<=1)return
+ if(p<=1||flight)return
  ctx.globalAlpha=ease((p-1)/.055)*(1-ease((p-1.28)/.12))
  const x=cx+zx*k,y=cy+zy*k
  ctx.fillStyle='#53d636';dot(x,y,5)
@@ -1509,26 +1511,34 @@ let playingOrbit=false
 const forwardMs=2000
 const navigationMs=750
 const entrance=31/51
-function draw(p){
+function draw(p,flight=null){
  pos=p
  show("#hero",1-ease(p*4))
  window.setSparks(1-ease(p/.74))
- const rise=ease((p-1.31)/.08),orbit=ease((p-1.34)/.66),side=ease((p-1.50)/.50)
- const close=ease(p-2),door=ease((p-3)/entrance),step=(p-3-entrance)/(1-entrance)
+ const rise=ease((p-1.31)/.08)
+ const passingCity=flight&&!flight.has(2)
+ const passingCampus=flight&&!flight.has(3)
+ const orbit=passingCity?ease((p-1.31)/1.22):ease((p-1.34)/.66)
+ const side=passingCity?(passingCampus?0:ease((p-1.4)/1.6)):ease((p-1.50)/.50)
+ const approach=passingCity?1.32:2
+ const close=ease((p-approach)/((passingCampus?3.46:3)-approach))
+ const descent=passingCampus?2.45:3
+ const door=ease((p-descent)/(3+entrance-descent))
+ const step=(p-3-entrance)/(1-entrance)
  show('#sky',p>0?1-rise:0)
- if(ctx&&p>0&&p<1.39){ctx.save();map(p);ctx.restore()}
- show('#prices',ease((p-.61)/.39)*(1-ease((p-1)/.09)))
- playingOrbit=orbitAt?.(p)??false
+ if(ctx&&p>0&&p<1.39){ctx.save();map(p,flight);ctx.restore()}
+ show('#prices',flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09)))
+ playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
  show('#credit',ease((p-.45)/.45)*(1-door))
  if(p>1.31&&!playingOrbit){
-  const shift=side*(1-ease((p-3)/entrance))
+  const shift=side*(1-door)
   window.fly(orbit,shift,close,door,mobile,angle*orbit,step)
  }
- const ideas=side*(1-ease((p-2)*3))
+ const ideas=passingCity?0:side*(1-ease((p-2)*3))
  show('#ideas',ideas)
- show('#pins',ease((p-2.85)/.15)*(1-ease((p-3)*6)))
- const agenda=ease((p-2.6)/.4)*(1-ease((p-3)*4))
+ show('#pins',passingCampus?0:ease((p-2.85)/.15)*(1-ease((p-3)*6)))
+ const agenda=passingCampus?0:ease((p-2.6)/.4)*(1-ease((p-3)*4))
  show('#plan',agenda)
  get('#shade').style.opacity=ideas+agenda
  window.setWallSparks(step>0)
@@ -1538,16 +1548,14 @@ function draw(p){
 const wallPages=[...document.querySelectorAll('#videoWall article')]
 const wallTabs=[...document.querySelectorAll('#videoWall nav button')]
 let wallIndex=-1
-function drawWallPage(position){
- const page=Math.max(0,position-4)
- const index=Math.round(page)
+function drawWallPage(position,offset=0){
+ const index=Math.max(0,Math.round(position)-4)
  if(index!==wallIndex){
   wallIndex=index
   wallPages.forEach((article,j)=>article.hidden=j!==index)
   wallTabs.forEach((button,j)=>button.classList.toggle('active',j===index))
   get('.screen').scrollTop=0
  }
- const offset=page-index
  const article=wallPages[index]
  article.style.opacity=1-ease(Math.abs(offset)*2)
  article.style.transform=offset?'translateY('+(-offset*32)+'px)':''
@@ -1563,15 +1571,24 @@ function visit(i,ms=navigationMs){
  updateArrows(i)
  const duration=reduced.matches?0:ms*Math.abs(i-from)
  const initial=fill
+ const startView=Math.min(from,4),endView=Math.min(i,4)
+ const wallOnly=startView===4&&endView===4
+ const flight=Math.abs(endView-startView)>1?new Set([Math.round(startView),endView]):null
+ if(!wallOnly&&i>=4)drawWallPage(i)
+ else if(!wallOnly&&from>=4)drawWallPage(wallIndex+4)
  locked=!!duration
  function tick(now){
   const t=duration?clamp((now-start)/duration):1
-  const p=t===1?i:mix(from,i,t)
+  const travel=flight?mix(t,ease(t),.4):t
+  const p=mix(startView,endView,travel)
   fill=i===0?initial*ease(p):mix(initial,1,ease(t*6))
-  if(p>=4||pos>=4)drawWallPage(p)
-  // The camera is stationary while the video wall changes pages.
-  if(p>=4&&pos>=4)pos=p
-  else draw(p)
+  if(wallOnly){
+   pos=mix(from,i,t)
+   drawWallPage(t<.5?from:i,direction*(t<.5?t:t-1))
+  }else{
+   draw(p,flight)
+   if(t===1)pos=i
+  }
   if(t<1)frame=requestAnimationFrame(tick)
   else {
    locked=false
