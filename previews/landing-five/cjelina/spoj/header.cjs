@@ -9,6 +9,11 @@ for(const width of [375,1440]){
  await page.goto('http://127.0.0.1:8743/#spoj/home')
  const f=page.frameLocator('iframe'),header=f.locator('#tourHeader'),toggle=f.locator('#menuToggle')
  const press=async el=>mobile?el.tap({timeout:4000}):el.click({timeout:4000})
+ async function checkMenu(){
+  const box=await header.locator('nav').boundingBox()
+  assert.equal(box.width,260)
+  assert.equal(width-box.x-box.width,10)
+ }
  await f.locator('#scrollCue').waitFor()
  assert.ok(await toggle.isVisible())
  assert.deepEqual(await toggle.evaluate(el=>{
@@ -18,6 +23,7 @@ for(const width of [375,1440]){
  assert.ok(await header.locator('.brand').isHidden())
  assert.ok(await header.locator('nav').isHidden())
  await press(toggle)
+ await checkMenu()
  await press(header.getByText('Raspored',{exact:true}))
  await page.waitForURL('**/#spoj/schedule',{timeout:4000})
  assert.equal(await toggle.isVisible(),mobile)
@@ -29,6 +35,7 @@ for(const width of [375,1440]){
  assert.equal(await active(),'Tema')
  if(mobile){
   await press(toggle)
+  await checkMenu()
   await page.screenshot({path:'/tmp/bm-menu.jpg'})
   await page.touchscreen.tap(130,405)
   assert.equal(await toggle.getAttribute('aria-expanded'),'false')
