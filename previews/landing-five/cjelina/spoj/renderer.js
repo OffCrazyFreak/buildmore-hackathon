@@ -70,7 +70,8 @@ function startCity(){
    const surface=canvas.transferControlToOffscreen()
    busy=true
    pending=null
-   worker.postMessage({...latest,canvas:surface},[surface])
+   // Only the city and FER exterior stops wait for the town; the rest draw FER first.
+   worker.postMessage({...latest,canvas:surface,city:[2,3].includes(Math.round(pos))},[surface])
   }catch{fallback()}
  }
  if(location.protocol==='file:')start()
