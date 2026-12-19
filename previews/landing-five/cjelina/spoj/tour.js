@@ -268,7 +268,6 @@ height=innerHeight
 mobile=matchMedia('(max-width:800px),(max-aspect-ratio:1/1)').matches
 draw(0)
 history.scrollRestoration='manual'
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#spoj/'))restoreStop()})
 restoreStop()
 document.fonts.load('100px Flight').then(()=>requestAnimationFrame(()=>setTimeout(prepare,0)))
 
