@@ -63,7 +63,8 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
   camera.aspect=aspect
  }
  const campus=mobile?Math.max(425,285/aspect):Math.max(280,595/aspect)
- const distance=campus*Math.pow((mix(2750,mobile?2350:1820,orbit))/campus,1-close)*Math.pow(5/campus,door)
+ const cityDistance=(mobile?2350:1820)*1.15
+ const distance=campus*Math.pow(mix(2750,cityDistance,orbit)/campus,1-close)*Math.pow(5/campus,door)
  camera.near=Math.max(.045,distance*.06)
  camera.far=Math.max(85,distance*3.4)
  scene.fog.density=.000138
