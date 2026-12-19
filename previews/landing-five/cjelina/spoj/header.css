@@ -1,4 +1,5 @@
 #tourHeader {
+ --edge:clamp(16px,2vw,40px);
  position:fixed;
  inset:0 0 auto;
  z-index:8;
@@ -8,17 +9,12 @@
 #tourHeader[data-home]{pointer-events:none}
 #tourHeader[data-home] :is(#menuToggle,#tourLinks){pointer-events:auto}
 #tourHeader[data-home] .brand{display:none}
-#tourHeader[data-home]>div{
- width:100%;
- height:auto;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
- justify-content:flex-end;
-}
-
+#tourHeader[data-home]>div{justify-content:flex-end}
 #tourHeader[data-home]::before{opacity:0}
 #tourHeader>div {
- width:min(90%,1440px);
- margin-inline:auto;
+ width:100%;
+ padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right));
+ margin-top:env(safe-area-inset-top);
  height:clamp(54px,8vh,78px);
  display:flex;
  align-items:center;
@@ -55,7 +51,7 @@
 }
 #tourHeader[data-compact]{
  #menuToggle{display:grid;place-items:center;width:44px}
- &:not([data-home]) #menuToggle{margin-right:-9px}
+ #menuToggle{margin-right:-11px}
  #menuToggle path{transform-origin:13px 13px}
  #menuToggle path:first-child{transform-origin:13px 6px}
  #menuToggle path:last-child{transform-origin:13px 20px}
@@ -66,7 +62,7 @@
   position:absolute;
   top:100%;
   transform-origin:top right;
-  right:calc(10px + env(safe-area-inset-right));
+  right:max(var(--edge),env(safe-area-inset-right));
   width:max-content;
   max-width:calc(100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
   padding:0 16px;

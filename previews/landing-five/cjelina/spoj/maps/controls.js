@@ -1,11 +1,7 @@
 function setupMaps(){
  if(!mapStyle)return
  const panel=get('#prices')
- const picker=document.createElement('div')
- picker.id='mapPicker'
- picker.setAttribute('role','group')
- picker.setAttribute('aria-label','Izvedba karte')
- document.querySelector('main').append(picker)
+ document.documentElement.dataset.map=mapStyle
  const count=document.createElement('div')
  count.className='market-count'
  count.setAttribute('aria-live','polite')
@@ -36,29 +32,9 @@ function setupMaps(){
   button.onclick=()=>selectChain(id)
   chains.append(button)
  }
- function choose(key){
-  mapStyle=key
-  document.documentElement.dataset.map=key
-  for(const button of picker.children)button.setAttribute('aria-pressed',String(button.dataset.style===key))
-  chains.hidden=key!=='lanci'
-  count.hidden=key==='iskre'
-  selectChain('')
-  if(ctx)startAtlas()
- }
- for(const [key,name] of Object.entries(styles)){
-  const button=document.createElement('button')
-  button.textContent=button.title=name
-  button.dataset.number='0'+(picker.childElementCount+1)
-  button.dataset.style=key
-  button.onclick=()=>{
-   const url=new URL(location.href)
-   url.searchParams.set('karta',key)
-   history.replaceState(null,'',url)
-   choose(key)
-  }
-  picker.append(button)
- }
- choose(mapStyle)
+ chains.hidden=mapStyle!=='lanci'
+ count.hidden=mapStyle==='iskre'
+ selectChain('')
  window.addEventListener('pointermove',event=>{
   pointerMap.x=event.clientX;pointerMap.y=event.clientY
  })

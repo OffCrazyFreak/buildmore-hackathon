@@ -6,7 +6,7 @@ for(const width of [375,1440]){
  const page=await browser.newPage({viewport:{width,height:mobile?812:900},hasTouch:mobile,reducedMotion:'reduce'})
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
- await page.goto('http://127.0.0.1:8743/#spoj/home')
+ await page.goto('http://127.0.0.1:8743/')
  const f=page,header=f.locator('#tourHeader'),toggle=f.locator('#menuToggle')
  const press=async el=>mobile?el.tap({timeout:4000}):el.click({timeout:4000})
  async function checkMenu(){
@@ -17,23 +17,25 @@ for(const width of [375,1440]){
    return range.getBoundingClientRect().width
   })
   assert.ok(Math.abs(box.width-label-34)<1)
-  assert.equal(width-box.x-box.width,10)
+  assert.ok(Math.abs(width-box.x-box.width-Math.max(16,width*.02))<1)
  }
  await f.locator('#scrollCue').waitFor()
  assert.ok(await toggle.isVisible())
- assert.deepEqual(await toggle.evaluate(el=>{
-  const box=el.getBoundingClientRect()
-  return [box.top,innerWidth-box.right]
- }),[0,0])
+ const icon=await toggle.locator('svg').boundingBox()
+ const edge=width-icon.x-icon.width+2
+ assert.ok(Math.abs(edge-Math.max(16,width*.02))<1)
  assert.ok(await header.locator('.brand').isHidden())
  assert.ok(await header.locator('nav').isHidden())
  await press(toggle)
  await checkMenu()
  await press(header.getByText('Raspored',{exact:true}))
- await page.waitForURL('**/#spoj/schedule',{timeout:4000})
+ await page.waitForURL('**/raspored/',{timeout:4000})
  assert.equal(await toggle.isVisible(),mobile)
+ const brand=await header.locator('.brand').boundingBox()
+ assert.ok(Math.abs(brand.x-edge)<1)
+ assert.equal(brand.y+brand.height/2,icon.y+icon.height/2)
  await press(header.locator('.brand'))
- await page.waitForURL('**/#spoj/home',{timeout:4000})
+ await page.waitForURL('http://127.0.0.1:8743/',{timeout:4000})
  await page.mouse.wheel(0,120)
  await f.locator('#tourHeader:not([data-home])').waitFor({timeout:4000})
  const active=()=>header.locator('nav [aria-current]').textContent({timeout:3000})
@@ -49,10 +51,10 @@ for(const width of [375,1440]){
   await page.keyboard.press('Escape')
   assert.equal(await toggle.getAttribute('aria-expanded'),'false')
  }
- for(const [name,part] of [['Raspored','schedule'],['Partneri','partners'],['Prijava','apply'],['Tema','about']]){
+ for(const [name,part] of [['Raspored','raspored'],['Partneri','partneri'],['Prijava','prijava'],['Tema','tema']]){
   if(mobile)await press(toggle)
   await press(header.getByText(name,{exact:true}))
-  await page.waitForURL('**/#spoj/'+part,{timeout:3500})
+  await page.waitForURL('**/'+part+'/',{timeout:3500})
   assert.equal(await active(),name)
   assert.equal(await toggle.getAttribute('aria-expanded'),'false')
  }
@@ -60,7 +62,7 @@ for(const width of [375,1440]){
  await f.locator('#tourHeader:not([data-home])').waitFor({timeout:4500})
  assert.equal(await active(),'Tema')
  await press(header.locator('.brand'))
- await page.waitForURL('**/#spoj/home',{timeout:3500})
+ await page.waitForURL('http://127.0.0.1:8743/',{timeout:3500})
  assert.ok(await toggle.isVisible())
  assert.ok(await header.locator('.brand').isHidden())
  assert.ok(await header.locator('nav').isHidden())

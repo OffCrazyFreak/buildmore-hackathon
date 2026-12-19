@@ -5,16 +5,16 @@ for(const width of [1440,375]){
  const page=await browser.newPage({viewport:{width,height:width===375?812:900},hasTouch:width===375,reducedMotion:'reduce'})
  const errors=[]
  page.on('pageerror',err=>{errors.push(err.message);console.log(err.message)})
- await page.goto('http://127.0.0.1:8743/?karta=iskre#spoj/about')
- await page.waitForTimeout(600)
  for(const key of ['iskre','reljef','lanci']){
-  const b=page.locator('[data-style="'+key+'"]')
-  if(width===375)await b.tap({timeout:8000});else await b.click({timeout:8000})
+  await page.goto('http://127.0.0.1:8743/'+key+'/')
+  await page.waitForFunction(()=>pos===1&&ctx&&atlas)
+  assert.equal(await page.evaluate(()=>mapStyle),key)
   await page.waitForTimeout(180)
   await page.screenshot({path:'/tmp/'+key+width+'.jpg',quality:94})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
  }
- await page.click('[data-chain=konzum]',{timeout:8000})
+ const chain=page.locator('[data-chain=konzum]')
+ if(width===375)await chain.tap();else await chain.click()
  console.log(width,await page.locator('.market-count').innerText())
  assert.deepEqual(errors,[])
  await page.close()

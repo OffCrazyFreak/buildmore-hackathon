@@ -20,7 +20,7 @@ for(const width of [375,1440]){
    return lineTo.call(this,x,y)
   }
  })
- await page.goto('http://127.0.0.1:8743/spoj/')
+ await page.goto('http://127.0.0.1:8743/')
  await page.waitForFunction(()=>framesDrawn.length>1)
  await page.waitForTimeout(3450)
  const frames=await page.evaluate(()=>framesDrawn)

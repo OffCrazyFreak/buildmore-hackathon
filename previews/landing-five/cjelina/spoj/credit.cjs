@@ -5,7 +5,7 @@ await Promise.all([375,1440].map(async width=>{
  const page=await browser.newPage({viewport:{width,height:812},hasTouch:width===375})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.goto('http://127.0.0.1:8743/#spoj/about')
+ await page.goto('http://127.0.0.1:8743/tema/')
  const f=page,credit=f.locator('#credit'),info=credit.locator('button')
  const wait=async open=>f.locator('#credit button[aria-expanded="'+open+'"]').waitFor({state:'attached',timeout:6500})
  await wait(true)

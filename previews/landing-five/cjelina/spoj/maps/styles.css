@@ -1,14 +1,3 @@
-#mapPicker {
- position:fixed;z-index:9;left:calc(2vw + 60px);bottom:calc(18px + env(safe-area-inset-bottom));
- display:flex;gap:3px;padding:3px;background:var(--glass);border:var(--glass-edge);
- border-radius:12px;backdrop-filter:var(--glass-filter)
-}
-#mapPicker[hidden]{display:none}
-#mapPicker button{
- font:600 13px system-ui;color:#d4dfd1;min-width:36px;padding:8px 12px;border-radius:8px
-}
-#mapPicker button[aria-pressed=true]{background:#afff8f;color:#061108}
-#mapPicker button:hover{box-shadow:inset 0 0 0 1px #b6ff9266}
 [data-map] #prices .topic,[data-map] .market-count{
  font:600 clamp(11px,1vw,16px)/1.4 monospace;text-transform:uppercase;letter-spacing:.16em;
  color:var(--green);text-shadow:0 0 15px #44df306b;margin:0 0 1em;
@@ -34,14 +23,6 @@
  [data-map=reljef] .scene-panel[data-placement=map]{left:7%}
  [data-map=lanci] .scene-panel[data-placement=map]{left:59%}
  [data-map]:not([data-map=iskre]) .scene-panel[data-placement=map]::before{display:none}
-}
-@media(max-width:1050px){
- #mapPicker button{font-size:0;padding:7px 5px}
- #mapPicker button::before{content:attr(data-number);font:600 13px monospace}
-}
-@media(max-width:760px){
- #mapPicker{inset:10px 60px auto auto}
- #mapPicker button{min-width:29px}
 }
 @media(max-width:800px),(max-aspect-ratio:1/1){
  [data-map] #prices h1{font-size:clamp(32px,10.4vw,70px)}
