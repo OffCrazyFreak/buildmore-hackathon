@@ -1,31 +1,21 @@
 ;(()=>{
-const institutions=[
- ['FER','Fakultet elektrotehnike i računarstva'],
- ['PMF','Prirodoslovno-matematički fakultet'],
- ['FSB','Fakultet strojarstva i brodogradnje'],
- ['FFZG','Filozofski fakultet'],
- ['EFZG','Ekonomski fakultet'],
- ['FPZ','Fakultet prometnih znanosti'],
- ['GRF','Građevinski fakultet'],
- ['FKIT','Fakultet kemijskog inženjerstva i tehnologije'],
- ['TVZ','Tehničko veleučilište u Zagrebu'],
- ['Algebra','Sveučilište Algebra Bernays'],
- ['RIT','Rochester Institute of Technology Croatia'],
- ['FOI','Fakultet organizacije i informatike, Varaždin'],
- ['FERIT','Fakultet elektrotehnike, računarstva i informacijskih tehnologija, Osijek'],
- ['FESB','Fakultet elektrotehnike, strojarstva i brodogradnje, Split'],
- ['FIDIT','Fakultet informatike i digitalnih tehnologija, Rijeka'],
- ['FIPU','Fakultet informatike u Puli'],
- ['UNIN','Sveučilište Sjever']
-]
 const form=document.querySelector('form')
 const team=document.querySelector('#team')
 const faculty=form.elements.faks
 const list=document.querySelector('#facultyList')
 let matches=[],active=-1
 
+// Exact abbreviations first, then abbreviation and word starts, then any part of the name.
+function rank([abbr,name,aliases=''],query){
+ const short=[abbr,...aliases.split(' ')].map(plain)
+ const words=plain(name+' '+aliases).split(/[\s,"-]+/)
+ if(short.includes(query))return 0
+ if(short.some(word=>word&&word.startsWith(query)))return 1
+ if(words.some(word=>word.startsWith(query)))return 2
+ return plain(name+' '+aliases).includes(query)?3:4
+}
 function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function label([abbr,name]){return abbr+' · '+name}
+function label([abbr,name]){return abbr?abbr+' · '+name:name}
 function render(){
  list.replaceChildren(...matches.map(([abbr,name],i)=>{
   const item=document.createElement('li')
@@ -34,7 +24,7 @@ function render(){
   item.setAttribute('aria-selected',i===active)
   const strong=document.createElement('strong')
   strong.textContent=abbr
-  item.append(strong,' '+name)
+  item.append(strong,(abbr?' ':'')+name)
   item.addEventListener('pointerdown',event=>{event.preventDefault();choose(i)})
   return item
  }))
@@ -45,7 +35,12 @@ function render(){
 }
 function search(){
  const query=plain(faculty.value.trim())
- matches=query?institutions.filter(([abbr,name])=>plain(abbr).startsWith(query)||plain(name).split(/[\s,-]+/).some(word=>word.startsWith(query))||plain(name).includes(query)).slice(0,6):[]
+ matches=query?institutions
+  .map(entry=>[rank(entry,query),entry])
+  .filter(([score])=>score<4)
+  .sort((a,b)=>a[0]-b[0])
+  .slice(0,6)
+  .map(([,entry])=>entry):[]
  if(matches.length===1&&plain(label(matches[0]))===query)matches=[]
  active=-1
  render()
