@@ -1,7 +1,8 @@
 function setupLandmark(sendVideo){
  const pin=get('#landmark')
- let pointer=null,half=0
+ let pointer=null,half=0,tracking=null
  function hide(){
+  tracking=null
   pin.classList.remove('raised')
  }
  function clear(){
@@ -13,12 +14,15 @@ function setupLandmark(sendVideo){
  }
  function coords(view){
   if(!visible())return null
-  return {x:2*(pointer.x-view.left)/view.width-1,y:1-2*(pointer.y-view.top)/view.height}
+  const follow=tracking&&performance.now()<tracking.until?tracking.id:null
+  return {x:2*(pointer.x-view.left)/view.width-1,y:1-2*(pointer.y-view.top)/view.height,
+   dx:18/view.width,dy:18/view.height,follow}
  }
  function show(hit,view){
   if(!hit||!visible())return hide()
   const x=view.left+hit.x*view.width,y=view.top+hit.y*view.height
   if(x<0||x>innerWidth||y<0||y>innerHeight)return hide()
+  if(tracking?.id!==hit.id)tracking={id:hit.id,x:pointer.x,y:pointer.y,until:performance.now()+2200}
   if(pin.textContent!==hit.name){
    pin.textContent=hit.name
    half=pin.offsetWidth/2+8
@@ -41,6 +45,7 @@ function setupLandmark(sendVideo){
  addEventListener('pointermove',event=>{
   if(event.pointerType==='touch'||event.target.closest('button,a,header,section'))return clear()
   pointer={x:event.clientX,y:event.clientY}
+  if(tracking&&Math.hypot(tracking.x-pointer.x,tracking.y-pointer.y)>4)tracking=null
   if(!visible())return
   if(playingOrbit){
    const video=get('#orbit')

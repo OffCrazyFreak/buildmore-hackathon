@@ -54,7 +54,7 @@ let lastSize=''
 const mix=(a,b,t)=>a+(b-a)*t
 return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall,pointer,video,view}){
  const result={pins:[]}
- if(!renderer)return {fallback:true}
+ if(!renderer&&!video)return {fallback:true}
  const aspect=w/h
 
  const size=[w,h].join()
