@@ -8,6 +8,7 @@ function positionAtlas(){
  mapScale=Math.min(available/span,space/(relief?500:535))
  mapX=mobile?mapWidth/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
  mapY=mobile?89+space/2:height*.515
+ if(mapStyle==='iskre')layoutEmberLogos()
  if(relief){mapX+=mapScale*15;mapY+=mapScale*22}
 }
 function drawAtlas(p,zoom,targetScale){
@@ -29,11 +30,12 @@ function drawAtlas(p,zoom,targetScale){
   ctx.globalAlpha=alpha
   ctx.translate(left,top)
   ctx.scale(size,size)
+  if(mapStyle==='iskre')ctx.drawImage(neighbours,-900,-800,1800,1600)
   ctx.drawImage(atlas,-360,-360,720,720)
   if(zoom<.15)animateAtlas(ctx,(pointerMap.x-left)/size,(pointerMap.y-top)/size)
   ctx.restore()
-  if(mapStyle==='iskre')drawEmberLogos(left,top,size,alpha)
  }
+ if(mapStyle==='iskre')drawEmberLogos(left,top,size,alpha*(1-ease(zoom/.14)))
  return {left,top,size}
 }
 function animateAtlas(c,mx,my){
@@ -56,16 +58,19 @@ function animateAtlas(c,mx,my){
    const power=Math.max(0,1-Math.hypot(x-mx,y-my)/90)
    const r=age*age*(30+noise(i+90)*70+power*110)
    const dx=Math.cos(i+age),dy=Math.sin(i+age)-.55
+   const a=x+dx*r,b=y+dy*r
+   const endX=a+dx*age*4,endY=b+dy*age*4
+   if(!onLand(a,b)||!onLand(endX,endY))continue
    c.globalAlpha=(1-age)*.9
    c.strokeStyle=i%4?'#64ee39':'#eaffbc'
    c.lineWidth=.85
    c.beginPath()
-   c.moveTo(x+dx*r,y+dy*r)
-   c.lineTo(x+dx*(r+age*4),y+dy*(r+age*4))
+   c.moveTo(a,b)
+   c.lineTo(endX,endY)
    c.stroke()
   }
   c.globalAlpha=1
-  if(Math.abs(mx)<300&&Math.abs(my)<300)softLight(c,mx,my,48,'#45e33342')
+  if(onLand(mx,my))softLight(c,mx,my,48,'#45e33342')
  }
  if(mapStyle==='lanci'){
   const y=520*((t/7+.25)%1)-260
@@ -102,29 +107,7 @@ function startAtlas(){
  if(mapStyle&&!animation&&!reduced.matches)animation=requestAnimationFrame(playAtlas)
 }
 
-// Anchor each logo to the nearest actual store of that chain.
-const emberLogos=[
- ['konzum',-39,-169],['spar',-155,-115],['plodine',-222,-48],
- ['kaufland',14,-234],['lidl',-104,79],['studenac',-8,161],
- ['tommy',69,193],['ribola',195,245],['boso',218,-160],
- ['ntl',124,-145],['ktc',40,-148],['gavranovic',-30,-81]
-].flatMap(([name,x,y])=>{
- function distance(pin){return (pin[0]-x)**2+(pin[1]-y)**2}
- const store=region.pins.filter(pin=>pin[2]===name)
-  .reduce((a,b)=>a&&distance(a)<distance(b)?a:b,null)
- if(!store||!logos[name])return []
- return {x:store[0],y:store[1],names:[name],n:1}
-})
-function drawEmberLogos(left,top,size,alpha){
- const diameter=Math.min(mobile?25:38,size*43)
- ctx.save()
- ctx.globalAlpha=alpha
- for(const marker of emberLogos){
-  const x=left+marker.x*size,y=top+marker.y*size
-  const hover=Math.hypot(pointerMap.x-x,pointerMap.y-y)<diameter*.75
-  marker.size=diameter*(hover?1.32:1)
-  softLight(ctx,x,y,marker.size,'#7aff5e80')
-  badge(marker,x,y,1)
- }
- ctx.restore()
+function onLand(x,y){
+ if(Math.abs(x)>359||Math.abs(y)>359)return false
+ return landMask[4*((720+Math.floor(y*2))*1440+720+Math.floor(x*2))+3]===255
 }

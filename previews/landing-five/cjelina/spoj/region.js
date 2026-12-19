@@ -72,35 +72,35 @@ function layoutRegion(){
  if(mobile)return
  panel.style.setProperty('--u',unit+'px')
 }
-function badge(group,x,y,amount){
+function badge(group,x,y,amount,brush=ctx){
  const size=group.size
- ctx.save()
- ctx.translate(x,y)
- ctx.scale(size/36*amount,size/36*amount)
+ brush.save()
+ brush.translate(x,y)
+ brush.scale(size/36*amount,size/36*amount)
  for(let i=group.names.length-1;i>=0;i--){
   const logo=logos[group.names[i]]
   if(!logo.naturalWidth)continue
-  ctx.save()
+  brush.save()
   const sign=[0,-1,1][i]
-  ctx.translate(sign*10,Math.abs(sign)*2)
-  ctx.rotate(sign*.175)
-  ctx.fillStyle='white'
-  ctx.strokeStyle='#14232f'
-  ctx.lineWidth=2
-  ctx.beginPath();ctx.roundRect(-17,-17,34,34,8);ctx.fill();ctx.stroke()
-  ctx.beginPath();ctx.roundRect(-16,-16,32,32,7);ctx.clip()
+  brush.translate(sign*10,Math.abs(sign)*2)
+  brush.rotate(sign*.175)
+  brush.fillStyle='white'
+  brush.strokeStyle='#14232f'
+  brush.lineWidth=2
+  brush.beginPath();brush.roundRect(-17,-17,34,34,8);brush.fill();brush.stroke()
+  brush.beginPath();brush.roundRect(-16,-16,32,32,7);brush.clip()
   const k=32/Math.max(logo.width,logo.height)
-  ctx.drawImage(logo,-logo.width*k/2,-logo.height*k/2,logo.width*k,logo.height*k)
-  ctx.restore()
+  brush.drawImage(logo,-logo.width*k/2,-logo.height*k/2,logo.width*k,logo.height*k)
+  brush.restore()
  }
  if(group.n>1){
-  ctx.font='bold 12px system-ui'
-  const w=Math.max(20,ctx.measureText(group.n).width+9)
-  ctx.fillStyle='#94f46e';ctx.strokeStyle='#102931';ctx.lineWidth=2
-  ctx.beginPath();ctx.roundRect(10-w/2,-26,w,19,10);ctx.fill();ctx.stroke()
-  ctx.fillStyle='#0a1e0a';ctx.fillText(group.n,10,-16)
+  brush.font='bold 12px system-ui'
+  const w=Math.max(20,brush.measureText(group.n).width+9)
+  brush.fillStyle='#94f46e';brush.strokeStyle='#102931';brush.lineWidth=2
+  brush.beginPath();brush.roundRect(10-w/2,-26,w,19,10);brush.fill();brush.stroke()
+  brush.fillStyle='#0a1e0a';brush.fillText(group.n,10,-16)
  }
- ctx.restore()
+ brush.restore()
 }
 // Blend the edge of the offline mosaic into the scene on tall screens.
 function fadeMapEdge(bottom){
