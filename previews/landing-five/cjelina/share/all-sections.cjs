@@ -6,12 +6,12 @@ const page=await browser.newPage({viewport:{width:1860,height:912},reducedMotion
 const errors=[]
 page.on('pageerror',err=>errors.push(err.message))
 page.on('response',response=>{if(response.status()>=400)errors.push(response.url())})
-const destinations=['','tema','ideje','raspored','prijava','partneri','pitanja','iskre','reljef','lanci']
+const destinations=['','tema','ideje','raspored','prijava','partneri','pitanja']
 for(const [i,name] of destinations.entries()){
  const address=url+(name?name+'/':'')
  const response=await page.goto(address)
  assert.equal(response.status(),200)
- const index=i<7?i:1
+ const index=i
  assert.equal(await page.evaluate(()=>target),index)
  assert.equal(page.url(),address)
  await page.reload()
@@ -19,9 +19,10 @@ for(const [i,name] of destinations.entries()){
  assert.equal(await page.evaluate(()=>target),index)
  assert.equal(await page.locator('iframe,#overview,#mapPicker,.jump').count(),0)
  if(index===1)assert.equal(await page.locator('#prices h1').textContent(),'Otvoreno tržište')
- if(i>=7)assert.equal(await page.evaluate(()=>mapStyle),name)
  console.log(address,'ok')
 }
+await page.goto(url+'iskre/')
+await page.waitForURL(url+'tema/')
 await page.goto(url+'#spoj/schedule/mobile')
 await page.waitForURL(url+'raspored/')
 await page.reload()

@@ -1,102 +1,68 @@
-let selectedChain='',atlas=null,mapX=0,mapY=0,mapScale=1
+let atlas=null,mapX=0,mapY=0,mapScale=1
 const pointerMap={x:-999,y:-999}
+window.addEventListener('pointermove',event=>{
+ pointerMap.x=event.clientX
+ pointerMap.y=event.clientY
+})
 function positionAtlas(){
  const space=mobile?get('#prices').parentElement.getBoundingClientRect().top-98:height*.8
- const relief=mapStyle==='reljef'
- const span=relief?558:534
- const available=mobile?mapWidth*.91:width*(mapStyle==='iskre'?.71:.51)
- mapScale=Math.min(available/span,space/(relief?500:535))
- mapX=mobile?mapWidth/2:width*({iskre:.444,reljef:.693,lanci:.31})[mapStyle]
+ mapScale=Math.min(width*(mobile?.91:.71)/534,space/535)
+ mapX=mobile?width/2:width*.444
  mapY=mobile?89+space/2:height*.515
- if(mapStyle==='iskre')layoutEmberLogos()
- if(relief){mapX+=mapScale*15;mapY+=mapScale*22}
+ layoutEmberLogos()
 }
 function drawAtlas(p,zoom,targetScale){
  if(!atlas){
   const c=atlasLayer()
-  ;({iskre:drawEmbers,reljef:drawRelief,lanci:drawChains})[mapStyle](c)
+  drawEmbers(c)
   atlas=c.canvas
  }
  const alpha=ease((p-.46)/.51)*(1-ease(zoom/.47))
- const [zx,zy]=region.fer
- const [x,y]=project(zx,zy)
+ const [x,y]=region.fer
  const size=mapScale*Math.pow(targetScale/mapScale,zoom)
  const focusX=mix(mapX+x*mapScale,width/2,zoom)
  const focusY=mix(mapY+y*mapScale,height/2,zoom)
  const left=focusX-x*size,top=focusY-y*size
- if(zoom>0)geography(focusX-zx*size,focusY-zy*size,size,ease(zoom/.45))
+ if(zoom>0)geography(left,top,size,ease(zoom/.45))
  if(alpha){
   ctx.save()
   ctx.globalAlpha=alpha
   ctx.translate(left,top)
   ctx.scale(size,size)
-  if(mapStyle==='iskre')ctx.drawImage(neighbours,-900,-800,1800,1600)
+  ctx.drawImage(neighbours,-900,-800,1800,1600)
   ctx.drawImage(atlas,-360,-360,720,720)
   if(zoom<.15)animateAtlas(ctx,(pointerMap.x-left)/size,(pointerMap.y-top)/size)
   ctx.restore()
  }
- if(mapStyle==='iskre')drawEmberLogos(left,top,size,alpha*(1-ease(zoom/.14)))
+ drawEmberLogos(left,top,size,alpha*(1-ease(zoom/.14)))
  return {left,top,size}
 }
 function animateAtlas(c,mx,my){
  const t=reduced.matches?0:performance.now()/1000
- if(mapStyle!=='iskre'){
-  c.fillStyle='#82ef6c'
-  for(let i=0;i<420;i++){
-   const [x,y]=project(...region.pins[i])
-   const age=(noise(i)+t*.16)%1
-   c.globalAlpha=.72*Math.sin(age*Math.PI)
-   c.fillRect(x+Math.sin(i)*age*55,y-age*115,.85,1.8)
-  }
-  c.globalAlpha=1
+ c.globalCompositeOperation='lighter'
+ for(let i=0;i<800;i++){
+  const [x,y]=outline[i*13%outline.length]
+  const age=(t*.24+noise(i))%1
+  const power=Math.max(0,1-Math.hypot(x-mx,y-my)/90)
+  const r=age*age*(30+noise(i+90)*70+power*110)
+  const dx=Math.cos(i+age),dy=Math.sin(i+age)-.55
+  const a=x+dx*r,b=y+dy*r
+  const endX=a+dx*age*4,endY=b+dy*age*4
+  if(!onLand(a,b)||!onLand(endX,endY))continue
+  c.globalAlpha=(1-age)*.9
+  c.strokeStyle=i%4?'#64ee39':'#eaffbc'
+  c.lineWidth=.85
+  c.beginPath()
+  c.moveTo(a,b)
+  c.lineTo(endX,endY)
+  c.stroke()
  }
- if(mapStyle==='iskre'){
-  c.globalCompositeOperation='lighter'
-  for(let i=0;i<800;i++){
-   const [x,y]=outline[i*13%outline.length]
-   const age=(t*.24+noise(i))%1
-   const power=Math.max(0,1-Math.hypot(x-mx,y-my)/90)
-   const r=age*age*(30+noise(i+90)*70+power*110)
-   const dx=Math.cos(i+age),dy=Math.sin(i+age)-.55
-   const a=x+dx*r,b=y+dy*r
-   const endX=a+dx*age*4,endY=b+dy*age*4
-   if(!onLand(a,b)||!onLand(endX,endY))continue
-   c.globalAlpha=(1-age)*.9
-   c.strokeStyle=i%4?'#64ee39':'#eaffbc'
-   c.lineWidth=.85
-   c.beginPath()
-   c.moveTo(a,b)
-   c.lineTo(endX,endY)
-   c.stroke()
-  }
-  c.globalAlpha=1
-  if(onLand(mx,my))softLight(c,mx,my,48,'#45e33342')
- }
- if(mapStyle==='lanci'){
-  const y=520*((t/7+.25)%1)-260
-  c.save()
-  c.clip(boundary)
-  const beam=c.createLinearGradient(0,y-54,0,y)
-  beam.addColorStop(0,'#83ff4800');beam.addColorStop(1,'#83ff4866')
-  c.fillStyle=beam;c.fillRect(-280,y-54,560,54)
-  c.fillStyle='#c8ff90';c.fillRect(-280,y,560,1.3)
-  c.restore()
- }
- if(mapStyle==='reljef'){
-  const [x,y]=project(...region.fer)
-  c.translate(x,y)
-  c.transform(1,-.13,.26,.74,0,0)
-  c.strokeStyle='#c2ff96'
-  for(let i=0;i<3;i++){
-   const phase=(t*.28+i/3)%1
-   c.globalAlpha=(1-phase)*.75
-   c.beginPath();c.arc(0,0,phase*168,0,Math.PI*2);c.stroke()
-  }
- }
+ c.globalAlpha=1
+ if(onLand(mx,my))softLight(c,mx,my,48,'#45e33342')
 }
 let animation=0,lastPaint=0
 function playAtlas(now){
- if(!mapStyle||pos!==1||locked||reduced.matches){animation=0;return}
+ if(pos!==1||locked||reduced.matches){animation=0;return}
  if(ctx&&now-lastPaint>32&&!document.hidden){
   lastPaint=now
   ctx.save();map(1);ctx.restore()
@@ -104,7 +70,7 @@ function playAtlas(now){
  animation=requestAnimationFrame(playAtlas)
 }
 function startAtlas(){
- if(mapStyle&&!animation&&!reduced.matches)animation=requestAnimationFrame(playAtlas)
+ if(!animation&&!reduced.matches)animation=requestAnimationFrame(playAtlas)
 }
 
 function onLand(x,y){

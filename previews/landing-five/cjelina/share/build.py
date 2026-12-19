@@ -23,7 +23,7 @@ if legacy:(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{l
 page=P('spoj/index.html').read_text()
 (out/'index.html').write_text(page.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="/spoj/">',1))
 routes=json.loads(P('spoj/ui/routes.json').read_text())
-for slug in [*routes['sections'].values(),*routes['maps'],'spoj']:
+for slug in [*routes['sections'].values(),'iskre','spoj']:
  if not slug:continue
  folder=out/slug
  folder.mkdir(exist_ok=True)

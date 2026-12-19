@@ -37,11 +37,11 @@
  text-shadow:0 1px 4px #021205,0 1px 9px #021205;
 }
 .scene-panel[data-placement="map"]{
- top:calc(50% + var(--u)*.076);
- left:calc(50% + var(--u)*.025);
- width:calc(var(--u)*.405);
+ top:56%;
+ left:52%;
+ width:34%;
 }
-.scene-panel[data-placement="map"]::before{inset:-26% -38% -29% -33%}
+.scene-panel[data-placement="map"]::before{background:#090c0ac9;--glass-tone:brightness(.9);inset:-26% -38% -29% -33%}
 @media(max-width:800px),(max-aspect-ratio:1/1){
  .scene-panel,.scene-panel[data-placement="map"]{
   left:5%;
