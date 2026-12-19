@@ -18,6 +18,13 @@ for(const width of [1440,375]){
   assert.equal(page.url(),base+key+'/')
   assert.equal(await picker.locator('[aria-pressed=true]').innerText(),String(index+1))
   assert.equal(await page.evaluate(()=>mapStyle),index?key:null)
+  if(key==='iskre'){
+   const shown=await page.evaluate(()=>emberLogos.filter(marker=>{
+    const name=marker.names[0]
+    return marker.size>0&&logos[name].naturalWidth&&region.pins.some(([x,y,id])=>id===name&&x===marker.x&&y===marker.y)
+   }).length)
+   assert.equal(shown,12)
+  }
   await page.waitForTimeout(180)
   await page.screenshot({path:'/tmp/'+key+width+'.jpg',quality:94})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
