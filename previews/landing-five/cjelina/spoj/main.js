@@ -68,9 +68,11 @@ return function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dp
  camera.far=Math.max(85,distance*3.4)
  scene.fog.density=.000138
  const start=town.rotation.y+orbit*.44+angle
- const delta=Math.atan2(Math.sin(.365-start),Math.cos(.365-start))
- const align=1-door
- const yaw=(start+delta*close)*align
+ const facade=.365
+ const delta=Math.atan2(Math.sin(start-facade),Math.cos(start-facade))
+ const align=(1-door)**2
+ // Anchor the descent to the facade so it never unwinds a completed city orbit.
+ const yaw=(facade+delta*(1-close))*align
  const pitch=mix(mix(1.56,.75,orbit),.61,close)*align
  const target=new T.Vector3(-17.7*(1-align),mix(2.44,9,align),28.45*(1-align))
  target.x+=12*close*align
