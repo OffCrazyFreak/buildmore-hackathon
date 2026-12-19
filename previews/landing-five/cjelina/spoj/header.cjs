@@ -11,6 +11,10 @@ for(const width of [375,1440]){
  const press=async el=>mobile?el.tap({timeout:4000}):el.click({timeout:4000})
  await f.locator('#scrollCue').waitFor()
  assert.ok(await toggle.isVisible())
+ assert.deepEqual(await toggle.evaluate(el=>{
+  const box=el.getBoundingClientRect()
+  return [box.top,innerWidth-box.right]
+ }),[0,0])
  assert.ok(await header.locator('.brand').isHidden())
  assert.ok(await header.locator('nav').isHidden())
  await press(toggle)
