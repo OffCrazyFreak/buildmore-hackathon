@@ -41,7 +41,6 @@
 #wallBrand .eventType{font-size:clamp(10px,1cqw,15px);font-weight:400;letter-spacing:.18em;margin-bottom:3cqh}
 #wallBrand .when{font-size:clamp(12px,1.23cqw,20px);margin-top:2cqh;letter-spacing:.04em}
 #wallBrand .when span{color:var(--green);margin:0 .4em}
-#wallBrand a{color:inherit;text-underline-offset:4px;text-decoration-color:#8caa86}
 #videoWall .screen {
  background:none;
  scrollbar-color:#508d43 transparent;

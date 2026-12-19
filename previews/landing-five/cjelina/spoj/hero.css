@@ -17,7 +17,6 @@ html,main {background:#090c0a;color:#f5fff0}
 #hero p {margin:clamp(16px,4.2vh,48px) 0 0;color:var(--green);font:600 clamp(11px,min(1.65vw,3vh),24px)/1.5 monospace;text-shadow:0 0 18px #42de3080;text-transform:uppercase;letter-spacing:.16em}
 #hero .when {margin-top:clamp(10px,2.4vh,30px);color:#e1eadc;font:500 clamp(13px,min(1.28vw,2.6vh),19px)/1.5 system-ui;letter-spacing:.06em}
 #hero .when span {margin:0 .45em;color:var(--green)}
-#hero a {color:inherit;text-underline-offset:4px;text-decoration-color:#8caa86}
 #hero:not([inert]) :is(button,a) {pointer-events:auto}
 #scrollCue {display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;padding:0;margin-top:clamp(28px,6vh,66px);}
 
@@ -32,7 +31,9 @@ html,main {background:#090c0a;color:#f5fff0}
  #hero .when{letter-spacing:.025em}
 }
 @media(max-height:460px){#hero h1{font-size:16vh}#scrollCue{margin-top:20px}}
-#count,time,a,summary,.topic,.windowbar{color:var(--green)}
+a:not(.cta){color:#c5d0c3;text-underline-offset:4px;text-decoration-color:#8caa86}
+a:not(.cta):is(:hover,:focus-visible){color:var(--green)}
+#count,time,summary,.topic,.windowbar{color:var(--green)}
 li:before,button.active,.cta{background:var(--green);color:#091909}
 li:before{box-shadow:0 0 12px #52dd43}
 :is(#pins b,#landmark){background:#102813ed;border-color:var(--green)}

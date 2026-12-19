@@ -93,8 +93,6 @@
  letter-spacing:.06em;
  color:#8caa86;
 }
-#wallDocs a{color:#c5d0c3;text-underline-offset:4px;text-decoration-color:#8caa86}
-#wallDocs a:is(:hover,:focus-visible){color:var(--green)}
 @container (max-width:740px){
  #wallDocs{grid-column:1/-1;font-size:11px;padding:1.2cqh 0 2cqh}
 }
