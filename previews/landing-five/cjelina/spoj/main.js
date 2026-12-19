@@ -70,7 +70,8 @@ function render({args:[orbit,side,close,door,mobile,angle,step=-1],w,h,dpr,wall,
  const size=[w,h].join()
  if(!video&&size!==lastSize){
   lastSize=size
-  renderer.setPixelRatio(Math.min(1.5,dpr,Math.sqrt(1500000/(w*h))))
+  // About 3 million drawn pixels keeps retina and 1440p screens sharp while the orbit stays smooth.
+  renderer.setPixelRatio(Math.min(2,dpr,Math.sqrt(3000000/(w*h))))
   renderer.setSize(w,h,false)
  }
  camera.aspect=aspect
