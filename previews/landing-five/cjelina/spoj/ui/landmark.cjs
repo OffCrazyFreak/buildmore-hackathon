@@ -19,7 +19,7 @@ await page.mouse.move(title.x+title.width-4,title.y+14,{steps:6})
 await page.mouse.up()
 assert.ok((await page.evaluate(()=>getSelection().toString())).length>5,'copy is selectable')
 await page.evaluate(()=>getSelection().removeAllRanges())
-assert.ok(await panel.locator('a').evaluate(link=>{
+assert.ok(await panel.locator('a').first().evaluate(link=>{
  const r=link.getBoundingClientRect()
  return document.elementFromPoint(r.left+5,r.top+5)===link
 }))
