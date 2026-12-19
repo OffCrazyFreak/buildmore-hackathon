@@ -21,9 +21,8 @@
  height:44px;
 }
 #credit button{width:44px;padding:0}
-#credit button:hover,#credit a:hover{color:var(--green)}
+#credit button:hover{color:var(--green)}
 #mapSources{gap:4px}
-#mapSources a{color:inherit;text-underline-offset:2px;text-decoration-color:#c3d9c180}
 #credit button[aria-expanded=true],#mapSources[inert]{
  opacity:0;
  visibility:hidden;
