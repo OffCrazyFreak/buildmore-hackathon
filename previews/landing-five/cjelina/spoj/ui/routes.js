@@ -4,13 +4,12 @@ function syncAddress(index){
  if(location.protocol==='file:')return
  const slug=routes.sections[stops[index]]
  const path=slug?'/'+slug+'/':'/'
- if(location.pathname!==path||location.hash.startsWith('#spoj/'))history.replaceState(null,'',path)
+ if(location.pathname!==path)history.replaceState(null,'',path)
  for(const link of document.querySelectorAll('#videoWall a[href*="#"]'))link.href=path+link.hash
 }
 function restoreStop(){
  if(location.protocol==='file:')return
- const old=location.hash.match(/^#spoj\/([^/]+)/)
- const section=old?old[1]:routeName==='iskre'?'about':Object.keys(routes.sections).find(key=>routes.sections[key]===routeName)
+ const section=Object.keys(routes.sections).find(key=>routes.sections[key]===routeName)
  const index=stops.indexOf(section)
  if(index<0)return
  go(index,0)
