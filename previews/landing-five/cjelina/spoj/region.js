@@ -31,29 +31,26 @@ for(const ring of region.rings){
  for(const pt of ring)boundary.lineTo(...pt)
  boundary.closePath()
 }
-let groups=[],unit,scale,mapOffsetY=0,mapWidth
+let groups=[],unit,scale
 function layoutRegion(){
  const panel=get('#prices').parentElement
  const mapTop=mobile?92:0
  const mapBottom=mobile?panel.getBoundingClientRect().top-18:height
  const mapHeight=Math.max(100,mapBottom-mapTop)
- mapOffsetY=mobile?(mapTop+mapBottom-height)/2:0
- mapWidth=mobile?width-get("#mapVariants").offsetWidth-5:width
- scale=Math.min(mapWidth*(mobile?.86:.92)/534,mapHeight*.91/525)
+ scale=Math.min(width*(mobile?.86:.92)/534,mapHeight*.91/525)
  unit=scale*534
  const size=Math.max(20,Math.min(36,unit*.046))
  const gap=size/scale
  const clusters=[]
- for(const [x,y,chain] of region.pins){
+ for(const [x,y] of region.pins){
   let group=clusters.find(g=>Math.hypot((x-g.x)/1.8,(y-g.y)/1.48)<gap)
   if(!group){
-   group={x,y,n:0,counts:{}}
+   group={x,y,n:0}
    clusters.push(group)
   }
   group.n++
   group.x+=(x-group.x)/group.n
   group.y+=(y-group.y)/group.n
-  group.counts[chain]=(group.counts[chain]||0)+1
  }
  for(let i=clusters.length-1;i>0;i--){
   const g=clusters[i]
@@ -62,15 +59,9 @@ function layoutRegion(){
   other.x=(other.x*other.n+g.x*g.n)/(other.n+g.n)
   other.y=(other.y*other.n+g.y*g.n)/(other.n+g.n)
   other.n+=g.n
-  for(const [name,n] of Object.entries(g.counts))other.counts[name]=(other.counts[name]||0)+n
   clusters.splice(i,1)
  }
- groups=clusters.sort((a,b)=>b.n-a.n).map(g=>{
-  const names=Object.keys(g.counts).sort((a,b)=>g.counts[b]-g.counts[a]).slice(0,3)
-  return {...g,names,size}
- })
- if(mobile)return
- panel.style.setProperty('--u',unit+'px')
+ groups=clusters.sort((a,b)=>b.n-a.n)
 }
 function badge(group,x,y,amount,brush=ctx){
  const size=group.size
@@ -92,13 +83,6 @@ function badge(group,x,y,amount,brush=ctx){
   const k=32/Math.max(logo.width,logo.height)
   brush.drawImage(logo,-logo.width*k/2,-logo.height*k/2,logo.width*k,logo.height*k)
   brush.restore()
- }
- if(group.n>1){
-  brush.font='bold 12px system-ui'
-  const w=Math.max(20,brush.measureText(group.n).width+9)
-  brush.fillStyle='#94f46e';brush.strokeStyle='#102931';brush.lineWidth=2
-  brush.beginPath();brush.roundRect(10-w/2,-26,w,19,10);brush.fill();brush.stroke()
-  brush.fillStyle='#0a1e0a';brush.fillText(group.n,10,-16)
  }
  brush.restore()
 }

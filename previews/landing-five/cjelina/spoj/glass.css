@@ -9,14 +9,14 @@
  --glass-filter:blur(.65px) saturate(135%);
 }
 #tourHeader::before,#tourHeader[data-compact] #tourLinks,
-#scrollCue,#tourArrows button,#mapVariants,#credit,:is(#pins b,#landmark),
+#scrollCue,#tourArrows button,#credit,:is(#pins b,#landmark),
 #videoWall nav::before,#videoWall :is(.cta,#back),.scene-panel::before {
  background:var(--glass);
  -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
  backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
 }
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
-#mapVariants,#credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back) {
+#credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back) {
  border:var(--glass-edge);
  border-radius:12px;
  color:#f5fff0;

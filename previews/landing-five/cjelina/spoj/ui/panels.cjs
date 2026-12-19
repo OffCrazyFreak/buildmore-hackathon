@@ -39,15 +39,12 @@ for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],
    }
   })
   go(1)
-  const [,y,size]=layers[0]
-  const edge=Math.floor(height/2+mapOffsetY+scale*(y+4+size))
-  let alpha=null
-  if(edge<height){
-   const data=ctx.getImageData(0,edge-5,width,5).data
-   alpha=0
-   for(let i=3;i<data.length;i+=4)alpha=Math.max(alpha,data[i])
-  }
-  return {styles,alpha,width:document.documentElement.scrollWidth}
+  const bottom=mobile?get('#prices').getBoundingClientRect().top:height
+  const fits=outline.every(([x,y])=>{
+   const px=mapX+x*mapScale,py=mapY+y*mapScale
+   return px>=0&&px<=width&&py>=0&&py<=bottom
+  })
+  return {styles,fits,width:document.documentElement.scrollWidth}
  })
  assert.equal(result.styles.length,3)
  for(const style of result.styles){
@@ -58,9 +55,8 @@ for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],
    assert.equal(style.bottom,height)
   }
  }
- if(width===386)assert.notEqual(result.alpha,null)
- if(result.alpha!==null)assert.ok(result.alpha<20)
+ assert.ok(result.fits,'Croatia outline at '+width)
  assert.equal(result.width,width)
- console.log(width,'ok',result.alpha)
+ console.log(width,'ok')
 }
 await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

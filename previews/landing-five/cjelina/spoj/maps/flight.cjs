@@ -4,8 +4,8 @@ const assert=require('node:assert/strict')
 const page=await browser.newPage({viewport:{width:1280,height:800}})
 const errors=[]
 page.on('pageerror',err=>errors.push(err.message))
-for(const key of ['iskre','reljef','lanci']){
- await page.goto('http://127.0.0.1:8743/'+key+'/')
+{
+ await page.goto('http://127.0.0.1:8743/tema/')
  await page.evaluate(()=>window.cityReady)
  await page.evaluate(()=>go(0))
  await page.waitForFunction(()=>pos===0&&!locked)
@@ -23,10 +23,10 @@ for(const key of ['iskre','reljef','lanci']){
  assert.ok(page.url().endsWith('/ideje/'))
  await page.evaluate(()=>go(1))
  await page.waitForFunction(()=>pos===1&&!locked)
- assert.equal(await page.evaluate(()=>mapStyle),key)
+ assert.ok(page.url().endsWith('/tema/'))
  await page.evaluate(()=>go(0))
  await page.waitForFunction(()=>pos===0&&!locked)
- console.log(key,frames)
+ console.log('Iskre',frames)
 }
 assert.deepEqual(errors,[])
 await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

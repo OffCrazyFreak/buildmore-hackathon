@@ -17,7 +17,7 @@ for(let i=region.pins.length-1;i>0;i--){
  ;[region.pins[i],region.pins[j]]=[region.pins[j],region.pins[i]]
 }
 const paths=Array.from({length:Math.max(coast.length,4200)},()=>[Math.random()-.5,Math.random()-.5,Math.random()*.24])
-let direction=0,fill=0,angle=0,lastOrbit=0
+let direction=0,angle=0,lastOrbit=0
 function prepare(){
  ctx??=get('#sky').getContext('2d')
  width=innerWidth;height=innerHeight
@@ -47,60 +47,29 @@ function prepare(){
  for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
  if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
- if(mapStyle)positionAtlas()
+ positionAtlas()
  draw(pos)
 }
-function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function map(p,flight){
  ctx.clearRect(0,0,width,height)
  const passing=flight&&!flight.has(1)
  const zoom=passing?ease((p-.76)/.61):ease((p-1)/.35)
- const [zx,zy]=region.fer
  // One map unit spans 862 metres at FER. Match the first overhead frame.
  const targetScale=height*862/(2*2750*Math.tan(19*Math.PI/180))
- const k=scale*Math.pow(targetScale/scale,zoom)
- const cx=mix(mapWidth,width,zoom)/2-zx*k+scale*(zx-4)*(1-zoom)
- const cy=height/2-zy*k+(scale*(zy+4)+mapOffsetY)*(1-zoom)
- const art=mapStyle?drawAtlas(p,zoom,targetScale):null
- if(!art)geography(cx,cy,k,ease((p-.32)/.62))
+ const art=drawAtlas(p,zoom,targetScale)
  ctx.fillStyle='#b6ff92'
  if(p<=0)return
  ctx.globalAlpha=ease(p*5)*(1-ease((p-.94)/.18))
  const n=paths.length
  for(let i=0;ctx.globalAlpha&&i<n;i++){
   const [x,y]=pixels[Math.floor(i*pixels.length/n)]||[0,0]
-  const point=coast[Math.floor(i*coast.length/n)]
-  const [a,b]=art?project(...point):point
-  const toX=art?art.left+a*art.size:cx+a*k
-  const toY=art?art.top+b*art.size:cy+b*k
+  const [a,b]=coast[Math.floor(i*coast.length/n)]
+  const toX=art.left+a*art.size
+  const toY=art.top+b*art.size
   const [dx,dy,delay]=paths[i],u=ease((p-delay)/.76),arc=4*u*(1-u)
   ctx.fillRect(mix(x,toX,u)+dx*width*.55*arc,mix(y,toY,u)+dy*height*.8*arc,mobile?1:1.55,mobile?1:1.55)
  }
  ctx.globalAlpha=1
- if(passing||art)return
- const shown=ease((p-.78)/.22)*Math.max(fill,ease((p-1)/.08))
- ctx.fillStyle='#ffc27e'
- ctx.globalAlpha=.62*(1-ease((zoom-.5)/.4))
- ctx.beginPath()
- for(let i=0;ctx.globalAlpha&&i<region.pins.length*shown;i++){
-  const [x,y]=region.pins[i]
-  const px=cx+x*k,py=cy+y*k,r=Math.min(3,scale*.9+.35+zoom)
-  if(px< -3||py< -3||px>width+3||py>height+3)continue
-  ctx.moveTo(px+r,py);ctx.arc(px,py,r,0,Math.PI*2)
- }
- ctx.fill()
- ctx.globalAlpha=1-ease(zoom*4)
- if(ctx.globalAlpha)groups.forEach((g,i)=>{
-  const t=ease((shown-.75*i/groups.length)*4)
-  if(t)badge(g,cx+g.x*k,cy+g.y*k,t)
- })
- if(p<=1||flight)return
- ctx.globalAlpha=ease((p-1)/.055)*(1-ease((p-1.28)/.12))
- const x=cx+zx*k,y=cy+zy*k
- ctx.fillStyle='#53d636';dot(x,y,5)
- ctx.strokeStyle='#53d636';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11+zoom*14,0,7);ctx.stroke()
- ctx.font='bold '+(mobile?16:21)+'px system-ui'
- ctx.lineWidth=5;ctx.strokeStyle='#071d28';ctx.strokeText('Zagreb',x,y-38);ctx.fillText('Zagreb',x,y-38)
 }
 function show(s,opacity){
  const el=get(s)
@@ -110,7 +79,6 @@ function show(s,opacity){
  if(el.tagName==='CANVAS'||el.tagName==='SECTION')return
  el.style.pointerEvents=el.inert?'none':'auto'
 }
-setupMaps()
 const panelObserver=new ResizeObserver(entries=>{
  for(const {target:panel} of entries){
   panel.toggleAttribute('data-scrollable',panel.scrollHeight>panel.clientHeight+1)
@@ -145,7 +113,7 @@ function draw(p,flight=null){
  if(ctx&&p>0&&p<1.39){ctx.save();map(p,flight);ctx.restore()}
  const mapOpacity=flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09))
  show('#prices',mapOpacity)
- show('#mapVariants',mapOpacity)
+ logoSurface.hidden=p<=0||p>=1.39
  playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
  updateCredit(ease((p-.45)/.45)*(1-door))
@@ -189,7 +157,6 @@ function visit(i,ms=navigationMs){
  updateHeader(i)
  updateArrows(i)
  const duration=reduced.matches?0:ms*Math.abs(i-from)
- const initial=fill
  const startView=Math.min(from,4),endView=Math.min(i,4)
  const wallOnly=startView===4&&endView===4
  const flight=Math.abs(endView-startView)>1?new Set([Math.round(startView),endView]):null
@@ -200,7 +167,6 @@ function visit(i,ms=navigationMs){
   const t=duration?clamp((now-start)/duration):1
   const travel=flight?mix(t,ease(t),.4):t
   const p=mix(startView,endView,travel)
-  fill=i===0?initial*ease(p):mix(initial,1,ease(t*6))
   if(wallOnly){
    pos=mix(from,i,t)
    drawWallPage(t<.5?from:i,direction*(t<.5?t:t-1))
