@@ -1,16 +1,18 @@
-# BuildMore Hackathon 
+# BuildMore
 
-A single animated hero for the BuildMore Hackathon: the letters are the only light source, embers stream out of them across the screen, letters spring away from the pointer and spray sparks when they move fast, and a press pulls every ember inward.
+Website of the BuildMore student hackathon, 15 to 17 January 2027 at FER Zagreb: [buildmore.pingai.eu](https://buildmore.pingai.eu).
 
-## Structure
+## Layout
 
-- `index.html`: markup, Google Fonts link and the concept comment on line 2.
-- `style.css`: palette (including the ember colours and trail fade the canvas reads at startup), fonts and the glow on the headline.
-- `main.js`: reads the palette and wires the shared modules together.
-- `shared/`: ES modules and `hero.css`, one concern per file: the frame loop, canvas sizing, pointer state, text splitting, spring letters, the flow field, the ember field and trail drawing.
+- `public/`: the published site, static files only.
+- `wrangler.json`: Cloudflare Workers config that serves `public/` on `buildmore.pingai.eu`.
+- `archive/teaser/`: the first animated teaser page that GitHub Pages used to serve.
 
-## Running locally
+## Deploying
 
-The page loads `main.js` as a native ES module, which browsers refuse over `file://`, so serve the folder over HTTP: `python3 -m http.server`, then open `http://localhost:8000/`. No build step, no bundler, no npm packages. Google Fonts is the only external request.
+From the repository root: `npx wrangler deploy`. The Cloudflare account is the one `wrangler login` is signed in to.
 
-[Published with GitHub Pages](https://offcrazyfreak.github.io/buildmore-hackathon/) from the `main` branch.
+## Missing from this repository
+
+- The two orbit videos (`public/spoj/orbit-576.webm` and `public/spoj/orbit-1344.webm`, about 38 MB) are not committed. The page checks that the browser can play them and falls back to still images, so the site works without them.
+- `public/` is generated output. The sources of the current design live outside this repository for now.

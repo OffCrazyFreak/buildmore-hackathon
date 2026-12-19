@@ -1,0 +1,8 @@
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+/spoj/*.pdf
+  X-Robots-Tag: noindex
+/spoj/assets/*
+  Cache-Control: public, max-age=86400
