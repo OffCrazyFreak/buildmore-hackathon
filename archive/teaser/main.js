@@ -4,9 +4,6 @@ import { createSpringLetters } from "./shared/spring-letters.js";
 import { createEmberField } from "./shared/ember-field.js";
 import { drawTrails } from "./shared/trails.js";
 
-// Keep the animation available if a browser blocks analytics.
-void import("./visit-count.js").catch(() => {});
-
 function readPalette() {
   const css = getComputedStyle(document.documentElement);
   const read = (name) => css.getPropertyValue(name).trim();
