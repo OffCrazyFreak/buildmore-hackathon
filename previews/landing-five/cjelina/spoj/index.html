@@ -83,7 +83,6 @@ section,.screen{overscroll-behavior:contain}
 }
 #plan {text-shadow:0 1px 5px #061108}
 #plan p,#plan dd {color:#dae9ee}
-#credit {background:#0a1b0ccc;padding:4px 8px;border-radius:6px;color:#e3f3f4}
 #ideas {text-shadow:0 1px 5px #061108;font-size:clamp(15px,min(1.35vw,2.1vh),21px)}
 #ideas h2 {font-size:clamp(42px,min(6vw,10vh),112px)}
 #ideas p {margin-top:.85em}
@@ -388,7 +387,6 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  box-shadow:0 0 10px #55ee4366;
 }
 #menuToggle {display:none}
-#credit {top:auto;bottom:10px;left:1%;font-size:10px}
 @media(min-width:801px) and (aspect-ratio>1/1){
  #plan,#ideas{top:51%;max-height:80%}
 }
@@ -451,12 +449,6 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourArrows button:first-child{left:max(14px,2vw,env(safe-area-inset-left))}
 #tourArrows button:last-child{right:max(14px,2vw,env(safe-area-inset-right))}
 #tourArrows button:disabled{opacity:.42;cursor:default}
-@media(min-width:801px) and (aspect-ratio>1/1){
- #credit{left:calc(2vw + 54px);bottom:calc(24px + env(safe-area-inset-bottom))}
-}
-@media(max-width:800px),(max-aspect-ratio:1/1){
- #credit{bottom:auto;top:61px;left:5%;font-size:9px}
-}
 :root {
  --glass:rgba(5,15,10,.48);
  --glass-filter:blur(3px) saturate(135%);
@@ -532,6 +524,44 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  from{opacity:0;translate:0 -7px}
  to{opacity:1;translate:0 0}
 }
+#credit{
+ position:fixed;
+ top:auto;
+ left:50%;
+ bottom:calc(38px + env(safe-area-inset-bottom));
+ transform:translate(-50%,50%);
+ display:grid;
+ place-items:center;
+ width:26px;
+ height:26px;
+ border-radius:14px;
+ font:500 10px/1.2 system-ui,sans-serif;
+ white-space:nowrap;
+}
+#credit:has([aria-expanded=true]){width:min(198px,100vw - 120px)}
+#credit button,#mapSources{
+ position:absolute;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:44px;
+}
+#credit button{width:44px;padding:0}
+#credit button:hover,#credit a:hover{color:var(--green)}
+#mapSources{gap:4px}
+#mapSources a{color:inherit;text-underline-offset:2px;text-decoration-color:#c3d9c180}
+#credit button[aria-expanded=true],#mapSources[inert]{
+ opacity:0;
+ visibility:hidden;
+ transform:scale(.88);
+ pointer-events:none;
+}
+@media(max-width:319px){#credit{font-size:9px}}
+@media(prefers-reduced-motion:no-preference){
+ #credit{transition:width var(--reveal)}
+ #credit button,#mapSources{transition:opacity .15s .1s,transform var(--reveal),visibility 0s .1s}
+ #credit button[aria-expanded=true],#mapSources[inert]{transition:opacity .1s,transform .15s,visibility 0s .1s}
+}
 </style><body>
 <div data-tour="home"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
 <main><header id="tourHeader" data-home data-compact>
@@ -572,7 +602,19 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 
 <div id="pins"><b>C</b><b>B · B5</b><b>A · A-201 i A-202</b><b>D</b></div>
 <section id="prices"><div class="topic">Tema</div><h1>Otvorene <br>cijene</h1><p>Trgovci svakodnevno objavljuju cjenike. Što možeš izgraditi s tim podacima?</p></section>
-<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenFreeMap · OpenMapTiles · © OpenStreetMap contributors</a><div id="shade"></div><section id="ideas"><h2>Što bi ti <br>napravio?</h2>
+<div id="credit" inert>
+ <button type="button" aria-label="Prikaži izvore karte" aria-controls="mapSources" aria-expanded="false">
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+   <circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.2"/>
+  </svg>
+ </button>
+ <span id="mapSources" inert>
+  <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>
+  ·
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+ </span>
+</div>
+<div id="shade"></div><section id="ideas"><h2>Što bi ti <br>napravio?</h2>
 <p>Uz AI agente u jednom vikendu pokušaj napraviti prototip koji ti danas zvuči preambiciozno.</p>
 <ul><li>Nadogradi <a href="https://github.com/senko/cijene-api" target="_blank" rel="noopener">cijene-api</a>.</li><li>Spoji cijene s nutritivnim vrijednostima.</li><li>Napravi WhatsApp asistenta za kupnju.</li><li>Usporedi otvorene cijene u Hrvatskoj i Srbiji.</li><li>Predvidi promjenu cijene omiljene kave.</li><li>Pronađi najjeftiniju trgovinu koja još radi.</li></ul></section>
 <section id="plan"><h2>Tri dana na FER-u</h2><p><a href="https://www.google.com/maps/search/?api=1&query=FER+Zagreb" target="_blank" rel="noopener">Zagreb</a> ili od kuće · 15.01. do 17.01.2027.</p><div class="agenda"><div><h3>Petak <time>15.01.</time></h3><dl><dt>15:00 do 17:00 · B5</dt><dd>Otvaranje i govori partnera. Upoznaj ekipu i odaberi problem.</dd><dt>18:00 do 21:00 · A-201 i A-202 ili od kuće</dt><dd>Kreni s izradom prototipa.</dd></dl></div><div><h3>Subota <time>16.01.</time></h3><dl><dt>12:00 do 21:00 · A-201 i A-202 ili od kuće</dt><dd>Razvij rješenje i provjeri kako radi. Snimi kratku prezentaciju za žiri.</dd></dl></div><div><h3>Nedjelja <time>17.01.</time></h3><dl><dt>Do 12:00 · Online</dt><dd>Predaj kod i video do dvije minute. Žiri prema snimkama bira finaliste.</dd><dt>16:00 · B5</dt><dd>Ako uđeš u finale, predstavi rad uživo na FER-u. Imaš pet minuta za izlaganje i još pet za pitanja.</dd><dt>18:00 · B5</dt><dd>Proglašenje pobjednika, dodjela nagrada i zatvaranje hackathona.</dd></dl></div></div></section>
@@ -1498,6 +1540,35 @@ function setupHeader(){
   }
  }
 }
+function setupCredit(){
+ const button=get('#credit button')
+ const sources=get('#mapSources')
+ let timer,visible=false
+ function expand(){
+  clearTimeout(timer)
+  const keyboard=button.matches(':focus-visible')
+  button.setAttribute('aria-expanded','true')
+  sources.inert=false
+  if(keyboard)requestAnimationFrame(()=>sources.querySelector('a').focus({preventScroll:true}))
+  timer=setTimeout(collapse,5000)
+ }
+ function collapse(){
+  clearTimeout(timer)
+  button.setAttribute('aria-expanded','false')
+  sources.inert=true
+ }
+ button.onclick=expand
+ return function updateCredit(opacity){
+  show('#credit',opacity)
+  if(!opacity&&visible){
+   visible=false
+   collapse()
+  }else if(opacity===1&&!visible){
+   visible=true
+   expand()
+  }
+ }
+}
 const get=s=>document.querySelector(s)
 let ctx
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -1609,6 +1680,7 @@ function show(s,opacity){
 startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
+const updateCredit=setupCredit()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
@@ -1634,7 +1706,7 @@ function draw(p,flight=null){
  show('#prices',flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09)))
  playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
- show('#credit',ease((p-.45)/.45)*(1-door))
+ updateCredit(ease((p-.45)/.45)*(1-door))
  if(p>1.31&&!playingOrbit){
   const shift=side*(1-door)
   window.fly(orbit,shift,close,door,mobile,angle*orbit,step)

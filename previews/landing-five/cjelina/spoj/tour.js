@@ -109,6 +109,7 @@ function show(s,opacity){
 startCity()
 const updateArrows=setupArrows()
 const updateHeader=setupHeader()
+const updateCredit=setupCredit()
 let orbitAt=null
 window.useRecordedFlight=()=>{orbitAt??=prepareOrbit()}
 let playingOrbit=false
@@ -134,7 +135,7 @@ function draw(p,flight=null){
  show('#prices',flight&&!flight.has(1)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09)))
  playingOrbit=orbitAt?.(passingCity?0:p)??false
  show('#world',rise>0&&!playingOrbit?1:0)
- show('#credit',ease((p-.45)/.45)*(1-door))
+ updateCredit(ease((p-.45)/.45)*(1-door))
  if(p>1.31&&!playingOrbit){
   const shift=side*(1-door)
   window.fly(orbit,shift,close,door,mobile,angle*orbit,step)

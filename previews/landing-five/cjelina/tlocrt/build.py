@@ -64,6 +64,9 @@ combined=change(combined,"{read('spoj/hero.css')}","{read('spoj/hero.css')}{read
 combined=change(combined,"<main>","<main>{read('spoj/header.html')}")
 combined=change(combined,"{read('spoj/wall.css')}","{read('spoj/wall.css')}{read('spoj/header.css')}{read('spoj/glass.css')}")
 combined=change(combined,"{read('spoj/tap.js')}","{read('spoj/tap.js')}{read('spoj/header.js')}")
+combined=combined[:combined.index('<a id="credit"')]+"{read('spoj/credit.html')}"+combined[combined.index('</a>',combined.index('<a id="credit"'))+4:]
+combined=change(combined,"{read('spoj/glass.css')}","{read('spoj/glass.css')}{read('spoj/credit.css')}")
+combined=change(combined,"{read('spoj/header.js')}","{read('spoj/header.js')}{read('spoj/credit.js')}")
 exec(Path('spoj/assets.py').read_text())
 exec(compile(combined,'prelet/build.py','exec'))
 

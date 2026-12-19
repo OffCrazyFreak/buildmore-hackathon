@@ -1,0 +1,33 @@
+const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--ignore-gpu-blocklist']});
+const assert=require('node:assert/strict')
+await Promise.all([375,1440].map(async width=>{
+ const page=await browser.newPage({viewport:{width,height:812},hasTouch:width===375})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto('http://127.0.0.1:8743/#spoj/about')
+ const f=page.frameLocator('iframe'),credit=f.locator('#credit'),info=credit.locator('button')
+ const wait=async open=>f.locator('#credit button[aria-expanded="'+open+'"]').waitFor({state:'attached',timeout:6500})
+ await wait(true)
+ await page.waitForTimeout(500)
+ const box=await credit.boundingBox()
+ assert.equal(box.x+box.width/2,width/2)
+ assert.equal(await credit.locator('a').count(),2)
+ await page.screenshot({path:'/tmp/credit'+width+'.jpg'})
+ await wait(false)
+ await page.waitForTimeout(300)
+ assert.equal((await credit.boundingBox()).width,26)
+ if(width===375)await info.tap()
+ else await info.click()
+ await wait(true)
+ const start=Date.now()
+ await wait(false)
+ const elapsed=Date.now()-start
+ assert.ok(elapsed>=4800&&elapsed<5500)
+ await page.waitForTimeout(300)
+ await page.screenshot({path:'/tmp/icon'+width+'.jpg'})
+ assert.deepEqual(errors,[])
+ console.log(width,elapsed)
+ await page.close()
+}))
+await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

@@ -6,7 +6,6 @@
 }
 #plan {text-shadow:0 1px 5px #061108}
 #plan p,#plan dd {color:#dae9ee}
-#credit {background:#0a1b0ccc;padding:4px 8px;border-radius:6px;color:#e3f3f4}
 #ideas {text-shadow:0 1px 5px #061108;font-size:clamp(15px,min(1.35vw,2.1vh),21px)}
 #ideas h2 {font-size:clamp(42px,min(6vw,10vh),112px)}
 #ideas p {margin-top:.85em}
