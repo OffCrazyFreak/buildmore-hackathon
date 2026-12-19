@@ -9,4 +9,4 @@ Static site served by Cloudflare Workers from `public/`. No build step runs in t
 - Never deploy to `buildmore.pingai.eu` without the owner's go-ahead.
 - `archive/teaser/` is the old GitHub Pages page. Leave it unchanged.
 - No em dashes or en dashes anywhere: code, copy, commits.
-- Commit message: `type(scope): Short summary in imperative mood`, with a `Changes:` list. No trailers.
+- Commit message: `type(scope): Short summary in imperative mood`. No trailers.

@@ -6,7 +6,7 @@ Website of the BuildMore student hackathon, 15 to 17 January 2027 at FER Zagreb:
 
 - `public/`: the published site, static files only.
 - `wrangler.json`: Cloudflare Workers config that serves `public/` on `buildmore.pingai.eu`.
-- `archive/teaser/`: the first animated teaser page that GitHub Pages served until December 2026.
+- `archive/teaser/`: the first animated teaser page that GitHub Pages used to serve.
 
 ## Deploying
 
