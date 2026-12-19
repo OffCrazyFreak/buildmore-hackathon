@@ -18,3 +18,7 @@ for(const note of document.querySelectorAll('.idea-note')){
 new MutationObserver(closeIdeaNotes).observe(get('#ideas'),{attributes:true,attributeFilter:['inert']})
 get('#ideas').addEventListener('scroll',closeIdeaNotes,{passive:true})
 addEventListener('resize',closeIdeaNotes)
+get('#ideas [data-go]').addEventListener('click',event=>{
+ event.preventDefault()
+ go(stops.indexOf(event.currentTarget.dataset.go))
+})
