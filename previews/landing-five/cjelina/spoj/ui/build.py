@@ -1,5 +1,6 @@
 """Compose Spoj from shared landing content and the local scene controls."""
 from pathlib import Path
+from hashlib import sha256
 from bs4 import BeautifulSoup
 
 root = Path('spoj')
@@ -42,6 +43,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     styles = bundle('plan hall region hero wall header glass credit ui/panels maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
     scripts = bundle('region sparks orbit ui/landmark renderer tap header credit ui/routes maps/atlas maps/cities maps/view maps/controls tour', 'js')
+    scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -55,7 +57,6 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
 {read('hero.html')}
 {content.select_one('#pins')}
-<b id="landmark"></b>
 <div id="panels">{panels}</div>
 {read('credit.html')}
 <div id="room"><div id="videoWall">
@@ -66,8 +67,10 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <article>{application()}</article><article>{partners}</article><article><h2>Česta pitanja</h2>{faq}</article>
 </div></div></div>
 </main>
+<b id="landmark"></b>
 <script>{form_script}</script>
-<script>const routes={read('ui/routes.json')};
+<script>const sceneURL='scene.js?v={scene_version}';
+const routes={read('ui/routes.json')};
 const region={read('assets/region.json')};
 const borderData="{read('maps/borders.path')}";
 {scripts}</script></body></html>'''

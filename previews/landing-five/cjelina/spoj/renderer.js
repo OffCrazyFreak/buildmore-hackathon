@@ -37,7 +37,7 @@ function startCity(){
    busy=false
   }
   const script=document.createElement('script')
-  script.src='scene.js'
+  script.src=sceneURL
   script.onload=()=>{
    render=window.makeCity(canvas)
    pending=latest
@@ -59,7 +59,7 @@ function startCity(){
   if(!latest)window.fly(0,0,0,0,mobile,0)
   if(location.protocol==='file:'||!canvas.transferControlToOffscreen||!window.Worker)return fallback()
   try{
-   worker=new Worker('scene.js')
+   worker=new Worker(sceneURL)
    worker.onerror=fallback
    worker.onmessage=({data})=>{
     if(data.software){window.useRecordedFlight(landmark.videoFrame);return}

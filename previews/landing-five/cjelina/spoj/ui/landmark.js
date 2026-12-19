@@ -1,5 +1,9 @@
 function setupLandmark(sendVideo){
- const pin=get('#landmark')
+ const pin=get('#landmark'),copy=get('#ideas')
+ const observer=new ResizeObserver(()=>{
+  copy.toggleAttribute('data-scrollable',copy.scrollHeight>copy.clientHeight+1)
+ })
+ observer.observe(copy)
  let pointer=null,half=0,tracking=null
  function hide(){
   tracking=null
@@ -42,8 +46,8 @@ function setupLandmark(sendVideo){
   sendVideo({args:[1,1,0,0,video.videoWidth<=800,orbitAngle(time)],w:video.videoWidth,h:video.videoHeight,
    video:true,pointer:coords(view),view})
  }
- addEventListener('pointermove',event=>{
-  if(event.pointerType==='touch'||event.target.closest('button,a,header,section'))return clear()
+ function trackCity(event){
+  if(event.target.closest('button,a,header,summary,input,textarea,select'))return clear()
   pointer={x:event.clientX,y:event.clientY}
   if(tracking&&Math.hypot(tracking.x-pointer.x,tracking.y-pointer.y)>4)tracking=null
   if(!visible())return
@@ -51,7 +55,8 @@ function setupLandmark(sendVideo){
    const video=get('#orbit')
    videoFrame(video,video.currentTime)
   }else if(reduced.matches)window.fly(1,1,0,0,mobile,angle)
- })
+ }
+ addEventListener('pointermove',trackCity,{capture:true,passive:true})
  document.documentElement.addEventListener('pointerleave',clear)
  addEventListener('blur',clear)
  return {coords,show,hide,videoFrame}

@@ -107,6 +107,7 @@ function show(s,opacity){
  if(el.tagName==='SECTION')el.parentElement.style.setProperty('--reveal-copy',opacity)
  el.style.opacity=opacity
  el.inert=opacity<.95
+ if(el.id==='world'||el.id==='ideas')return
  el.style.pointerEvents=el.inert||el.tagName==='CANVAS'?'none':'auto'
 }
 setupMaps()

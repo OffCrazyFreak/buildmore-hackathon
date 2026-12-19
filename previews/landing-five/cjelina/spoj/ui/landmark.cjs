@@ -11,6 +11,20 @@ async function openCity(reducedMotion){
 }
 const page=await openCity('reduce')
 const label=page.locator('#landmark.raised')
+const panel=page.locator('#ideas')
+assert.equal(await panel.evaluate(el=>{
+ const {left,top}=el.getBoundingClientRect()
+ return document.elementFromPoint(left+40,top+40).id
+}),'world')
+assert.ok(await panel.locator('a').evaluate(link=>{
+ const r=link.getBoundingClientRect()
+ return document.elementFromPoint(r.left+5,r.top+5)===link
+}))
+await panel.evaluate(el=>el.parentElement.style.left='10%')
+await page.mouse.move(216,280)
+await label.filter({hasText:'Toranj Cibona'}).waitFor({timeout:3000})
+assert.equal(await page.evaluate(()=>document.elementFromPoint(216,280).id),'world')
+await panel.evaluate(el=>el.parentElement.style.removeProperty('left'))
 for(const [x,y,name] of [[216,280,'Toranj Cibona'],[165,333,'HOTO toranj'],[315,554,'Eurotower'],[408,201,'Hotel Westin'],[456,466,'FER · Zgrada B']]){
  await page.mouse.move(x,y)
  await label.filter({hasText:name}).waitFor({timeout:3000})

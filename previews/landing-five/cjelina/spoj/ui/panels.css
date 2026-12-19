@@ -1,4 +1,13 @@
 :root{--controls-height:calc(74px + env(safe-area-inset-bottom))}
+#panels{
+ position:fixed;
+ inset:0;
+ z-index:2;
+ pointer-events:none;
+}
+#world:not([inert]),#orbit:not([hidden]),#ideas:not([inert]) a{pointer-events:auto}
+#ideas,.scene-panel::before{pointer-events:none}
+#ideas[data-scrollable]:not([inert]){pointer-events:auto}
 .scene-panel{
  position:absolute;
  right:5%;
