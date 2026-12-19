@@ -389,8 +389,9 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   position:absolute;
   top:100%;
   right:calc(10px + env(safe-area-inset-right));
-  width:min(260px,100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
-  padding:0 22px 10px;
+  width:max-content;
+  max-width:calc(100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
+  padding:0 16px;
   flex-direction:column;
   gap:0;
   border-radius:12px;
@@ -404,7 +405,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
  #menuToggle[aria-expanded=false]+nav{display:none}
  #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
  #tourLinks button:first-child{border:0}
- #tourLinks [aria-current]::after{inset:calc(50% - 3px) 2px auto auto;width:7px;height:7px;border-radius:50%}
+ #tourLinks [aria-current]::after{inset:calc(50% - 3px) -11px auto auto;width:6px;height:6px;border-radius:50%}
 }
 @media(prefers-reduced-motion:no-preference){
  #tourHeader::before,#tourHeader:not([data-home]) .brand{transition:opacity .24s}
