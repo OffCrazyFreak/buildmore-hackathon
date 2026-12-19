@@ -20,12 +20,12 @@
 }
 
 /* The wall scrolls, so a note above the first item would be clipped; it opens downward there. */
-#videoWall .partnerList a[data-tip]::after{bottom:auto;top:calc(100% + 10px);left:0;translate:0 -4px}
-#videoWall .partnerList a[data-tip]:is(:hover,:focus-visible)::after{translate:0 0}
+#videoWall .partnerList a[data-tip]::after{bottom:auto;top:calc(100% + 10px);translate:-50% -4px}
+#videoWall .partnerList a[data-tip]:is(:hover,:focus-visible)::after{translate:-50% 0}
 
-.heroPartners{margin-top:clamp(34px,8vh,84px);--logo-height:clamp(28px,4.2vh,44px)}
+.heroPartners{margin-top:clamp(56px,14vh,150px);--logo-height:clamp(28px,4.2vh,44px)}
 
 /* The wall repeats the hero beside its tabs, and the Partneri tab already lists every logo. */
 #wallBrand .heroPartners{display:none}
 
-#videoWall .partnerList{margin-bottom:2.2em;padding-bottom:1.6em;border-bottom:1px solid #b6ff9224;--logo-height:clamp(32px,3.4cqw,46px)}
+#videoWall .partnerList{justify-content:center;margin-bottom:2.6em;--logo-height:clamp(32px,3.4cqw,46px)}
