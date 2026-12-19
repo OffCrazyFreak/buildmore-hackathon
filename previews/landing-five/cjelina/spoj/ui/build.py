@@ -40,6 +40,9 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
     for section in BeautifulSoup(read('copy.html'), 'html.parser').find_all('section'):
         content.select_one('#' + section['id']).replace_with(section)
+    for button in content.select('nav button'):
+        if button.string == 'Pitanja':
+            button.string = 'FAQ'
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
     styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/poster maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
