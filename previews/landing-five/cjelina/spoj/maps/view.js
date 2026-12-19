@@ -1,6 +1,3 @@
-const styles={iskre:'Iskre',reljef:'Reljef',lanci:'Lanci'}
-const requested=new URLSearchParams(location.search).get('karta')
-let mapStyle=Object.hasOwn(styles,requested)?requested:null
 let selectedChain='',atlas=null,mapX=0,mapY=0,mapScale=1
 const pointerMap={x:-999,y:-999}
 function positionAtlas(){
@@ -94,7 +91,7 @@ function animateAtlas(c,mx,my){
 let animation=0,lastPaint=0
 function playAtlas(now){
  if(!mapStyle||pos!==1||locked||reduced.matches){animation=0;return}
- if(now-lastPaint>32&&!document.hidden){
+ if(ctx&&now-lastPaint>32&&!document.hidden){
   lastPaint=now
   ctx.save();map(1);ctx.restore()
  }

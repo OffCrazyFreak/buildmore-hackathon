@@ -5,7 +5,7 @@ for(const width of [375,1440]){
  const page=await browser.newPage({viewport:{width,height:width===375?812:900},hasTouch:width===375,reducedMotion:'reduce'})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.goto('http://127.0.0.1:8743/#spoj/home')
+ await page.goto('http://127.0.0.1:8743/')
  const f=page,main=f.locator('main')
  await main.waitFor()
  await main.evaluate(()=>window.cityReady)
@@ -46,7 +46,7 @@ for(const width of [375,1440]){
  await page.close()
 }
 const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'})
-await page.goto('http://127.0.0.1:8743/spoj/')
+await page.goto('http://127.0.0.1:8743/')
 const cue=page.locator('#scrollCue')
 await cue.waitFor()
 await page.waitForTimeout(4100)

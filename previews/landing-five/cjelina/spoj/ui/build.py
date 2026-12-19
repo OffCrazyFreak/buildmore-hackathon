@@ -40,7 +40,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     title.extend(['Otvoreno ', content.new_tag('br'), 'tržište'])
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
     styles = bundle('plan hall region hero wall header glass credit ui/panels maps/styles', 'css')
-    scripts = bundle('region sparks orbit renderer tap header credit maps/atlas maps/view maps/controls tour', 'js')
+    scripts = bundle('region sparks orbit renderer tap header credit ui/routes maps/atlas maps/view maps/controls tour', 'js')
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -65,6 +65,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 </div></div></div>
 </main>
 <script>{form_script}</script>
-<script>const region={read('assets/region.json')};
+<script>const routes={read('ui/routes.json')};
+const region={read('assets/region.json')};
 {scripts}</script></body></html>'''
     (root / 'index.html').write_text(page.replace(' ↗', ''))

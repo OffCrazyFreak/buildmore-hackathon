@@ -1,28 +1,30 @@
 const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/playwright-core');
-(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox']});
+(async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--ignore-gpu-blocklist']});
 const assert=require('node:assert/strict')
 const url='http://127.0.0.1:8743/'
-const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
-p.setDefaultTimeout(12000)
+const page=await browser.newPage({viewport:{width:1860,height:912},reducedMotion:'reduce'})
 const errors=[]
-p.on('pageerror',e=>errors.push(e.message))
-await p.goto(url)
-const ids=await p.evaluate(()=>data.map(d=>d.dir))
-for(const id of ids){
- await p.goto(url+'#'+id+'/home')
- await p.waitForFunction(()=>stage.firstChild?.ready)
- for(const key of ['about','theme','schedule','partners','faq','apply','home']){
-  await p.selectOption('.jump',key)
-  await p.waitForTimeout(100)
-  const [hash,ok]=await p.evaluate(key=>{
-   const f=stage.firstChild,w=f.contentWindow
-   const el=f.contentDocument.querySelector('[data-tour="'+key+'"]')
-   return [location.hash,key==='home'?w.scrollY<2:el&&el.getBoundingClientRect().top<w.innerHeight&&el.getBoundingClientRect().bottom>0]
-  },key)
-  if(hash!=='#'+id+'/'+key||!ok)errors.push([id,key,hash,ok])
- }
- console.log(id,errors.length)
+page.on('pageerror',err=>errors.push(err.message))
+page.on('response',response=>{if(response.status()>=400)errors.push(response.url())})
+const destinations=['','tema','ideje','raspored','prijava','partneri','pitanja','iskre','reljef','lanci']
+for(const [i,name] of destinations.entries()){
+ const address=url+(name?name+'/':'')
+ const response=await page.goto(address)
+ assert.equal(response.status(),200)
+ const index=i<7?i:1
+ assert.equal(await page.evaluate(()=>target),index)
+ assert.equal(page.url(),address)
+ await page.reload()
+ assert.equal(page.url(),address)
+ assert.equal(await page.evaluate(()=>target),index)
+ assert.equal(await page.locator('iframe,#overview,#mapPicker,.jump').count(),0)
+ if(index===1)assert.equal(await page.locator('#prices h1').textContent(),'Otvoreno tržište')
+ if(i>=7)assert.equal(await page.evaluate(()=>mapStyle),name)
+ console.log(address,'ok')
 }
-console.log(errors)
+await page.goto(url+'#spoj/schedule/mobile')
+await page.waitForURL(url+'raspored/')
+await page.reload()
+assert.equal(await page.evaluate(()=>target),3)
 assert.deepEqual(errors,[])
 await browser.close()})().catch(err=>{console.error(err);process.exit(1)})

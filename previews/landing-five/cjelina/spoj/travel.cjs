@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const page=await browser.newPage({viewport:{width:1280,height:800}})
 const errors=[]
 page.on('pageerror',err=>errors.push(err.message))
-await page.goto('http://127.0.0.1:8743/spoj/')
+await page.goto('http://127.0.0.1:8743/')
 await page.evaluate(()=>window.cityReady)
 async function travel(selector,end){
  const result=await page.evaluate(async({selector,end})=>{

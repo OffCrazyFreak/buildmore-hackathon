@@ -2,7 +2,7 @@ const {chromium}=require('/home/jj/.t3/runtime/versions/0.1.16/node_modules/play
 (async()=>{const browser=await chromium.launch({executablePath:'/home/jj/.t3/tools/chrome-headless-shell/linux64/158.0.8127.88/chrome-headless-shell',args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--ignore-gpu-blocklist']});
 const assert=require('node:assert/strict')
 const page=await browser.newPage({reducedMotion:'reduce'})
-await page.goto('http://127.0.0.1:8743/spoj/')
+await page.goto('http://127.0.0.1:8743/')
 await page.evaluate(()=>window.cityReady)
 await page.waitForFunction(()=>layers[0][3].width>0)
 for(const [width,height] of [[320,568],[375,812],[386,844],[430,932],[768,1024],[1440,900]]){
