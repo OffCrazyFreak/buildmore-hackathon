@@ -50,7 +50,7 @@
 }
 #videoWall nav{
  padding:0;
- background:linear-gradient(#090c0a 78%,#090c0ad9);
+
  justify-content:space-between;
  font-size:clamp(11px,1.14cqw,17px);
  border-color:#b6ff9233;
@@ -84,7 +84,7 @@
 #videoWall fieldset{margin:1em 0;min-width:0;border:1px solid #c1e9b64d}
 #videoWall .controls{margin:2cqh 0}
 #videoWall .cta{display:block;text-align:center;padding:.62em 1.6em;font-weight:700;text-decoration:none}
-#videoWall .cta:hover{background:#b6ff92;box-shadow:0 0 20px #42de3033}
+
 #videoWall details{padding:.75em 0}
 #videoWall summary{color:#e1eadc;list-style:none}
 #videoWall summary::after{content:'+';float:right;color:var(--green);font:1.25em monospace}

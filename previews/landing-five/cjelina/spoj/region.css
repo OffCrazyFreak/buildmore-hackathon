@@ -4,7 +4,7 @@
  font-size:clamp(13px,calc(var(--u)*.027),32px);
  line-height:1.35;text-shadow:0 2px 6px #07150b;
 }
-#prices:before{content:'';position:absolute;inset:-26% -38% -29% -33%;background:radial-gradient(ellipse,#07150bfa 15%,#07150bf5 48%,#07150bbd 59%,transparent 73%);z-index:-1}
+#prices:before{content:'';position:absolute;inset:-26% -38% -29% -33%;z-index:-1}
 #prices h1{font-size:calc(var(--u)*.093);white-space:normal}
 #prices h1 br{display:block}
 #prices .topic{font-size:1em;margin-bottom:.45em;font-weight:650}
@@ -25,7 +25,7 @@
  }
  #prices:before{
   inset:-12vh -6% calc(-74px - env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,#061108e8 13vh,#061108fa 29vh);
+
  }
  #prices h1{font-size:clamp(38px,min(14vw,6.8vh),76px)}
  #prices p{margin:.65em 0 0}
