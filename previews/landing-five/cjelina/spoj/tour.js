@@ -4,7 +4,12 @@ const clamp=x=>Math.min(1,Math.max(0,x))
 function ease(t){t=clamp(t);return t*t*(3-2*t)}
 const mix=(a,b,t)=>a+(b-a)*t
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let finished=-1000,width,height,mobile,target=0,pos=0,frame,locked=false
+let finished=-1000,width,height,mobile,pixels=[],target=0,pos=0,frame,locked=false
+// Each spark leaves a letter of the title and lands at a random point of the Earth on the goal screen.
+const paths=Array.from({length:4200},()=>{
+ const turn=Math.random()*Math.PI*2,reach=Math.sqrt(Math.random())
+ return [Math.random()-.5,Math.random()-.5,Math.random()*.24,Math.cos(turn)*reach,Math.sin(turn)*reach]
+})
 let seed=1127
 for(let i=region.pins.length-1;i>0;i--){
  seed=seed*16807%2147483647
@@ -19,9 +24,42 @@ function prepare(){
  const ratio=Math.min(2,devicePixelRatio)
  ctx.canvas.width=width*ratio;ctx.canvas.height=height*ratio
  ctx.scale(ratio,ratio)
+ const mask=document.createElement('canvas')
+ const density=Math.min(1,600/width)
+ mask.width=Math.ceil(width*density)
+ mask.height=Math.ceil(height*density)
+ const brush=mask.getContext('2d',{willReadFrequently:true})
+ brush.scale(density,density)
+ brush.textAlign='center'
+ brush.textBaseline='middle'
+ const heading=get('#hero h1')
+ brush.font=getComputedStyle(heading).fontSize+' Flight'
+ brush.fillStyle='#f5fff0'
+ for(const letter of heading.querySelectorAll('.letter')){
+  const bounds=letter.getBoundingClientRect()
+  brush.fillText(letter.textContent,bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+ }
+ const w=brush.canvas.width,data=brush.getImageData(0,0,w,brush.canvas.height).data
+ pixels=[]
+ const step=Math.max(1,Math.floor(w/520))
+ for(let x=0;x<w;x+=step)for(let y=0;y<brush.canvas.height;y+=step)
+ if(data[4*(y*w+x)+3]>170)pixels.push([x/density,y/density])
  layoutRegion()
  positionAtlas()
  draw(pos)
+}
+function sparksToEarth(q){
+ ctx.clearRect(0,0,width,height)
+ ctx.globalAlpha=ease(q*5)*(1-ease((q-.8)/.2))
+ if(!ctx.globalAlpha||!pixels.length)return
+ const disc=earthDisc(),n=paths.length,size=mobile?1:1.55
+ ctx.fillStyle='#b6ff92'
+ for(let i=0;i<n;i++){
+  const [x,y]=pixels[Math.floor(i*pixels.length/n)]
+  const [dx,dy,delay,ox,oy]=paths[i],u=ease((q-delay)/.76),arc=4*u*(1-u)
+  ctx.fillRect(mix(x,disc.x+ox*disc.radius,u)+dx*width*.55*arc,mix(y,disc.y+oy*disc.radius,u)+dy*height*.8*arc,size,size)
+ }
+ ctx.globalAlpha=1
 }
 function map(p,flight){
  ctx.clearRect(0,0,width,height)
@@ -75,7 +113,8 @@ function draw(q,flight=null){
  const descent=passingCampus?2.45:3
  const door=ease((p-descent)/(3+entrance-descent))
  const step=(p-3-entrance)/(1-entrance)
- show('#sky',p>0?1-rise:0)
+ show('#sky',p>0?1-rise:q>0&&q<1?1:0)
+ if(ctx&&q>0&&q<1){ctx.save();sparksToEarth(q);ctx.restore()}
  if(ctx&&p>0&&p<1.39){ctx.save();map(p,flight);ctx.restore()}
  const mapOpacity=flight&&!flight.has(2)?0:ease((p-.61)/.39)*(1-ease((p-1)/.09))
  show('#prices',mapOpacity)

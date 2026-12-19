@@ -55,7 +55,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm http://127.0.0.1:8743/spoj/teams.json">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm http://127.0.0.1:8743/spoj/teams.json http://127.0.0.1:8743/spoj/assets/earth.webp http://127.0.0.1:8743/spoj/assets/earth-europe.webp http://127.0.0.1:8743/spoj/assets/earth-croatia.webp">
 <title>BuildMore Hackathon</title><script>const sceneURL='scene.js?v={scene_version}';
 // Starting the 3D worker while the rest of the page parses saves its download and parse time.
 const earlyScene=location.protocol!=='file:'&&window.Worker&&HTMLCanvasElement.prototype.transferControlToOffscreen?new Worker(sceneURL):null
