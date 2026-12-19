@@ -163,12 +163,18 @@ function drawWallPage(position,offset=0){
  article.style.transform=offset?'translateY('+(-offset*32)+'px)':''
  article.inert=Math.abs(offset)>.15
 }
+const stops=Array.from(document.querySelectorAll('[data-tour]'),element=>element.dataset.tour)
+function restoreStop(){
+ const index=stops.indexOf(location.hash.split('/')[1])
+ if(index>=0)go(index,0)
+}
 function visit(i,ms=navigationMs){
  if(i===target)return
  cancelAnimationFrame(frame)
  const start=performance.now(),from=pos
  direction=Math.sign(i-from)
  target=i
+ if(location.protocol!=='file:')history.replaceState(null,'','#spoj/'+stops[i])
  updateHeader(i)
  updateArrows(i)
  const duration=reduced.matches?0:ms*Math.abs(i-from)
@@ -277,5 +283,8 @@ width=innerWidth
 height=innerHeight
 mobile=matchMedia('(max-width:800px),(max-aspect-ratio:1/1)').matches
 draw(0)
+history.scrollRestoration='manual'
+addEventListener('hashchange',restoreStop)
+restoreStop()
 document.fonts.load('100px Flight').then(()=>requestAnimationFrame(()=>setTimeout(prepare,0)))
 

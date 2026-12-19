@@ -7,7 +7,7 @@ for(const width of [375,1440]){
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.goto('http://127.0.0.1:8743/#spoj/home')
- const f=page.frameLocator('iframe'),header=f.locator('#tourHeader'),toggle=f.locator('#menuToggle')
+ const f=page,header=f.locator('#tourHeader'),toggle=f.locator('#menuToggle')
  const press=async el=>mobile?el.tap({timeout:4000}):el.click({timeout:4000})
  async function checkMenu(){
   const box=await header.locator('nav').boundingBox()

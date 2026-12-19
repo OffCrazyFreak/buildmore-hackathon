@@ -6,7 +6,7 @@ await Promise.all([375,1440].map(async width=>{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:8743/#spoj/about')
- const f=page.frameLocator('iframe'),credit=f.locator('#credit'),info=credit.locator('button')
+ const f=page,credit=f.locator('#credit'),info=credit.locator('button')
  const wait=async open=>f.locator('#credit button[aria-expanded="'+open+'"]').waitFor({state:'attached',timeout:6500})
  await wait(true)
  await page.waitForTimeout(500)

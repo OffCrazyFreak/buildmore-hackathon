@@ -6,7 +6,7 @@ for(const width of [375,1440,768,320]){
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  await page.goto('http://127.0.0.1:8743/#spoj/apply')
- const f=page.frameLocator('iframe'),wall=f.locator('#videoWall')
+ const f=page,wall=f.locator('#videoWall')
  await f.locator('#room:not([inert])').waitFor({timeout:8000})
  await wall.evaluate(()=>window.cityReady)
  await page.waitForTimeout(600)

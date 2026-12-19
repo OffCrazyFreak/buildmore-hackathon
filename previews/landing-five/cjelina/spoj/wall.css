@@ -45,7 +45,8 @@
  background:none;
  scrollbar-color:#508d43 transparent;
  font-size:clamp(14px,min(1.47cqw,2.68cqh),20px);
- padding:0 5cqw 0 2cqw;
+ --screen-gutter:5cqw;
+ padding:0 var(--screen-gutter) 0 2cqw;
  min-width:0;
 }
 #videoWall nav{
@@ -53,7 +54,8 @@
 
  justify-content:space-between;
  font-size:clamp(11px,1.14cqw,17px);
- border-color:#b6ff9233;
+ background:transparent;
+ border:0;
 }
 #videoWall nav button {
  padding:clamp(12px,3cqh,24px) 0;
@@ -96,7 +98,7 @@
  #wallBrand,#videoWall .screen{grid-row:1/3}
 }
 @container (max-width:740px){
- #videoWall .screen{padding:0 6cqw;font-size:14px}
+ #videoWall .screen{--screen-gutter:6cqw;padding:0 var(--screen-gutter);font-size:14px}
  #wallBrand,#videoWall .screen{grid-column:1/-1}
  #wallBrand{padding:4cqh 0 1.8cqh}
  #wallBrand h2{font-size:min(10.3cqw,8cqh)}

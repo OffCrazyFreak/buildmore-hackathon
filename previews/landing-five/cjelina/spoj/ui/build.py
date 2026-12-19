@@ -35,6 +35,9 @@ def application():
 
 def build(landing, base_css, anchors, form_script, partners, faq):
     content = BeautifulSoup(landing.split('<main>', 1)[1].split('</main>', 1)[0], 'html.parser')
+    title = content.select_one('#prices h1')
+    title.clear()
+    title.extend(['Otvoreno ', content.new_tag('br'), 'tržište'])
     panels = '\n'.join(scene_panel(section) for section in content.find_all('section', recursive=False))
     styles = bundle('plan hall region hero wall header glass credit ui/panels', 'css')
     scripts = bundle('region sparks orbit renderer tap header credit tour', 'js')
@@ -42,7 +45,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none';connect-src http://127.0.0.1:8743/spoj/orbit-1344.webm http://127.0.0.1:8743/spoj/orbit-576.webm">
-<title>BuildMore · Spoj</title><style>{base_css}
+<title>BuildMore Hackathon</title><style>{base_css}
 {styles}</style><body>
 {anchors}
 <main>
