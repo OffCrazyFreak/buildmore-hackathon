@@ -196,6 +196,7 @@ form.querySelectorAll('select').forEach(enhanceSelect)
 
 // Errors: one message under the field, replacing the browser's bubble.
 const messages={
+ customError:()=>'Pošalji PDF do 2 MB.',
  valueMissing:field=>field.type==='checkbox'?'Ovo moraš prihvatiti.':field.tagName==='SELECT'?'Odaberi jednu opciju.':field.name==='tim'?'Upiši naziv tima.':'Ovo polje je obavezno.',
  typeMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.'
 }
@@ -241,11 +242,11 @@ function showDone(sent){
  const visible=Boolean(sent)
  fields.hidden=visible
  done.hidden=!visible
- fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible)
+ fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible||Boolean(field.closest('#fields>[hidden]')))
  if(visible){
   const name=sent.nacin==='tim'?sent.tim:'Samostalno'
-  document.querySelector('#ticket').textContent=sent.ime+' · '+name+' · FER, Zagreb'
- }else updateTeam()
+  document.querySelector('#ticket').textContent=sent.samoZivotopis?sent.email+' · FER, Zagreb':sent.ime+' · '+name+' · FER, Zagreb'
+ }else if(!cvOnly)updateTeam()
  const pass=document.querySelector('.pass')
  if(pass.getBoundingClientRect().top<80)pass.scrollIntoView({block:'center',behavior:'instant'})
 }
@@ -262,16 +263,53 @@ form.onsubmit=event=>{
  send()
 }
 const sendError=document.querySelector('#sendError')
+const cvField=form.elements.zivotopis
+const CV_LIMIT=2*1024*1024
+cvField.addEventListener('change',()=>{
+ const file=cvField.files[0]
+ const pdf=file&&(file.type==='application/pdf'||/\.pdf$/i.test(file.name))
+ cvField.setCustomValidity(file&&(!pdf||!file.size||file.size>CV_LIMIT)?'badFile':'')
+ if(cvField.validity.valid)clearError(cvField)
+})
+// A selected participant opens the form from the emailed link with ?zivotopis and sends only the CV.
+const cvKey=new URLSearchParams(location.search).get('zivotopis')
+const cvOnly=cvKey!==null
+if(cvOnly){
+ document.querySelector('.pass h3').textContent='Pošalji životopis'
+ ;[...fields.children].filter(part=>!part.matches('.controls,#sendError')&&!part.querySelector('[name=email],[name=zivotopis]')).forEach(part=>{
+  part.hidden=true
+  part.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=true)
+ })
+ cvField.required=true
+ done.querySelector('h3').textContent='Životopis je zaprimljen'
+ document.querySelector('#again').hidden=true
+}
+function readFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result.split(',')[1])
+  reader.onerror=()=>reject(new Error('Životopis se ne može pročitati. Odaberi datoteku ponovno.'))
+  reader.readAsDataURL(file)
+ })
+}
 const submit=form.querySelector('[type=submit]')
 async function send(){
- const data=Object.fromEntries(new FormData(form))
- data.pravilnik=form.elements.pravilnik.checked
- data.privola=form.elements.privola.checked
- data.punoljetnost=form.elements.punoljetnost.checked
  sendError.hidden=true
  submit.disabled=true
  submit.textContent='Šaljem…'
  try{
+  const data=Object.fromEntries(new FormData(form))
+  delete data.zivotopis
+  const file=cvField.files[0]
+  if(file)data.cv=await readFile(file)
+  if(cvOnly){
+   data.samoZivotopis=true
+   data.kljuc=cvKey
+  }else{
+   data.pravilnik=form.elements.pravilnik.checked
+   data.privola=form.elements.privola.checked
+   data.punoljetnost=form.elements.punoljetnost.checked
+  }
   const response=await fetch('/api/prijava',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Prijava nije spremljena. Pokušaj ponovno za minutu.')
   teamNames=undefined
