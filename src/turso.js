@@ -8,6 +8,7 @@ export async function query(env, statements) {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + env.TURSO_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify({ requests: [...requests, { type: 'close' }] }),
+    signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) throw new Error('Turso HTTP ' + response.status)
 
@@ -27,6 +28,7 @@ function toResult(entry) {
     error.code = entry.error.code
     throw error
   }
-  const { cols, rows } = entry.response.result
-  return rows.map((row) => Object.fromEntries(row.map((cell, i) => [cols[i].name, cell.value ?? null])))
+  const { cols, rows, affected_row_count: changes } = entry.response.result
+  const records = rows.map((row) => Object.fromEntries(row.map((cell, i) => [cols[i].name, cell.value ?? null])))
+  return Object.assign(records, { changes })
 }

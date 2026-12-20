@@ -1,3 +1,4 @@
+import { clientIp } from './apply.js'
 import { query } from './turso.js'
 
 const COLUMNS = [
@@ -14,6 +15,8 @@ const COLUMNS = [
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 
 export async function admin(request, env) {
+  const { success } = await env.LIMIT.limit({ key: 'admin:' + clientIp(request) })
+  if (!success) return new Response('Previše pokušaja. Pričekaj minutu.', { status: 429, headers: NO_STORE })
   if (!(await authorized(request, env))) {
     return new Response('Prijavi se.', { status: 401, headers: { ...NO_STORE, 'WWW-Authenticate': 'Basic realm="BuildMore prijave", charset="UTF-8"' } })
   }
@@ -25,7 +28,13 @@ export async function admin(request, env) {
 async function authorized(request, env) {
   const header = request.headers.get('Authorization') || ''
   if (!env.ADMIN_PASSWORD || !header.startsWith('Basic ')) return false
-  const password = atob(header.slice(6)).split(':').slice(1).join(':')
+  let password
+  try {
+    const bytes = Uint8Array.from(atob(header.slice(6)), (char) => char.charCodeAt(0))
+    password = new TextDecoder().decode(bytes).split(':').slice(1).join(':')
+  } catch {
+    return false
+  }
   // Comparing digests keeps the check constant-time whatever the input length.
   const [given, expected] = await Promise.all([password, env.ADMIN_PASSWORD].map(digest))
   return crypto.subtle.timingSafeEqual(given, expected)
@@ -36,7 +45,8 @@ async function digest(text) {
 }
 
 function toCsv(rows) {
-  const cell = (value) => '"' + String(value ?? '').replaceAll('"', '""') + '"'
+  // A leading apostrophe keeps a cell like =HYPERLINK(...) as text when the file opens in a spreadsheet.
+  const cell = (value) => '"' + String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"'
   const lines = [COLUMNS.map(([, label]) => label), ...rows.map((row) => COLUMNS.map(([key]) => row[key]))]
   // The byte order mark makes Excel read the file as UTF-8, so č and ć survive.
   const body = '\uFEFF' + lines.map((line) => line.map(cell).join(',')).join('\r\n')
