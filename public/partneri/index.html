@@ -922,7 +922,7 @@ b#landmark{
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea maxlength="600" name="ideja" required="" rows="4"></textarea></label>
 <label class="check"><input name="pravilnik" required="" type="checkbox"/><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" rel="noopener" target="_blank">pravilnik</a> (nacrt).</span></label>
 <label class="check"><input name="privola" required="" type="checkbox"/><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" rel="noopener" target="_blank">obavijesti o privatnosti</a> (nacrt).</span></label>
-<label aria-hidden="true" class="trap">Web stranica<input autocomplete="off" name="web" tabindex="-1"/></label>
+<label aria-hidden="true" class="trap">Ne ispunjavaj ovo polje<input autocomplete="off" name="hp" tabindex="-1"/></label>
 <p class="error" hidden="" id="sendError" role="alert"></p>
 <div class="controls"><button class="cta" type="submit">Pošalji prijavu</button></div>
 </div>
@@ -1117,7 +1117,7 @@ combobox(form.elements.faks,document.querySelector('#facultyList'),{
 // Team names already registered, so members type the same one.
 let teamNames
 function registeredTeams(){
- teamNames??=fetch('/api/timovi').then(response=>response.ok?response.json():[]).catch(()=>[])
+ teamNames??=fetch('/api/timovi').then(response=>response.ok?response.json():Promise.reject()).catch(()=>{teamNames=undefined;return[]})
  return teamNames
 }
 combobox(form.elements.tim,document.querySelector('#teamList'),{
