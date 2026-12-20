@@ -9,6 +9,10 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
+  "vars": {
+    "ACCESS_TEAM": "https://lively-lab-308a.cloudflareaccess.com",
+    "ACCESS_AUD": "6dff5686fe7ab1046155a787b7cf096c8b54408343a3a8159a9b19d4082085d8"
+  },
   "ratelimits": [
     {
       "name": "LIMIT",

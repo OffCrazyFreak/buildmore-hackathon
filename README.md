@@ -6,7 +6,7 @@ Website of the BuildMore student hackathon, 15 to 17 January 2027 at FER Zagreb:
 
 - `public/`: the published site, static files only.
 - `wrangler.json`: Cloudflare Workers config that serves `public/` on `buildmore.pingai.eu`.
-- `src/`: the Worker. It saves applications from the form (`POST /api/prijava`), lists registered team names for the team field (`GET /api/timovi`) and shows the applications on `/admin`, with a CSV export at `/admin/prijave.csv`. Everything else is served from `public/`.
+- `src/`: the Worker. It saves applications from the form (`POST /api/prijava`), lists registered team names for the team field (`GET /api/timovi`) and shows the applications on `/admin` to the organiser signed in through Cloudflare Access (an emailed one-time code; the application is "BuildMore prijave" in Zero Trust, and `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.json` must match it), with a CSV export at `/admin/prijave.csv`. Everything else is served from `public/`.
 - `db/schema.sql`: the `applications` table in the Turso database.
 - `archive/teaser/`: the first animated teaser page that GitHub Pages used to serve.
 
@@ -18,7 +18,7 @@ The Worker needs three secrets, set once with `npx wrangler secret put <NAME>`:
 
 - `TURSO_URL`: the database's HTTP address, `https://<database>-<organization>.<region>.turso.io` (the `libsql://` address with `https://` in front).
 - `TURSO_TOKEN`: a read and write token for that database.
-- `ADMIN_PASSWORD`: the password for `/admin`. Any user name works.
+- `ACCESS_EMAILS`: comma separated, lowercase emails of the organisers allowed on `/admin`. Keep it in step with the Access policy.
 
 For `npx wrangler dev`, put the same three in `.dev.vars`, which git ignores. That talks to the real database, so delete test rows afterwards.
 
