@@ -24,6 +24,8 @@ For `npx wrangler dev`, put the same three in `.dev.vars`, which git ignores. Th
 
 A new database gets its table by running `db/schema.sql` once, for example in the Turso web shell.
 
+The database is on Turso's free plan. Supabase, which owns Turso, excludes the free plan from its data processing agreement (https://supabase.com/terms), and Turso is not on the EU-US Data Privacy Framework list. The privacy notice says so. Any paid Turso plan gets the agreement, with the EU standard contractual clauses, automatically (https://turso.tech/dpa).
+
 The form also has a hidden field that only bots fill, and each IP may send 10 requests a minute to `/api` and `/admin`.
 
 ## Missing from this repository
