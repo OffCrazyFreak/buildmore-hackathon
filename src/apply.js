@@ -4,7 +4,7 @@ const LEVELS = ['Prediplomski', 'Diplomski', 'Doktorski']
 const ON_SITE = ['ne', 'pet', 'sub', 'oba']
 const TEAM_LIMIT = 4
 // Bump when the PDFs change, so every row shows which versions the applicant accepted.
-const DOCUMENTS = 'pravilnik-nacrt, privatnost-nacrt'
+const DOCUMENTS = 'pravilnik-nacrt, privatnost-2026-12-20'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SITE = 'https://buildmore.pingai.eu'
 
