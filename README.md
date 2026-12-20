@@ -35,7 +35,7 @@ The page counts visits with PostHog EU in cookieless mode: no cookies, nothing s
 
 Session replay and surveys are off, because PostHog cannot run them in cookieless mode and they would need consent. Croatian law (ZEK article 43(4)) and AZOP read analytics as needing consent; the owner accepted running cookieless without a banner, and the privacy notice says what is measured.
 
-The script runs only on `https://buildmore.pingai.eu` and only once its project token is set. It skips browsers that send Global Privacy Control. Visitors switch it off with `?analitika=ne`, which the browser remembers, and back on with `?analitika=da`.
+The script runs only on `https://buildmore.pingai.eu`. Its public project token belongs to the BuildMore organisation in PostHog EU. It skips browsers that send Global Privacy Control. Visitors switch it off with `?analitika=ne`, which the browser remembers, and back on with `?analitika=da`.
 
 The PostHog project must have "Enable cookieless tracking" switched on (Settings, Web analytics), or PostHog drops every event. PostHog's data processing agreement covers the free plan, and it is signed in the project settings.
 
