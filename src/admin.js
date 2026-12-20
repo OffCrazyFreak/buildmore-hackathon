@@ -13,26 +13,41 @@ const COLUMNS = [
   ['motivation', 'Motivacija'],
   ['accepted_documents', 'Prihvaćeni dokumenti'],
   ['cv_at', 'Životopis poslan'],
+  ['cv_link', 'Poveznica za životopis'],
 ]
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 
 export async function admin(request, env) {
-  const { success } = await env.LIMIT.limit({ key: 'admin:' + clientIp(request) })
-  if (!success) return new Response('Previše pokušaja. Pričekaj minutu.', { status: 429, headers: NO_STORE })
-  if (!(await signedIn(request, env))) return new Response('Prijavi se kroz Cloudflare Access.', { status: 403, headers: NO_STORE })
   const { pathname } = new URL(request.url)
-  if (pathname.startsWith('/admin/zivotopis/')) return cv(env, Number(pathname.split('/').pop()))
+  const download = pathname.startsWith('/admin/zivotopis/')
+  // Opening many CVs in a row is normal work, so only the page and the CSV count towards the limit.
+  if (!download) {
+    const { success } = await env.LIMIT.limit({ key: 'admin:' + clientIp(request) })
+    if (!success) return new Response('Previše pokušaja. Pričekaj minutu.', { status: 429, headers: NO_STORE })
+  }
+  if (!(await signedIn(request, env))) return new Response('Prijavi se kroz Cloudflare Access.', { status: 403, headers: NO_STORE })
+  if (download) return cv(env, Number(pathname.split('/').pop()))
 
   const [rows] = await query(env, [['SELECT a.*, c.uploaded_at AS cv_at FROM applications a LEFT JOIN cvs c ON c.application_id = a.id ORDER BY a.id DESC', []]])
+  // The link to send each applicant who still owes a CV, ready to paste into an email.
+  for (const row of rows) row.cv_link = row.cv_at ? '' : 'https://buildmore.pingai.eu/prijava/?zivotopis=' + row.cv_token
   return pathname === '/admin/prijave.csv' ? toCsv(rows) : toPage(rows)
 }
 
 async function cv(env, id) {
   const [[row]] = await query(env, [['SELECT pdf FROM cvs WHERE application_id = ?', [id]]])
   if (!row) return new Response('Nema životopisa.', { status: 404, headers: NO_STORE })
-  const pdf = Uint8Array.from(atob(row.pdf), (char) => char.charCodeAt(0))
+  const pdf = decodeBase64(row.pdf)
   const file = 'zivotopis-' + id + '.pdf'
-  return new Response(pdf, { headers: { ...NO_STORE, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${file}"` } })
+  return new Response(pdf, { headers: { ...NO_STORE, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${file}"`, 'X-Content-Type-Options': 'nosniff' } })
+}
+
+function decodeBase64(base64) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(base64)
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return bytes
 }
 
 function toCsv(rows) {

@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS applications (
-  id INTEGER PRIMARY KEY,
+  -- AUTOINCREMENT so a deleted application's id, and any CV left under it, never passes to a new one.
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -10,7 +11,9 @@ CREATE TABLE IF NOT EXISTS applications (
   team_key TEXT,
   on_site TEXT NOT NULL,
   motivation TEXT NOT NULL,
-  accepted_documents TEXT NOT NULL
+  accepted_documents TEXT NOT NULL,
+  -- Secret in the emailed link that lets this applicant add a CV later.
+  cv_token TEXT NOT NULL UNIQUE
 );
 
 -- Kept apart so listing applications never loads the files.
