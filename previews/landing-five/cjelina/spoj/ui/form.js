@@ -236,13 +236,15 @@ form.addEventListener('change',event=>{
 
 const fields=document.querySelector('#fields')
 const done=document.querySelector('#done')
-function showDone(visible){
+// The ticket shows what was sent, even if a field changed while the request was on its way.
+function showDone(sent){
+ const visible=Boolean(sent)
  fields.hidden=visible
  done.hidden=!visible
  fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible)
  if(visible){
-  const name=form.elements.nacin.value==='tim'?form.elements.tim.value:'Samostalno'
-  document.querySelector('#ticket').textContent=form.elements.ime.value+' · '+name+' · FER, Zagreb'
+  const name=sent.nacin==='tim'?sent.tim:'Samostalno'
+  document.querySelector('#ticket').textContent=sent.ime+' · '+name+' · FER, Zagreb'
  }else updateTeam()
  const pass=document.querySelector('.pass')
  if(pass.getBoundingClientRect().top<80)pass.scrollIntoView({block:'center',behavior:'instant'})
@@ -272,7 +274,7 @@ async function send(){
   const response=await fetch('/api/prijava',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Prijava nije spremljena. Pokušaj ponovno za minutu.')
   teamNames=undefined
-  showDone(true)
+  showDone(data)
  }catch(error){
   sendError.textContent=error instanceof TypeError?'Nema veze sa serverom. Provjeri internet pa pokušaj ponovno.':error.message
   sendError.hidden=false
@@ -284,7 +286,7 @@ async function send(){
 document.querySelector('#again').onclick=()=>{
  form.reset()
  document.querySelector('#ticket').textContent=''
- showDone(false)
+ showDone(null)
 }
 updateTeam()
 })();
