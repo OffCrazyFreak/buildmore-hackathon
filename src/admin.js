@@ -1,3 +1,4 @@
+import { signedIn } from './access.js'
 import { clientIp } from './apply.js'
 import { query } from './turso.js'
 
@@ -17,31 +18,10 @@ const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 export async function admin(request, env) {
   const { success } = await env.LIMIT.limit({ key: 'admin:' + clientIp(request) })
   if (!success) return new Response('Previše pokušaja. Pričekaj minutu.', { status: 429, headers: NO_STORE })
-  if (!(await authorized(request, env))) {
-    return new Response('Prijavi se.', { status: 401, headers: { ...NO_STORE, 'WWW-Authenticate': 'Basic realm="BuildMore prijave", charset="UTF-8"' } })
-  }
+  if (!(await signedIn(request, env))) return new Response('Prijavi se kroz Cloudflare Access.', { status: 403, headers: NO_STORE })
   const [rows] = await query(env, [['SELECT * FROM applications ORDER BY id DESC', []]])
   const csv = new URL(request.url).pathname === '/admin/prijave.csv'
   return csv ? toCsv(rows) : toPage(rows)
-}
-
-async function authorized(request, env) {
-  const header = request.headers.get('Authorization') || ''
-  if (!env.ADMIN_PASSWORD || !header.startsWith('Basic ')) return false
-  let password
-  try {
-    const bytes = Uint8Array.from(atob(header.slice(6)), (char) => char.charCodeAt(0))
-    password = new TextDecoder().decode(bytes).split(':').slice(1).join(':')
-  } catch {
-    return false
-  }
-  // Comparing digests keeps the check constant-time whatever the input length.
-  const [given, expected] = await Promise.all([password, env.ADMIN_PASSWORD].map(digest))
-  return crypto.subtle.timingSafeEqual(given, expected)
-}
-
-async function digest(text) {
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
 }
 
 function toCsv(rows) {
