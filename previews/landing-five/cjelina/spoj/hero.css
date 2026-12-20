@@ -20,6 +20,13 @@ html,main {background:#090c0a;color:#f5fff0}
 #hero:not([inert]) :is(button,a) {pointer-events:auto}
 #scrollCue {display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;padding:0;margin-top:clamp(28px,6vh,66px);}
 
+#hero .cue {position:relative}
+#hero #scrollHint {position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;white-space:nowrap;color:#c5d0c3;font:500 clamp(13px,min(1.1vw,2.2vh),16px)/1.4 system-ui;letter-spacing:.02em;opacity:0;pointer-events:none}
+#hero #scrollHint[data-show] {opacity:1}
+#hero[inert] #scrollHint {opacity:0}
+@media(max-height:760px) and (min-width:640px){#hero #scrollHint{top:50%;left:calc(100% + 14px);translate:0 -50%}}
+@media(prefers-reduced-motion:no-preference){#hero #scrollHint{transition:opacity .6s ease}}
+
 @keyframes bounceCue {
  0%,100% {transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}
  50% {transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}

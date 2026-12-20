@@ -21,7 +21,7 @@ def scene_panel(section):
 
 def wall_brand():
     brand = BeautifulSoup(read('hero.html'), 'html.parser').div
-    brand.button.decompose()
+    brand.select_one('.cue').decompose()
     brand.attrs = {'id': 'wallBrand'}
     brand.h1.name = 'h2'
     return brand
@@ -50,7 +50,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     anchors = anchors.replace('<div data-tour="home"></div>', '<div data-tour="home"></div><div data-tour="goal"></div>')
     styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster maps/styles', 'css')
     base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
-    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/ideas', 'js')
+    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/hint ui/ideas ui/analytics', 'js')
     scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
