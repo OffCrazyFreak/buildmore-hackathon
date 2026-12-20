@@ -57,7 +57,7 @@ function toCsv(rows) {
 
 function toPage(rows) {
   const escape = (value) => String(value ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-  const teams = new Set(rows.map((row) => row.team).filter(Boolean)).size
+  const teams = new Set(rows.map((row) => row.team_key).filter(Boolean)).size
   const page = `<!DOCTYPE html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prijave | BuildMore</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#0b0f0c;color:#e6ece5}a{color:#9fe08a}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #2a332b;padding:6px 8px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#0b0f0c}td:nth-child(8){max-width:40ch}</style>
