@@ -16,8 +16,10 @@ export async function query(env, statements) {
   return results.slice(0, -1).map(toResult)
 }
 
+// A file travels as base64, wrapped as { base64 } so it is stored as a blob and not as text.
 function toValue(value) {
   if (value === null) return { type: 'null' }
+  if (value.base64) return { type: 'blob', base64: value.base64 }
   if (typeof value === 'number') return { type: 'integer', value: String(value) }
   return { type: 'text', value }
 }
@@ -29,6 +31,6 @@ function toResult(entry) {
     throw error
   }
   const { cols, rows, affected_row_count: changes } = entry.response.result
-  const records = rows.map((row) => Object.fromEntries(row.map((cell, i) => [cols[i].name, cell.value ?? null])))
+  const records = rows.map((row) => Object.fromEntries(row.map((cell, i) => [cols[i].name, cell.value ?? cell.base64 ?? null])))
   return Object.assign(records, { changes })
 }

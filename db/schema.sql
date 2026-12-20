@@ -13,4 +13,11 @@ CREATE TABLE IF NOT EXISTS applications (
   accepted_documents TEXT NOT NULL
 );
 
+-- Kept apart so listing applications never loads the files.
+CREATE TABLE IF NOT EXISTS cvs (
+  application_id INTEGER PRIMARY KEY REFERENCES applications (id) ON DELETE CASCADE,
+  uploaded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  pdf BLOB NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS applications_team ON applications (team_key);

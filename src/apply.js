@@ -4,9 +4,10 @@ const LEVELS = ['Prediplomski', 'Diplomski', 'Doktorski']
 const ON_SITE = ['ne', 'pet', 'sub', 'oba']
 const TEAM_LIMIT = 4
 // Bump when the PDFs change, so every row shows which versions the applicant accepted.
-const DOCUMENTS = 'pravilnik-2026-12-20, privatnost-2026-12-20b, 18+'
+const DOCUMENTS = 'pravilnik-2026-12-20, privatnost-2026-12-20c, 18+'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SITE = 'https://buildmore.pingai.eu'
+const CV_LIMIT = 2 * 1024 * 1024
 
 export async function apply(request, env) {
   const origin = request.headers.get('Origin')
@@ -22,6 +23,10 @@ export async function apply(request, env) {
     console.log('honeypot hit')
     return reply(201)
   }
+
+  const cv = readCv(form.cv)
+  if (cv === false) return reply(400, 'Životopis mora biti PDF do 2 MB.')
+  if (form.samoZivotopis === true) return attachCv(env, form.email, cv)
 
   const application = read(form)
   if (!application) return reply(400, 'Neka polja nisu ispravno popunjena. Provjeri obrazac pa pošalji ponovno.')
@@ -41,7 +46,29 @@ export async function apply(request, env) {
     throw error
   }
   if (inserted.changes === 0) return reply(409, `Tim "${application.team}" već ima četiri člana. Odaberi drugi naziv tima.`)
+  if (cv) await query(env, [['INSERT INTO cvs (application_id, pdf) SELECT id, ? FROM applications WHERE email = ?', [cv, application.email]]])
   return reply(201)
+}
+
+// The emailed link lets a selected participant add the CV later; an existing CV is never replaced.
+async function attachCv(env, email, cv) {
+  if (!cv || typeof email !== 'string') return reply(400, 'Upiši e-adresu iz prijave i dodaj životopis.')
+  const [inserted] = await query(env, [[
+    'INSERT INTO cvs (application_id, pdf) SELECT id, ? FROM applications WHERE email = ? AND id NOT IN (SELECT application_id FROM cvs)',
+    [cv, email.trim()],
+  ]])
+  if (inserted.changes === 1) return reply(201)
+  const [[found]] = await query(env, [['SELECT count(*) AS n FROM applications WHERE email = ?', [email.trim()]]])
+  return Number(found.n)
+    ? reply(409, 'Za ovu prijavu već imamo životopis. Za zamjenu nam se javi mailom.')
+    : reply(404, 'Nema prijave s ovom e-adresom. Upiši adresu iz prijave.')
+}
+
+// Returns the PDF as a blob argument, null when none was sent, or false when it is not a PDF under the limit.
+function readCv(base64) {
+  if (base64 === undefined || base64 === '') return null
+  if (typeof base64 !== 'string' || base64.length > Math.ceil(CV_LIMIT / 3) * 4 || !base64.startsWith('JVBER')) return false
+  return { base64 }
 }
 
 export async function teams(request, env) {

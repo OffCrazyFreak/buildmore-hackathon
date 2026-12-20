@@ -12,6 +12,7 @@ const COLUMNS = [
   ['on_site', 'Na FER-u'],
   ['motivation', 'Motivacija'],
   ['accepted_documents', 'Prihvaćeni dokumenti'],
+  ['cv_at', 'Životopis poslan'],
 ]
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 
@@ -19,9 +20,19 @@ export async function admin(request, env) {
   const { success } = await env.LIMIT.limit({ key: 'admin:' + clientIp(request) })
   if (!success) return new Response('Previše pokušaja. Pričekaj minutu.', { status: 429, headers: NO_STORE })
   if (!(await signedIn(request, env))) return new Response('Prijavi se kroz Cloudflare Access.', { status: 403, headers: NO_STORE })
-  const [rows] = await query(env, [['SELECT * FROM applications ORDER BY id DESC', []]])
-  const csv = new URL(request.url).pathname === '/admin/prijave.csv'
-  return csv ? toCsv(rows) : toPage(rows)
+  const { pathname } = new URL(request.url)
+  if (pathname.startsWith('/admin/zivotopis/')) return cv(env, Number(pathname.split('/').pop()))
+
+  const [rows] = await query(env, [['SELECT a.*, c.uploaded_at AS cv_at FROM applications a LEFT JOIN cvs c ON c.application_id = a.id ORDER BY a.id DESC', []]])
+  return pathname === '/admin/prijave.csv' ? toCsv(rows) : toPage(rows)
+}
+
+async function cv(env, id) {
+  const [[row]] = await query(env, [['SELECT pdf FROM cvs WHERE application_id = ?', [id]]])
+  if (!row) return new Response('Nema životopisa.', { status: 404, headers: NO_STORE })
+  const pdf = Uint8Array.from(atob(row.pdf), (char) => char.charCodeAt(0))
+  const file = 'zivotopis-' + id + '.pdf'
+  return new Response(pdf, { headers: { ...NO_STORE, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${file}"` } })
 }
 
 function toCsv(rows) {
@@ -43,7 +54,7 @@ function toPage(rows) {
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#0b0f0c;color:#e6ece5}a{color:#9fe08a}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #2a332b;padding:6px 8px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#0b0f0c}td:nth-child(8){max-width:40ch}</style>
 <h1>Prijave</h1><p>${rows.length} prijava, ${teams} timova. <a href="/admin/prijave.csv">Preuzmi CSV</a></p>
 <table><thead><tr>${COLUMNS.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead><tbody>
-${rows.map((row) => `<tr>${COLUMNS.map(([key]) => `<td>${escape(row[key])}</td>`).join('')}</tr>`).join('\n')}
+${rows.map((row) => `<tr>${COLUMNS.map(([key]) => `<td>${key === 'cv_at' && row.cv_at ? `<a href="/admin/zivotopis/${Number(row.id)}">${escape(row.cv_at)}</a>` : escape(row[key])}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></html>`
   return new Response(page, { headers: { ...NO_STORE, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" } })
 }
