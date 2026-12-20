@@ -10,7 +10,7 @@ export default {
     if (pathname === '/api/prijava' && method === 'POST') return apply(request, env)
     if (pathname === '/api/timovi' && method === 'GET') return teams(request, env)
     if ((pathname === '/admin' || pathname === '/admin/prijave.csv' || /^\/admin\/zivotopis\/\d{1,9}$/.test(pathname)) && method === 'GET') return admin(request, env)
-    if (pathname === '/e/country' && method === 'GET') return country(request)
+    if (pathname === '/e/country') return country(request)
     if (pathname.startsWith('/e/')) return analytics(request)
     if (pathname.startsWith('/api/') || pathname.startsWith('/admin')) return new Response('Not found', { status: 404 })
 

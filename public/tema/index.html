@@ -185,11 +185,11 @@ html,main {background:#090c0a;color:#f5fff0}
 #scrollCue {display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;padding:0;margin-top:clamp(28px,6vh,66px);}
 
 #hero .cue {position:relative}
-#scrollHint {position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;white-space:nowrap;color:#c5d0c3;font:500 clamp(13px,min(1.1vw,2.2vh),16px)/1.4 system-ui;letter-spacing:.02em;opacity:0;pointer-events:none}
-#scrollHint[data-show] {opacity:1}
+#hero #scrollHint {position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;white-space:nowrap;color:#c5d0c3;font:500 clamp(13px,min(1.1vw,2.2vh),16px)/1.4 system-ui;letter-spacing:.02em;opacity:0;pointer-events:none}
+#hero #scrollHint[data-show] {opacity:1}
 #hero[inert] #scrollHint {opacity:0}
-@media(max-height:760px) and (min-width:640px){#scrollHint{top:50%;left:calc(100% + 14px);translate:0 -50%}}
-@media(prefers-reduced-motion:no-preference){#scrollHint{transition:opacity .6s ease}}
+@media(max-height:760px) and (min-width:640px){#hero #scrollHint{top:50%;left:calc(100% + 14px);translate:0 -50%}}
+@media(prefers-reduced-motion:no-preference){#hero #scrollHint{transition:opacity .6s ease}}
 
 @keyframes bounceCue {
  0%,100% {transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}
@@ -3117,7 +3117,7 @@ let timer
 let shown=false
 const text=matchMedia('(pointer:coarse)').matches?'Povuci gore ili dodirni strelicu za dalje':'Skrolaj ili klikni strelicu za dalje'
 function show(){
- if(target!==0||locked)return wait()
+ if(target!==0||locked||document.hidden)return wait()
  shown=true
  // Filling the live region only now makes screen readers announce the hint when it appears.
  hint.textContent=text
@@ -3160,8 +3160,8 @@ addEventListener('resize',closeIdeaNotes)
 // Cookieless PostHog: page views per tour stop, clicks, heatmaps and form steps, never what anyone typed.
 ;(()=>{
 const token=''
-const sdk='/e/static/1.467.2/array.no-external.js'
-const sdkIntegrity='sha384-olvkVtvBpO2oZ+RlkMbr95B9/XT7NTafcAOhoSZLr+OkHSbI60s6QRG0Fv3mmSXR'
+const sdk='/e/static/1.467.2/array.js'
+const sdkIntegrity='sha384-NTCe159uQwIyNH8O9r+140axlMZOYsafCzOVc5MMGgW3LHdYqEFdAGEOABDpL/Lq'
 const optOutKey='buildmore:analytics-off'
 const validityReasons=['valueMissing','typeMismatch','patternMismatch','tooLong','tooShort','rangeUnderflow','rangeOverflow','stepMismatch','badInput','customError']
 const queue=[]
@@ -3187,16 +3187,28 @@ function capture(event,properties={}){
 }
 
 // The CV link carries a secret key in its query, so no address leaves the page with its query or fragment.
+function bareUrl(value){
+ if(typeof value!=='string'||!/^https?:\/\/[^\s]*[?#]/.test(value))return value
+ const url=new URL(value)
+ return url.hostname===location.hostname?url.origin+url.pathname:url.origin
+}
+function scrubValue(value){
+ if(Array.isArray(value))return value.map(scrubValue)
+ if(!value||typeof value!=='object')return bareUrl(value)
+ const clean={}
+ for(const [key,item] of Object.entries(value)){
+  const bare=bareUrl(key)
+  const scrubbed=scrubValue(item)
+  // Heatmaps key their clicks by address, so two addresses that lose their query merge into one list.
+  clean[bare]=Array.isArray(clean[bare])&&Array.isArray(scrubbed)?clean[bare].concat(scrubbed):scrubbed
+ }
+ return clean
+}
 function scrub(event){
  if(!allowed())return null
- const properties=event.properties
- for(const key of ['$current_url','$referrer','$initial_referrer']){
-  if(typeof properties[key]!=='string'||!/^https?:/.test(properties[key]))continue
-  const url=new URL(properties[key])
-  properties[key]=url.hostname===location.hostname?url.origin+url.pathname:url.origin
- }
- if(country)properties.$geoip_country_code=country
- if(event.event==='$pageview'&&lastInput&&performance.now()-lastInput.at<1500)properties.nav_input=lastInput.kind
+ for(const key of ['properties','$set','$set_once'])if(event[key])event[key]=scrubValue(event[key])
+ if(country)event.properties.$geoip_country_code=country
+ if(event.event==='$pageview'&&lastInput&&performance.now()-lastInput.at<1500)event.properties.nav_input=lastInput.kind
  return event
 }
 
@@ -3223,7 +3235,7 @@ function watchForm(){
  const form=document.querySelector('.pass form')
  if(!form)return
  // The confirmation repeats the applicant's name, so clicks on it must not send its text.
- document.querySelector('#ticket')?.classList.add('ph-no-capture')
+ for(const element of document.querySelectorAll('#ticket,#teamList'))element.classList.add('ph-no-capture')
  const filled=new Set()
  let started=false
  const mode=()=>new URLSearchParams(location.search).has('zivotopis')?'cv_only':'full'
@@ -3249,13 +3261,17 @@ function watchForm(){
   }
   for(const field of invalid)capture('form_field_error',{field:field.name,reason:validityReasons.find(key=>field.validity[key])??'unknown'})
  })
+ document.querySelector('#again')?.addEventListener('click',()=>{
+  started=false
+  filled.clear()
+ })
  const done=document.querySelector('#done')
  const sendError=document.querySelector('#sendError')
  new MutationObserver(()=>{
   if(!done.hidden)capture('form_submitted',{mode:mode()})
  }).observe(done,{attributeFilter:['hidden']})
  new MutationObserver(()=>{
-  if(!sendError.hidden)capture('form_submit_failed',{message:sendError.textContent})
+  if(!sendError.hidden)capture('form_submit_failed',{reason:sendError.textContent.startsWith('Nema veze')?'network':'server'})
  }).observe(sendError,{attributeFilter:['hidden']})
 }
 
@@ -3278,7 +3294,6 @@ function start(){
   disable_session_recording:true,
   disable_surveys:true,
   advanced_disable_flags:true,
-  disable_external_dependency_loading:true,
   before_send:scrub,
   loaded:posthog=>{
    for(const [event,properties] of queue.splice(0))posthog.capture(event,properties)
