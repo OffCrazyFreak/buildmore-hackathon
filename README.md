@@ -14,12 +14,13 @@ Website of the BuildMore student hackathon, 15 to 17 January 2027 at FER Zagreb:
 
 From the repository root: `npx wrangler deploy`. The Cloudflare account is the one `wrangler login` is signed in to.
 
-The Worker needs two secrets, set once with `npx wrangler secret put <NAME>`:
+The Worker needs three secrets, set once with `npx wrangler secret put <NAME>`:
 
 - `TURSO_URL`: the database's HTTP address, `https://<database>-<organization>.<region>.turso.io` (the `libsql://` address with `https://` in front).
 - `TURSO_TOKEN`: a read and write token for that database.
+- `ACCESS_EMAILS`: comma separated, lowercase emails of the organisers allowed on `/admin`. Keep it in step with the Access policy.
 
-For `npx wrangler dev`, put the same two in `.dev.vars`, which git ignores. That talks to the real database, so delete test rows afterwards.
+For `npx wrangler dev`, put the same three in `.dev.vars`, which git ignores. That talks to the real database, so delete test rows afterwards.
 
 A new database gets its table by running `db/schema.sql` once, for example in the Turso web shell.
 
