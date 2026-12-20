@@ -84,10 +84,10 @@ combobox(form.elements.faks,document.querySelector('#facultyList'),{
   .map(([,entry])=>entry)
 })
 
-// Team names already registered, so members type the same one. The list is served next to the page once applications open.
+// Team names already registered, so members type the same one.
 let teamNames
 function registeredTeams(){
- teamNames??=fetch('teams.json').then(response=>response.ok?response.json():[]).catch(()=>[])
+ teamNames??=fetch('/api/timovi').then(response=>response.ok?response.json():Promise.reject()).catch(()=>{teamNames=undefined;return[]})
  return teamNames
 }
 combobox(form.elements.tim,document.querySelector('#teamList'),{
@@ -257,7 +257,29 @@ form.onsubmit=event=>{
   ;(first.trigger||first).focus({preventScroll:false})
   return
  }
- showDone(true)
+ send()
+}
+const sendError=document.querySelector('#sendError')
+const submit=form.querySelector('[type=submit]')
+async function send(){
+ const data=Object.fromEntries(new FormData(form))
+ data.pravilnik=form.elements.pravilnik.checked
+ data.privola=form.elements.privola.checked
+ sendError.hidden=true
+ submit.disabled=true
+ submit.textContent='Šaljem…'
+ try{
+  const response=await fetch('/api/prijava',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Prijava nije spremljena. Pokušaj ponovno za minutu.')
+  teamNames=undefined
+  showDone(true)
+ }catch(error){
+  sendError.textContent=error instanceof TypeError?'Nema veze sa serverom. Provjeri internet pa pokušaj ponovno.':error.message
+  sendError.hidden=false
+ }finally{
+  submit.disabled=false
+  submit.textContent='Pošalji prijavu'
+ }
 }
 document.querySelector('#again').onclick=()=>{
  form.reset()

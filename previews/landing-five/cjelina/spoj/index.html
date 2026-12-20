@@ -767,6 +767,8 @@ b#landmark{
  #videoWall details[open]::details-content{block-size:auto}
 }
 #videoWall .reveal[data-settled] .reveal-inner{overflow:visible}
+/* Honeypot: people never see it, bots that fill every field reveal themselves. */
+#videoWall .trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 
 .partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:1.2em 2.4em;margin:0;padding:0;list-style:none}
 #videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
@@ -901,10 +903,12 @@ b#landmark{
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea maxlength="600" name="ideja" required="" rows="4"></textarea></label>
 <label class="check"><input name="pravilnik" required="" type="checkbox"/><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" rel="noopener" target="_blank">pravilnik</a> (nacrt).</span></label>
 <label class="check"><input name="privola" required="" type="checkbox"/><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" rel="noopener" target="_blank">obavijesti o privatnosti</a> (nacrt).</span></label>
-<div class="controls"><button class="cta" type="submit">Provjeri prijavu</button></div>
+<label aria-hidden="true" class="trap">Ne ispunjavaj ovo polje<input autocomplete="off" name="hp" tabindex="-1"/></label>
+<p class="error" hidden="" id="sendError" role="alert"></p>
+<div class="controls"><button class="cta" type="submit">Pošalji prijavu</button></div>
 </div>
-<div hidden="" id="done"><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output>
-<div class="controls"><button class="cta" id="again" type="button">Ispočetka</button></div></div>
+<div hidden="" id="done"><h3>Prijava je zaprimljena</h3><p>Hvala! Javit ćemo ti se na e-adresu iz prijave.</p><output id="ticket"></output>
+<div class="controls"><button class="cta" id="again" type="button">Nova prijava</button></div></div>
 </form></div></div>
 </article><article><div class="copy">
 <ul class="partnerLogos partnerList"><li><a href="https://www.fer.unizg.hr/" target="_blank" rel="noopener" data-tip="Hackathon sufinancira FER"><img src="assets/fer.svg" alt="FER" width="100" height="45"></a></li></ul>
@@ -1091,10 +1095,10 @@ combobox(form.elements.faks,document.querySelector('#facultyList'),{
   .map(([,entry])=>entry)
 })
 
-// Team names already registered, so members type the same one. The list is served next to the page once applications open.
+// Team names already registered, so members type the same one.
 let teamNames
 function registeredTeams(){
- teamNames??=fetch('teams.json').then(response=>response.ok?response.json():[]).catch(()=>[])
+ teamNames??=fetch('/api/timovi').then(response=>response.ok?response.json():Promise.reject()).catch(()=>{teamNames=undefined;return[]})
  return teamNames
 }
 combobox(form.elements.tim,document.querySelector('#teamList'),{
@@ -1264,7 +1268,29 @@ form.onsubmit=event=>{
   ;(first.trigger||first).focus({preventScroll:false})
   return
  }
- showDone(true)
+ send()
+}
+const sendError=document.querySelector('#sendError')
+const submit=form.querySelector('[type=submit]')
+async function send(){
+ const data=Object.fromEntries(new FormData(form))
+ data.pravilnik=form.elements.pravilnik.checked
+ data.privola=form.elements.privola.checked
+ sendError.hidden=true
+ submit.disabled=true
+ submit.textContent='Šaljem…'
+ try{
+  const response=await fetch('/api/prijava',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Prijava nije spremljena. Pokušaj ponovno za minutu.')
+  teamNames=undefined
+  showDone(true)
+ }catch(error){
+  sendError.textContent=error instanceof TypeError?'Nema veze sa serverom. Provjeri internet pa pokušaj ponovno.':error.message
+  sendError.hidden=false
+ }finally{
+  submit.disabled=false
+  submit.textContent='Pošalji prijavu'
+ }
 }
 document.querySelector('#again').onclick=()=>{
  form.reset()
