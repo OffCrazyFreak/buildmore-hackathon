@@ -118,3 +118,5 @@
  #videoWall details[open]::details-content{block-size:auto}
 }
 #videoWall .reveal[data-settled] .reveal-inner{overflow:visible}
+/* Honeypot: people never see it, bots that fill every field reveal themselves. */
+#videoWall .trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}

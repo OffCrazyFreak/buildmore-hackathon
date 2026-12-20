@@ -20,8 +20,10 @@
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea rows="4" maxlength="600" required name="ideja"></textarea></label>
 <label class="check"><input type="checkbox" name="pravilnik" required><span>Prihvaćam <a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">pravilnik</a> (nacrt).</span></label>
 <label class="check"><input type="checkbox" name="privola" required><span>Dajem privolu za obradu podataka za organizaciju sudjelovanja prema <a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">obavijesti o privatnosti</a> (nacrt).</span></label>
-<div class="controls"><button type="submit" class="cta">Provjeri prijavu</button></div>
+<label class="trap" aria-hidden="true">Ne ispunjavaj ovo polje<input name="hp" tabindex="-1" autocomplete="off"></label>
+<p class="error" id="sendError" role="alert" hidden></p>
+<div class="controls"><button type="submit" class="cta">Pošalji prijavu</button></div>
 </div>
-<div id="done" hidden><h3>Sve je spremno</h3><p>Obrazac je ispravno popunjen. Ovo je proba pa prijava nije poslana.</p><output id="ticket"></output>
-<div class="controls"><button type="button" class="cta" id="again">Ispočetka</button></div></div>
+<div id="done" hidden><h3>Prijava je zaprimljena</h3><p>Hvala! Javit ćemo ti se na e-adresu iz prijave.</p><output id="ticket"></output>
+<div class="controls"><button type="button" class="cta" id="again">Nova prijava</button></div></div>
 </form></div></div>
