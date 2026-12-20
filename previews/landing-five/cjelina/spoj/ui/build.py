@@ -32,7 +32,7 @@ def application():
 
 
 def wall_documents():
-    return BeautifulSoup('<div id="wallDocs" role="group" aria-label="Dokumenti"><a href="BuildMore-pravilnik-nacrt.pdf" target="_blank" rel="noopener">Pravilnik</a><span aria-hidden="true">·</span><a href="BuildMore-privatnost-nacrt.pdf" target="_blank" rel="noopener">Privatnost</a></div>', 'html.parser')
+    return BeautifulSoup('<div id="wallDocs" role="group" aria-label="Dokumenti"><a href="BuildMore-pravilnik.pdf" target="_blank" rel="noopener">Pravilnik</a><span aria-hidden="true">·</span><a href="BuildMore-privatnost.pdf" target="_blank" rel="noopener">Privatnost</a></div>', 'html.parser')
 
 
 def build(landing, base_css, anchors, form_script, partners, faq):

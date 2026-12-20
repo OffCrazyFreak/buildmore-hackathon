@@ -267,6 +267,7 @@ async function send(){
  const data=Object.fromEntries(new FormData(form))
  data.pravilnik=form.elements.pravilnik.checked
  data.privola=form.elements.privola.checked
+ data.punoljetnost=form.elements.punoljetnost.checked
  sendError.hidden=true
  submit.disabled=true
  submit.textContent='Šaljem…'
