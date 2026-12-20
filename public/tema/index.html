@@ -683,6 +683,8 @@ b#landmark{
 #videoWall .chip input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 #videoWall .chip:hover span{border-color:#b6ff9270}
 #videoWall .hint{margin:-.6em 0 1.4cqh;font-size:.85em;color:#c5d0c3}
+#videoWall input[type=file]{cursor:pointer}
+#videoWall input[type=file]::file-selector-button{margin-right:.8em;padding:.3em .9em;border:1px solid #c1e9b64d;border-radius:6px;background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
 #videoWall .hint strong{color:var(--green);font-weight:600}
 #videoWall .check{display:flex;align-items:flex-start;gap:.7em;cursor:pointer}
 #videoWall input[type=checkbox]{
@@ -920,6 +922,8 @@ b#landmark{
 <label>Kada ćeš raditi uživo na FER-u?
 <select name="fer"><option selected="" value="ne">Ne planiram raditi na FER-u</option><option value="pet">Samo petak</option><option value="sub">Samo subota</option><option value="oba">Petak i subota</option></select></label>
 <label>Motivacija i što želiš isprobati? (do pet rečenica)<textarea maxlength="600" name="ideja" required="" rows="4"></textarea></label>
+<label>Životopis (PDF do 2 MB)<input accept="application/pdf" name="zivotopis" type="file"/></label>
+<p class="hint">Možeš ga dodati sad ili nakon odabira, kad ti pošaljemo poveznicu.</p>
 <label class="check"><input name="pravilnik" required="" type="checkbox"/><span>Prihvaćam <a href="BuildMore-pravilnik.pdf" rel="noopener" target="_blank">pravilnik</a>, uključujući isključivo pravo korištenja rješenja, dijeljenje podataka s partnerima i slanje životopisa nakon odabira.</span></label>
 <label class="check"><input name="punoljetnost" required="" type="checkbox"/><span>Imam 18 ili više godina.</span></label>
 <label class="check"><input name="privola" required="" type="checkbox"/><span>Razumijem kako se obrađuju moji podaci prema <a href="BuildMore-privatnost.pdf" rel="noopener" target="_blank">obavijesti o privatnosti</a>.</span></label>
@@ -1227,6 +1231,7 @@ form.querySelectorAll('select').forEach(enhanceSelect)
 
 // Errors: one message under the field, replacing the browser's bubble.
 const messages={
+ customError:()=>'Pošalji PDF do 2 MB.',
  valueMissing:field=>field.type==='checkbox'?'Ovo moraš prihvatiti.':field.tagName==='SELECT'?'Odaberi jednu opciju.':field.name==='tim'?'Upiši naziv tima.':'Ovo polje je obavezno.',
  typeMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.'
 }
@@ -1272,11 +1277,11 @@ function showDone(sent){
  const visible=Boolean(sent)
  fields.hidden=visible
  done.hidden=!visible
- fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible)
+ fields.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=visible||Boolean(field.closest('[hidden]')))
  if(visible){
   const name=sent.nacin==='tim'?sent.tim:'Samostalno'
-  document.querySelector('#ticket').textContent=sent.ime+' · '+name+' · FER, Zagreb'
- }else updateTeam()
+  document.querySelector('#ticket').textContent=sent.samoZivotopis?sent.email+' · FER, Zagreb':sent.ime+' · '+name+' · FER, Zagreb'
+ }else if(!cvOnly)updateTeam()
  const pass=document.querySelector('.pass')
  if(pass.getBoundingClientRect().top<80)pass.scrollIntoView({block:'center',behavior:'instant'})
 }
@@ -1293,12 +1298,45 @@ form.onsubmit=event=>{
  send()
 }
 const sendError=document.querySelector('#sendError')
+const cvField=form.elements.zivotopis
+const CV_LIMIT=2*1024*1024
+cvField.addEventListener('change',()=>{
+ const file=cvField.files[0]
+ cvField.setCustomValidity(file&&(file.type!=='application/pdf'||file.size>CV_LIMIT)?'badFile':'')
+ if(cvField.validity.valid)clearError(cvField)
+})
+// A selected participant opens the form from the emailed link with ?zivotopis and sends only the CV.
+const cvOnly=new URLSearchParams(location.search).has('zivotopis')
+if(cvOnly){
+ document.querySelector('.pass h3').textContent='Pošalji životopis'
+ ;[...fields.children].filter(part=>!part.matches('.controls,#sendError')&&!part.querySelector('[name=email],[name=zivotopis]')&&!part.previousElementSibling?.querySelector?.('[name=zivotopis]')).forEach(part=>{
+  part.hidden=true
+  part.querySelectorAll('input,textarea,select').forEach(field=>field.disabled=true)
+ })
+ cvField.required=true
+ done.querySelector('h3').textContent='Životopis je zaprimljen'
+ document.querySelector('#again').hidden=true
+}
+function readFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result.split(',')[1])
+  reader.onerror=reject
+  reader.readAsDataURL(file)
+ })
+}
 const submit=form.querySelector('[type=submit]')
 async function send(){
  const data=Object.fromEntries(new FormData(form))
- data.pravilnik=form.elements.pravilnik.checked
- data.privola=form.elements.privola.checked
- data.punoljetnost=form.elements.punoljetnost.checked
+ delete data.zivotopis
+ const file=cvField.files[0]
+ if(file)data.cv=await readFile(file)
+ if(cvOnly)data.samoZivotopis=true
+ else{
+  data.pravilnik=form.elements.pravilnik.checked
+  data.privola=form.elements.privola.checked
+  data.punoljetnost=form.elements.punoljetnost.checked
+ }
  sendError.hidden=true
  submit.disabled=true
  submit.textContent='Šaljem…'
