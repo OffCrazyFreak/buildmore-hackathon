@@ -37,7 +37,7 @@ export async function apply(request, env) {
         application.onSite, application.motivation, DOCUMENTS, application.teamKey, application.teamKey, TEAM_LIMIT],
     ]])
   } catch (error) {
-    if (/UNIQUE constraint failed/.test(error.message)) return reply(409, 'S ovom e-adresom već postoji prijava. Za izmjenu nam se javi mailom.')
+    if (/UNIQUE constraint failed/.test(error.message)) return reply(409, 'S ovom e-adresom već postoji prijava. Za izmjenu nam se javi mailom, adresa je na dnu obavijesti o privatnosti.')
     throw error
   }
   if (inserted.changes === 0) return reply(409, `Tim "${application.team}" već ima četiri člana. Odaberi drugi naziv tima.`)
