@@ -4,7 +4,7 @@ const LEVELS = ['Prediplomski', 'Diplomski', 'Doktorski']
 const ON_SITE = ['ne', 'pet', 'sub', 'oba']
 const TEAM_LIMIT = 4
 // Bump when the PDFs change, so every row shows which versions the applicant accepted.
-const DOCUMENTS = 'pravilnik-nacrt, privatnost-2026-12-20'
+const DOCUMENTS = 'pravilnik-2026-12-20, privatnost-2026-12-20b, 18+'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SITE = 'https://buildmore.pingai.eu'
 
@@ -76,6 +76,7 @@ function read(form) {
     && ['solo', 'tim'].includes(form.nacin)
     && form.pravilnik === true
     && form.privola === true
+    && form.punoljetnost === true
   if (!valid) return null
   return { ...application, team: team ?? null, teamKey: team ? team.toLocaleLowerCase('hr') : null }
 }
