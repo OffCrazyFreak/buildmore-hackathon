@@ -15,6 +15,8 @@
 #videoWall .chip input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 #videoWall .chip:hover span{border-color:#b6ff9270}
 #videoWall .hint{margin:-.6em 0 1.4cqh;font-size:.85em;color:#c5d0c3}
+#videoWall input[type=file]{cursor:pointer}
+#videoWall input[type=file]::file-selector-button{margin-right:.8em;padding:.3em .9em;border:1px solid #c1e9b64d;border-radius:6px;background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
 #videoWall .hint strong{color:var(--green);font-weight:600}
 #videoWall .check{display:flex;align-items:flex-start;gap:.7em;cursor:pointer}
 #videoWall input[type=checkbox]{
