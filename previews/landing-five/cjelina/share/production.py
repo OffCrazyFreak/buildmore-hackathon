@@ -23,6 +23,7 @@ event={
  'endDate':'2027-01-17',
  'eventStatus':'https://schema.org/EventScheduled',
  'isAccessibleForFree':True,
+ 'offers':{'@type':'Offer','price':0,'priceCurrency':'EUR','availability':'https://schema.org/InStock','url':site+'/prijava/'},
  'inLanguage':'hr',
  'location':{'@type':'Place','name':'Fakultet elektrotehnike i računarstva (FER)','address':{'@type':'PostalAddress','streetAddress':'Unska 3','postalCode':'10000','addressLocality':'Zagreb','addressCountry':'HR'}},
  'organizer':{'@type':'Person','name':'Jakov Jakovac','url':site+'/partneri/'},
