@@ -8,7 +8,10 @@
  border-radius:50%!important;
  font:italic 600 .78em/1 Georgia,serif;
  cursor:pointer;
+ position:relative;
 }
+/* A bigger invisible hit area, so the small dot is easy to tap. */
+.idea-info::after{content:"";position:absolute;inset:-6px -13px}
 #ideas .idea-note{
  position:fixed;inset:auto;margin:0!important;
  width:min(320px,calc(100vw - 24px));max-width:none;

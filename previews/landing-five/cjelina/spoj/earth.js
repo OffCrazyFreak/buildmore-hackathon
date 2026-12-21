@@ -150,7 +150,7 @@ function setupEarth(){
     image.close()
    }
    loaded=performance.now()
-   animate()
+   schedule()
   }).catch(()=>{})
  }
  function view(q){
@@ -199,14 +199,18 @@ function setupEarth(){
   gl.drawArrays(gl.TRIANGLES,0,3)
   show('#earth',v.opacity)
  }
- let last=0
+ let last=0,frame=0
+ // One pending frame at most, so the texture load and the resting spin never run two loops.
+ function schedule(){
+  frame||=requestAnimationFrame(now=>{frame=0;animate(now)})
+ }
  function animate(now=performance.now()){
   if(!state||state<=0||state>=1.95){last=0;return}
   const resting=state===1&&!locked&&!reduced.matches
   if(resting&&last)spin=(spin+Math.min(now-last,100)*.0012)%360
   last=resting?now:0
   render()
-  if(resting||(loaded&&fade<1))requestAnimationFrame(animate)
+  if(resting||(loaded&&fade<1))schedule()
  }
  const idle=window.requestIdleCallback||setTimeout
  function warm(){
@@ -224,7 +228,7 @@ function setupEarth(){
   }
   const wasResting=state===1
   state=q
-  if(q===1&&!wasResting){last=0;requestAnimationFrame(animate)}
+  if(q===1&&!wasResting){last=0;schedule()}
   render()
  }
 }

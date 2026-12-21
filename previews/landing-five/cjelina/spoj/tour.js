@@ -253,10 +253,17 @@ addEventListener('touchend',e=>{
  touch=null
 })
 addEventListener('keydown',e=>{
- if(e.target.closest('input,button,textarea,select,summary,a'))return
+ // A wall tab keeps focus after a click, so only Space stays with it and the other keys still scroll.
+ if(e.target.closest('input,button,textarea,select,summary,a')&&!(e.target.closest('#videoWall nav button')&&e.key!==' '))return
  const dir=({ArrowDown:1,PageDown:1,' ':1,PageUp:-1,ArrowUp:-1})[e.key]
  if(!dir)return
  e.preventDefault()
+ // On the wall the open article scrolls first, as it does for the wheel.
+ const pane=get('.screen')
+ if(target>=5&&!locked&&inner(pane,dir)){
+  pane.scrollBy({top:dir*(e.key.startsWith('Arrow')?60:pane.clientHeight*.85)})
+  return
+ }
  if(!e.repeat)advance(dir)
 })
 wallTabs.forEach((button,j)=>button.onclick=()=>go(5+j))

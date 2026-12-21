@@ -1,7 +1,7 @@
 // The city takes a moment to build, so a refresh shows the last first frame this screen drew.
 const posterCache='buildmore-posters'
 const posterStops=['theme','schedule']
-let posterTaken=false,posterShown=null
+let posterTaken=false,posterShown=null,posterWanted=null
 
 function posterKey(stop){
  const version=new URL(sceneURL,location.href).searchParams.get('v')
@@ -17,10 +17,13 @@ async function showPoster(){
  try{
   const response=await (await caches.open(posterCache)).match(posterKey(stop))
   if(!response||posterShown===false)return
+  const blob=await response.blob()
+  // The live scene may have taken over while the image was read.
+  if(posterShown===false)return
   const image=document.createElement('img')
   image.id='poster'
   image.alt=''
-  image.src=URL.createObjectURL(await response.blob())
+  image.src=URL.createObjectURL(blob)
   get('#world').before(image)
   posterShown=image
  }catch{}
@@ -36,14 +39,16 @@ function wantPoster(args){
  const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
  if(posterTaken||!posterStops.includes(stop)||locked||Math.abs(pos-Math.round(pos))>1e-6||args[5]!==0)return false
  posterTaken=true
+ // The snapshot arrives later, so it is filed under the stop and screen it was asked for.
+ posterWanted=posterKey(stop)
  return true
 }
 async function savePoster(blob){
  if(!window.caches)return
  try{
-  const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
+  const key=posterWanted
+  if(!key)return
   const cache=await caches.open(posterCache)
-  const key=posterKey(stop)
   const version=key.split('/')[2]
   for(const request of await cache.keys())if(!new URL(request.url).pathname.startsWith('/poster/'+version+'/'))await cache.delete(request)
   await cache.put(key,new Response(blob,{headers:{'content-type':blob.type}}))

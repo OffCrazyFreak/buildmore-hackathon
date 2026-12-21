@@ -3,7 +3,7 @@
 <form autocomplete="off" novalidate>
 <div id="fields">
 <label>Ime i prezime<input required name="ime" maxlength="100" autocomplete="name"></label>
-<label>E-adresa<input required type="email" name="email" maxlength="120" autocomplete="email"></label>
+<label>E-adresa<input required type="email" name="email" maxlength="120" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+"></label>
 <label class="combo">Fakultet ili škola
 <input required name="faks" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="facultyList" placeholder="Počni upisivati, npr. FER, Algebra ili MIOC">
 <ul id="facultyList" class="menu" role="listbox" hidden></ul></label>
