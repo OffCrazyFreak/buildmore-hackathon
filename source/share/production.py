@@ -34,6 +34,8 @@ icons='''<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">'''
 noscript='<noscript><p style="position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:16px;text-align:center;background:#090c0a;color:#f5fff0;font:16px/1.45 system-ui,sans-serif">Za raspored, temu i prijavu uključi JavaScript u pregledniku. Hackathon je besplatan, od 15.01. do 17.01.2027. na FER-u u Zagrebu.</p></noscript>'
+# Keyboard users skip the six header buttons. The link shows only while it has focus; a plain #hero link would follow the page's base tag to /spoj/.
+skip='''<a class="skip" href="#hero" onclick="event.preventDefault();document.getElementById('hero').focus()">Preskoči na sadržaj</a><style>.skip{position:fixed;left:.5rem;top:-4rem;z-index:20;padding:.75rem 1rem;border:1px solid #b6ff9270;border-radius:12px;background:#090c0a;color:#f5fff0;font:600 1rem system-ui,sans-serif}.skip:focus{top:.5rem}</style>'''
 head=f'''<title>{title}</title>
 {icons}
 <link rel="canonical" href="{site}/">
@@ -83,7 +85,9 @@ assert page.count('<meta name="robots" content="noindex">')==1 and page.count('<
 page=page.replace('<meta name="robots" content="noindex">\n','').replace('<title>BuildMore Hackathon</title>',head)
 # Without scripts the tour cannot show its sections or the form, so the hero gets a plain note.
 assert page.count('<body>\n')==1
-page=page.replace('<body>\n','<body>\n'+noscript+'\n',1)
+page=page.replace('<body>\n','<body>\n'+skip+noscript+'\n',1)
+assert page.count('<div id="hero" class="opening">')==1
+page=page.replace('<div id="hero" class="opening">','<div id="hero" class="opening" tabindex="-1">',1)
 
 # The orbit videos are not in git: building without them would drop them from public/ and from the next deploy.
 if not list(P('spoj').glob('orbit-*.webm')):print('WARNING: no spoj/orbit-*.webm; public/ gets no orbit videos and the page falls back to stills.')

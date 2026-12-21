@@ -865,7 +865,7 @@ b#landmark{
 
 #emberBrands{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:1}
 </style><body>
-<noscript><p style="position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:16px;text-align:center;background:#090c0a;color:#f5fff0;font:16px/1.45 system-ui,sans-serif">Za raspored, temu i prijavu uključi JavaScript u pregledniku. Hackathon je besplatan, od 15.01. do 17.01.2027. na FER-u u Zagrebu.</p></noscript>
+<a class="skip" href="#hero" onclick="event.preventDefault();document.getElementById('hero').focus()">Preskoči na sadržaj</a><style>.skip{position:fixed;left:.5rem;top:-4rem;z-index:20;padding:.75rem 1rem;border:1px solid #b6ff9270;border-radius:12px;background:#090c0a;color:#f5fff0;font:600 1rem system-ui,sans-serif}.skip:focus{top:.5rem}</style><noscript><p style="position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:16px;text-align:center;background:#090c0a;color:#f5fff0;font:16px/1.45 system-ui,sans-serif">Za raspored, temu i prijavu uključi JavaScript u pregledniku. Hackathon je besplatan, od 15.01. do 17.01.2027. na FER-u u Zagrebu.</p></noscript>
 <div data-tour="home"></div><div data-tour="goal"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
 <main>
 <header id="tourHeader" data-home data-compact>
@@ -897,7 +897,7 @@ b#landmark{
 <canvas id="field" aria-hidden="true"></canvas>
 <canvas id="earth" aria-hidden="true"></canvas>
 <canvas id="world"></canvas><canvas id="sky" aria-label="BuildMore"></canvas>
-<div id="hero" class="opening">
+<div id="hero" class="opening" tabindex="-1">
  <div class="eventType" data-split>Studentski AI hackathon</div>
  <h1 data-split>BuildMore Hackathon</h1>
  <p lang="en" data-split>Prompt · Review · Ship · Repeat</p>
