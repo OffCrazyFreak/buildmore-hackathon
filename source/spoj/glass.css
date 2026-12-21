@@ -1,0 +1,94 @@
+:root {
+ --glass:rgba(5,15,10,.48);
+ --glass-filter:blur(3px) saturate(135%);
+ --glass-edge:1px solid #b6ff9233;
+ --reveal:.26s cubic-bezier(.2,.85,.25,1);
+ --dismiss:.18s ease-in;
+}
+#hero,#tourHeader[data-home],#videoWall {
+ --glass-filter:blur(.65px) saturate(135%);
+}
+#tourHeader::before,#tourHeader[data-compact] #tourLinks,
+#scrollCue,#tourArrows button,#credit,:is(#pins b,#landmark),
+#videoWall nav::before,#videoWall :is(.cta,#back),.scene-panel::before,.idea-info,.idea-note {
+ background:var(--glass);
+ -webkit-backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
+ backdrop-filter:var(--glass-filter) var(--glass-tone,brightness(1));
+}
+#tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
+#credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back),.idea-info {
+ border:var(--glass-edge);
+ border-radius:var(--radius-l);
+ color:#f5fff0;
+ text-shadow:0 1px 5px #031008;
+}
+#tourArrows button,#scrollCue,#videoWall :is(.cta,#back){
+ box-shadow:0 3px 14px #0003;
+}
+/* Notes, tooltips and menus float over busy copy, so the glass would leave them unreadable. */
+#ideas .idea-note,.partnerLogos a[data-tip]::after,#videoWall .menu{
+ background:#0b140e;
+ border:1px solid #b6ff9238;
+ border-radius:var(--radius-m);
+}
+#ideas .idea-note,.partnerLogos a[data-tip]::after{box-shadow:0 6px 24px #0006}
+#tourArrows button:enabled:is(:hover,:focus-visible,:active),
+#scrollCue:is(:hover,:focus-visible,:active),
+#videoWall :is(.cta,#back):is(:hover,:focus-visible,:active),
+.idea-info:is(:hover,:focus-visible),li:has(.idea-note:popover-open) .idea-info{
+ color:var(--green);
+ border-color:#b6ff9270;
+ background:rgba(5,15,10,.68);
+}
+#tourArrows[inert] button{opacity:0;visibility:hidden;transform:translateY(7px) scale(.9)}
+#tourHeader::before,#videoWall nav::before {
+ content:"";
+ position:absolute;
+ inset:0 0 -70%;
+ z-index:-1;
+ pointer-events:none;
+ mask-image:linear-gradient(black 48%,transparent);
+}
+#videoWall nav::before {
+ inset:0 calc(-1 * var(--screen-gutter)) -70%;
+ mask-image:linear-gradient(transparent,black 18%,black 48%,transparent);
+}
+.scene-panel::before,#tourHeader::before,#videoWall nav::before {
+ --glass-tone:brightness(.62);
+}
+@media(prefers-reduced-motion:no-preference){
+ button,#videoWall .cta,#videoWall summary{
+  transition:transform var(--reveal),opacity .18s,color .18s,background-color .18s,border-color .18s,visibility 0s;
+ }
+ #tourArrows[inert] button{
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
+ }
+ #tourHeader::before{transition:opacity var(--reveal)}
+ #tourHeader:not([data-home]) .brand,#tourHeader:not([data-compact]) #tourLinks{
+  animation:revealLinks var(--reveal);
+ }
+ #tourHeader[data-home]::before{transition-duration:.18s}
+ #tourHeader button{transition:color .18s,transform var(--reveal)}
+ button:enabled:active,#tourHeader button:active,#videoWall a.cta:active{transform:scale(.94)}
+ #scrollCue svg{transition:scale var(--reveal)}
+ #scrollCue:active svg{scale:.85}
+}
+@keyframes revealLinks {
+ from{opacity:0;translate:0 -7px}
+ to{opacity:1;translate:0 0}
+}
+/* b#landmark outranks the shared :is(#pins b,#landmark) rule, which would pin the label inside the scrolled page. */
+b#landmark{
+ position:fixed;z-index:5;pointer-events:none;opacity:0;
+ max-width:calc(100vw - 16px);
+ translate:0 0;
+ transition:opacity var(--dismiss),translate var(--dismiss);
+}
+#landmark:after{margin-left:var(--offset,0)}
+#landmark.raised{
+ opacity:1;translate:0 -2vh;
+ transition:opacity var(--reveal),translate var(--reveal);
+}
+@media(prefers-reduced-motion:reduce){
+ b#landmark,b#landmark.raised{transition:none}
+}

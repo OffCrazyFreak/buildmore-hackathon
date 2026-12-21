@@ -1,0 +1,6 @@
+#prices{line-height:1.35}
+#prices h1{white-space:normal}
+#prices .topic{margin-bottom:var(--space-2xs);font-weight:650}
+#prices p{margin:var(--space-xs) 0 0}
+#prices p.fine{margin-top:var(--space-m);font-size:var(--step--1);color:#9aa898}
+#prices p.fine a{color:inherit}

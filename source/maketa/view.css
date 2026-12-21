@@ -1,0 +1,38 @@
+.fer-world{--panel:#fff;--text:#183c2b;--active:#137442;--rim:#c5dace;position:relative;width:100%;margin:auto;text-align:center;isolation:isolate}
+.dark .fer-world,.atlas-night .fer-world{--panel:#152822;--text:#eafced;--active:#226039;--rim:#53705b}
+.fer-stage{position:relative;width:100%;aspect-ratio:1.55;container-type:inline-size}
+.fer-stage canvas,.fer-still{width:100%;height:100%;position:absolute;inset:0;display:block;filter:drop-shadow(0 13px 10px #0f35212e)}
+.fer-world:not(.live) canvas,.fer-world:not(.live) .fer-tools,.fer-world:not(.live) .fer-pin,.fer-world.live .fer-still{display:none}
+.fer-stage canvas{cursor:grab;touch-action:pan-y}
+.fer-stage canvas:active{cursor:grabbing}
+.fer-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;line-height:1;font-size:clamp(11px,2.1cqw,16px);font-weight:700;color:var(--text);z-index:2}
+.fer-pin span{background:var(--panel);padding:.4em .65em;display:block;border:1px solid var(--rim);border-radius:11px;box-shadow:0 2px 6px #0002}
+.fer-pin.hot span{background:var(--active);color:white;border-color:#bbf6ae}
+.fer-pin i{position:absolute;top:50%;left:50%;width:2px;transform-origin:top;background:white;box-shadow:0 0 2px #14281e;z-index:-1}
+.fer-pin i:after{content:'';position:absolute;bottom:-3px;left:-3px;border-radius:50%;width:8px;height:8px;background:#48e888;border:1.4px solid white;box-shadow:0 1px 3px #0005}
+.fer-tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px auto}
+.fer-tools button{border:1px solid var(--rim);background:var(--panel);font:600 16px/1.1 inherit;font-family:inherit;color:var(--text);cursor:pointer;padding:0 9px;border-radius:10px;height:39px;min-width:37px;box-shadow:0 2px 5px #0001}
+.fer-tools button:hover,.fer-tools button:focus-visible{background:var(--active);color:white}
+.fer-world .fer-tools button[data-view=home],.fer-world .fer-tools button[data-view=top]{font-size:13px}
+.fer-world dialog[open]{position:fixed;inset:0;margin:auto;padding:12px;width:min(97vw,1500px);max-width:97vw;max-height:98dvh;background:var(--panel);border-radius:24px;border:1px solid var(--rim);color:var(--text)}
+.fer-world dialog::backdrop{background:#04120eda}
+.fer-world dialog .fer-stage{height:calc(94dvh - 94px);aspect-ratio:auto}
+.fer-world dialog canvas{touch-action:none}
+.fer-world dialog [data-view=large]{font-size:0}
+.fer-world dialog [data-view=large]:after{content:'×';font-size:20px}
+.fer-world .source{display:inline-block;font-size:13px;text-decoration:underline;margin:6px auto 16px}
+@media(max-width:520px){.fer-tools{gap:4px}.fer-world .fer-tools button{min-width:33px;padding:0 6px}.fer-stage{aspect-ratio:1.26}}
+body:has(.fer-world dialog[open]){overflow:hidden}
+.fer-world .fer-tools button{font-size:17px;font-weight:600;line-height:1}
+.fer-world dialog[open]{transform:none}
+.fer-world .fer-pin[hidden]{display:none}
+.fer-world dialog[open] .fer-tools button[data-view=large]{font-size:0}
+.fer-world .fer-pin{pointer-events:auto;background:none;border:0;padding:0;cursor:zoom-in}
+.fer-pin i{pointer-events:none}
+.fer-pin:hover span{outline:2px solid #65d487}
+.fer-world dialog[open]{display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.fer-world dialog .fer-tools{order:-1;margin:0 auto 6px}
+.fer-world dialog .fer-stage{height:min(78dvh,107vw)}
+.fer-world dialog .fer-tools button{height:36px}
+.fer-still{object-fit:contain}
+.fer-world dialog:not([open]){display:none}

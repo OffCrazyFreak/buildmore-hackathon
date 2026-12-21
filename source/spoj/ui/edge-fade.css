@@ -1,0 +1,16 @@
+/* A scroller fades out at an edge only while content hides past it, as in the pingai lists.
+   A mask instead of a coloured overlay, because the panels float over the map and the 3D scene. */
+@property --fade-top{syntax:'<length-percentage>';inherits:false;initial-value:0px}
+@property --fade-bottom{syntax:'<length-percentage>';inherits:false;initial-value:0px}
+.edge-fade{
+ /* edge-fade.js sets --fade-size in pixels, so the menu reveal can read the scroll padding. */
+ /* A sticky header (the wall tabs) stays solid and the fade starts below it. */
+ --fade-offset:0px;
+ scroll-padding-block:calc(var(--fade-offset) + var(--fade-size)) var(--fade-size);
+ mask-image:linear-gradient(black var(--fade-offset),transparent var(--fade-offset),black calc(var(--fade-offset) + var(--fade-top)),black calc(100% - var(--fade-bottom)),transparent);
+}
+.edge-fade.fade-top{--fade-top:var(--fade-size)}
+.edge-fade.fade-bottom{--fade-bottom:var(--fade-size)}
+@media(prefers-reduced-motion:no-preference){
+ .edge-fade{transition:--fade-top .2s,--fade-bottom .2s}
+}
