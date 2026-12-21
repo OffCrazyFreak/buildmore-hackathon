@@ -1096,7 +1096,8 @@ function combobox(input,list,{find,label,minLength=1}){
  async function search(){
   const query=plain(input.value.trim())
   const found=query.length>=minLength?await find(query):[]
-  if(query!==plain(input.value.trim()))return
+  // A slow answer must not reopen the list after the field has lost focus or changed.
+  if(document.activeElement!==input||query!==plain(input.value.trim()))return
   matches=found.length===1&&plain(label(found[0]))===query?[]:found
   active=-1
   render()
@@ -1170,12 +1171,14 @@ team.addEventListener('transitionend',event=>{
 })
 
 // Selects: the native element stays as the value holder, a listbox button replaces its look.
+// The trigger is a select-only combobox, so screen readers follow the highlighted option while focus stays on it.
 function enhanceSelect(select){
  const wrap=document.createElement('div')
  wrap.className='select'
  const button=document.createElement('button')
  button.type='button'
  button.className='select-trigger'
+ button.role='combobox'
  button.setAttribute('aria-haspopup','listbox')
  button.setAttribute('aria-expanded','false')
  const menu=document.createElement('ul')
@@ -1204,6 +1207,8 @@ function enhanceSelect(select){
    item.addEventListener('pointerdown',event=>{event.preventDefault();pick(i)})
    return item
   }))
+  if(!menu.hidden&&active>=0)button.setAttribute('aria-activedescendant',menu.id+'-'+active)
+  else button.removeAttribute('aria-activedescendant')
  }
  function open(){
   active=Math.max(0,options.findIndex(option=>option.selected))
@@ -1215,6 +1220,7 @@ function enhanceSelect(select){
  function close(){
   menu.hidden=true
   button.setAttribute('aria-expanded','false')
+  button.removeAttribute('aria-activedescendant')
  }
  function pick(i){
   select.value=options[i].value
@@ -1272,6 +1278,7 @@ function clearError(field){
  field.removeAttribute('aria-invalid')
  field.removeAttribute('aria-describedby')
  field.trigger?.removeAttribute('aria-invalid')
+ field.trigger?.removeAttribute('aria-describedby')
 }
 function showError(field){
  const reason=Object.keys(messages).find(key=>field.validity[key])
@@ -1281,6 +1288,7 @@ function showError(field){
  field.setAttribute('aria-invalid','true')
  field.setAttribute('aria-describedby',note.id)
  field.trigger?.setAttribute('aria-invalid','true')
+ field.trigger?.setAttribute('aria-describedby',note.id)
 }
 form.addEventListener('input',event=>{
  if(event.target.validity?.valid)clearError(event.target)
@@ -2168,7 +2176,7 @@ function setupLandmark(sendVideo){
 // The city takes a moment to build, so a refresh shows the last first frame this screen drew.
 const posterCache='buildmore-posters'
 const posterStops=['theme','schedule']
-let posterTaken=false,posterShown=null
+let posterTaken=false,posterShown=null,posterWanted=null
 
 function posterKey(stop){
  const version=new URL(sceneURL,location.href).searchParams.get('v')
@@ -2184,10 +2192,13 @@ async function showPoster(){
  try{
   const response=await (await caches.open(posterCache)).match(posterKey(stop))
   if(!response||posterShown===false)return
+  const blob=await response.blob()
+  // The live scene may have taken over while the image was read.
+  if(posterShown===false)return
   const image=document.createElement('img')
   image.id='poster'
   image.alt=''
-  image.src=URL.createObjectURL(await response.blob())
+  image.src=URL.createObjectURL(blob)
   get('#world').before(image)
   posterShown=image
  }catch{}
@@ -2203,14 +2214,16 @@ function wantPoster(args){
  const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
  if(posterTaken||!posterStops.includes(stop)||locked||Math.abs(pos-Math.round(pos))>1e-6||args[5]!==0)return false
  posterTaken=true
+ // The snapshot arrives later, so it is filed under the stop and screen it was asked for.
+ posterWanted=posterKey(stop)
  return true
 }
 async function savePoster(blob){
  if(!window.caches)return
  try{
-  const stop=['home','goal','about','theme','schedule'][Math.round(pos)]
+  const key=posterWanted
+  if(!key)return
   const cache=await caches.open(posterCache)
-  const key=posterKey(stop)
   const version=key.split('/')[2]
   for(const request of await cache.keys())if(!new URL(request.url).pathname.startsWith('/poster/'+version+'/'))await cache.delete(request)
   await cache.put(key,new Response(blob,{headers:{'content-type':blob.type}}))
@@ -2768,7 +2781,7 @@ function setupEarth(){
     image.close()
    }
    loaded=performance.now()
-   animate()
+   schedule()
   }).catch(()=>{})
  }
  function view(q){
@@ -2817,14 +2830,18 @@ function setupEarth(){
   gl.drawArrays(gl.TRIANGLES,0,3)
   show('#earth',v.opacity)
  }
- let last=0
+ let last=0,frame=0
+ // One pending frame at most, so the texture load and the resting spin never run two loops.
+ function schedule(){
+  frame||=requestAnimationFrame(now=>{frame=0;animate(now)})
+ }
  function animate(now=performance.now()){
   if(!state||state<=0||state>=1.95){last=0;return}
   const resting=state===1&&!locked&&!reduced.matches
   if(resting&&last)spin=(spin+Math.min(now-last,100)*.0012)%360
   last=resting?now:0
   render()
-  if(resting||(loaded&&fade<1))requestAnimationFrame(animate)
+  if(resting||(loaded&&fade<1))schedule()
  }
  const idle=window.requestIdleCallback||setTimeout
  function warm(){
@@ -2842,7 +2859,7 @@ function setupEarth(){
   }
   const wasResting=state===1
   state=q
-  if(q===1&&!wasResting){last=0;requestAnimationFrame(animate)}
+  if(q===1&&!wasResting){last=0;schedule()}
   render()
  }
 }
@@ -3106,6 +3123,12 @@ addEventListener('keydown',e=>{
  const dir=({ArrowDown:1,PageDown:1,' ':1,PageUp:-1,ArrowUp:-1})[e.key]
  if(!dir)return
  e.preventDefault()
+ // On the wall the open article scrolls first, as it does for the wheel.
+ const pane=get('.screen')
+ if(target>=5&&!locked&&inner(pane,dir)){
+  pane.scrollBy({top:dir*(e.key.startsWith('Arrow')?60:pane.clientHeight*.85)})
+  return
+ }
  if(!e.repeat)advance(dir)
 })
 wallTabs.forEach((button,j)=>button.onclick=()=>go(5+j))
