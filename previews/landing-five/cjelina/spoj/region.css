@@ -2,6 +2,7 @@
 #prices h1{white-space:normal}
 #prices .topic{font-size:1em;margin-bottom:.45em;font-weight:650}
 #prices p{margin:.65em 0 0}
+#prices p.fine{margin-top:1.4em;font-size:.72em;color:#9aa898}
 @media(max-width:800px),(max-aspect-ratio:1/1){
  #prices{font-size:clamp(16px,min(4.65vw,2.4vh),22px)}
  #prices h1{font-size:clamp(32px,10.4vw,70px)}
