@@ -436,10 +436,10 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .16s;
  }
  #tourHeader[data-compact][data-motion] #tourLinks{
-  transition:transform var(--reveal),opacity .18s,visibility 0s;
+  transition:transform var(--reveal),opacity .18s,visibility 0s,--fade-top .2s,--fade-bottom .2s;
  }
  #tourHeader[data-compact][data-motion] #menuToggle[aria-expanded=false]+nav{
-  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s,--fade-top .2s,--fade-bottom .2s;
  }
 }
 #tourArrows button{
@@ -852,7 +852,7 @@ b#landmark{
 @property --fade-top{syntax:'<length-percentage>';inherits:false;initial-value:0px}
 @property --fade-bottom{syntax:'<length-percentage>';inherits:false;initial-value:0px}
 .edge-fade{
- --fade-size:min(var(--space-2xl),25%);
+ /* edge-fade.js sets --fade-size in pixels, so the menu reveal can read the scroll padding. */
  /* A sticky header (the wall tabs) stays solid and the fade starts below it. */
  --fade-offset:0px;
  scroll-padding-block:calc(var(--fade-offset) + var(--fade-size)) var(--fade-size);
@@ -3225,7 +3225,13 @@ addEventListener('resize',closeIdeaNotes)
 // Marks each scroller with the edges that hide content, so its mask fades only those.
 ;(()=>{
  const scrollers=document.querySelectorAll('#panels section,#videoWall .screen,#videoWall .menu,#tourLinks')
+ // The fade is the largest space step, but at most a quarter of the scroller, so short panels keep their text.
+ function fadeSize(scroller){
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)
+  return Math.min(parseFloat(getComputedStyle(scroller).getPropertyValue('--space-2xl'))*rem,scroller.clientHeight/4)
+ }
  function update(scroller){
+  scroller.style.setProperty('--fade-size',fadeSize(scroller)+'px')
   const header=scroller.querySelector(':scope>nav')
   if(header)scroller.style.setProperty('--fade-offset',header.offsetHeight+'px')
   // A mask clips focus rings and shadows to the box, so only a scroller that overflows gets one.
