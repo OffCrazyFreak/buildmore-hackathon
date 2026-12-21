@@ -1768,7 +1768,7 @@ function createSpringLetters({ pointer, onLetterStep }) {
   return { letters, measure, step };
 }
 
-const view = { ctx: null, width: 0, height: 0 };
+const view = { ctx: null, width: 0, height: 0, ratio: 1 };
 const pointer = { x: -9999, y: -9999, down: false };
 const letterPointer = { x: -9999, y: -9999, down: false };
 let activeId = null;
@@ -1855,7 +1855,9 @@ function followScroll(dt) {
 }
 
 function drawTrails(particles, view, { colors, fade }) {
-  const { ctx, width, height } = view;
+  const { ctx, width, height, ratio } = view;
+  // Mobile browsers reset a canvas's state when they restore it after the tab was in the background, so the scale is set every frame.
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, width, height);
   ctx.lineWidth = 1;
@@ -1908,6 +1910,7 @@ let seeder
 function resize() {
   view.ctx??=canvas.getContext("2d");
   const ratio = Math.min(2, devicePixelRatio);
+  view.ratio = ratio;
   view.width = canvas.clientWidth;
   view.height = canvas.clientHeight;
   canvas.width = Math.round(view.width * ratio);
