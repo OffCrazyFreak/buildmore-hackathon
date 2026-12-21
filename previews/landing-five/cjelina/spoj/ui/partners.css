@@ -1,4 +1,4 @@
-.partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:1.2em 2.4em;margin:0;padding:0;list-style:none}
+.partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-m) var(--space-xl);margin:0;padding:0;list-style:none}
 #videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
 #videoWall .partnerLogos li::before,.partnerLogos li::before{content:none}
 .partnerLogos a{position:relative;display:block;opacity:.82;transition:opacity .2s}
@@ -9,9 +9,8 @@
 .partnerLogos a[data-tip]::after{
  content:attr(data-tip);
  position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 4px;
- padding:.45em .8em;border:1px solid #b6ff9238;border-radius:10px;
- background:#0b140e;color:#f5fff0;font:500 13px/1.3 system-ui;white-space:nowrap;width:max-content;text-indent:0;
- box-shadow:0 6px 24px #0006;
+ padding:var(--space-2xs) var(--space-xs);
+ color:#f5fff0;font:500 var(--step--1)/var(--leading-snug) system-ui;white-space:nowrap;width:max-content;text-indent:0;
  opacity:0;pointer-events:none;
 }
 .partnerLogos a[data-tip]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
@@ -23,9 +22,9 @@
 #videoWall .partnerList a[data-tip]::after{bottom:auto;top:calc(100% + 10px);translate:-50% -4px}
 #videoWall .partnerList a[data-tip]:is(:hover,:focus-visible)::after{translate:-50% 0}
 
-.heroPartners{margin-top:clamp(56px,14vh,150px);--logo-height:clamp(28px,4.2vh,44px)}
+.heroPartners{margin-top:clamp(3.5rem,14vh,9.375rem);--logo-height:clamp(28px,4.2vh,44px)}
 
 /* The wall repeats the hero beside its tabs, and the Partneri tab already lists every logo. */
 #wallBrand .heroPartners{display:none}
 
-#videoWall .partnerList{justify-content:center;margin-bottom:2.6em;--logo-height:clamp(32px,3.4cqw,46px)}
+#videoWall .partnerList{justify-content:center;margin-bottom:var(--space-xl);--logo-height:clamp(32px,3.4cqw,46px)}

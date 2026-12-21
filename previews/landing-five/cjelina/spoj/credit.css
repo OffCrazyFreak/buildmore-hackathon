@@ -8,11 +8,13 @@
  place-items:center;
  width:26px;
  height:26px;
- border-radius:14px;
- font:500 10px/1.2 system-ui,sans-serif;
+ border-radius:var(--radius-l);
+ font:500 var(--step--2)/1.2 system-ui,sans-serif;
  white-space:nowrap;
 }
-#credit:has([aria-expanded=true]){width:min(198px,100vw - 120px)}
+#credit:has([aria-expanded=true]){width:min(216px,100vw - 120px)}
+/* Below 360 px the map attribution only fits between the arrows one step under the label size. */
+@media(max-width:359px){#credit{font-size:.6875rem}}
 #credit button,#mapSources{
  position:absolute;
  display:flex;
@@ -22,14 +24,13 @@
 }
 #credit button{width:44px;padding:0}
 #credit button:hover{color:var(--green)}
-#mapSources{gap:4px}
+#mapSources{gap:var(--space-3xs)}
 #credit button[aria-expanded=true],#mapSources[inert]{
  opacity:0;
  visibility:hidden;
  transform:scale(.88);
  pointer-events:none;
 }
-@media(max-width:319px){#credit{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){
  #credit{transition:width var(--reveal)}
  #credit button,#mapSources{transition:opacity .15s .1s,transform var(--reveal),visibility 0s .1s}

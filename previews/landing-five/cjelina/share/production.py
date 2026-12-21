@@ -89,7 +89,7 @@ shutil.copyfile('share/buildmore.jpg',out/'buildmore.jpg')
 write_icons(out)
 # An unknown address gets a page in the hero's style: its type, glass button and the same sparks.
 font=re.search(r'@font-face\{font-family:Flight;[^}]*\}',page).group(0)
-not_found=P('share/not-found.html').read_text().replace('<!--ICONS-->',icons).replace('/*FONT*/',font).replace('/*SPARKS*/',P('spoj/sparks.js').read_text())
+not_found=P('share/not-found.html').read_text().replace('<!--ICONS-->',icons).replace('/*FONT*/',font).replace('/*TOKENS*/',P('spoj/tokens.css').read_text()).replace('/*SPARKS*/',P('spoj/sparks.js').read_text())
 (out/'404.html').write_text(not_found)
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n')
 (out/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site}/</loc></url></urlset>\n')

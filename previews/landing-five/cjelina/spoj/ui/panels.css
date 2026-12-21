@@ -58,7 +58,8 @@
   mask-image:linear-gradient(transparent,black 16vh);
  }
  #panels .scene-panel>section{
-  max-height:calc(100vh - 92px - var(--controls-height));
+  /* On phones a panel is a bottom sheet that leaves at least half the screen to the scene. */
+  max-height:50svh;
  }
  .scene-panel :is(ul,.agenda>div:last-child,li:last-child){margin-bottom:0;padding-bottom:0}
 }
