@@ -89,8 +89,7 @@ section,.screen{overscroll-behavior:contain}
 /* One shared scale for type, space and corners. Sizes interpolate between 320 and 1440 px wide screens.
    Text and labels stay at fixed rem floors so browser zoom and the reader's font setting still work;
    only headings grow with the screen.
-   Check that no stylesheet slips back to raw sizes, from this folder:
-   npx stylelint@16 --config .stylelintrc.json "*.css" "ui/*.css" --ignore-pattern tokens.css */
+   ui/build.py runs Stylelint first and stops when a stylesheet slips back to a raw size. */
 :root {
  --step--2:.75rem;                                      /* 12: labels in capitals, captions */
  --step--1:clamp(.75rem,.696rem + .268vw,.9375rem);    /* 12 to 15: hints, notes, secondary text */
@@ -120,7 +119,6 @@ section,.screen{overscroll-behavior:contain}
  --radius-s:6px;
  --radius-m:8px;
  --radius-l:12px;
-
 }
 
 #plan p,#plan dd {color:#dae9ee}
@@ -704,8 +702,9 @@ b#landmark{
 #videoWall .chip:hover span{border-color:#b6ff9270}
 /* Hints and errors tuck up under the field the label spaced out. */
 #videoWall .hint{margin:calc(-1 * var(--space-2xs)) 0 var(--space-xs);font-size:var(--step--1);color:#c5d0c3}
-#videoWall input[type=file]{cursor:pointer}
-#videoWall input[type=file]::file-selector-button{margin-right:var(--space-xs);padding:var(--space-3xs) var(--space-s);border:1px solid #c1e9b64d;border-radius:var(--radius-s);background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
+/* A file field opens no keyboard, so it can drop below the 16 px field size and keep the browser's "no file" text whole on narrow phones. */
+#videoWall input[type=file]{cursor:pointer;font-size:var(--step--1)}
+#videoWall input[type=file]::file-selector-button{margin-right:var(--space-2xs);padding:var(--space-3xs) var(--space-xs);border:1px solid #c1e9b64d;border-radius:var(--radius-s);background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
 #videoWall .hint strong{color:var(--green);font-weight:600}
 #videoWall .check{display:flex;align-items:flex-start;gap:var(--space-xs);cursor:pointer}
 #videoWall input[type=checkbox]{
@@ -1093,8 +1092,11 @@ function revealMenu(menu){
  const pane=menu.closest('.screen')
  if(!pane||menu.hidden)return
  // The pane's scroll padding keeps the menu clear of its bottom fade.
- const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(pane).scrollPaddingBottom)||12)
- if(overflow>0)pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ // Offsets ignore the opening animation's transform, so the menu is measured where it will settle.
+ const bottom=menu.offsetParent.getBoundingClientRect().top+menu.offsetTop+menu.offsetHeight
+ const overflow=bottom-pane.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(pane).scrollPaddingBottom)||12)
+ // Typing scrolls the caret into view after this handler, which would cancel a smooth scroll started now.
+ if(overflow>0)requestAnimationFrame(()=>pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
 }
 // One suggestion list for any text field; it shows from minLength typed characters.
 function combobox(input,list,{find,label,minLength=1}){
