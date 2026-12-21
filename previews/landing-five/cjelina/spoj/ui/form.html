@@ -4,11 +4,11 @@
 <div id="fields">
 <label>Ime i prezime<input required name="ime" maxlength="100" autocomplete="name"></label>
 <label>E-adresa<input required type="email" name="email" maxlength="120" autocomplete="email"></label>
-<label class="combo">Fakultet
-<input required name="faks" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="facultyList" placeholder="Počni upisivati, npr. FER ili Algebra">
+<label class="combo">Fakultet ili škola
+<input required name="faks" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="facultyList" placeholder="Počni upisivati, npr. FER, Algebra ili MIOC">
 <ul id="facultyList" class="menu" role="listbox" hidden></ul></label>
-<label>Razina studija
-<select required name="razina"><option value="" selected disabled>Odaberi</option><option>Prediplomski</option><option>Diplomski</option><option>Doktorski</option></select></label>
+<label>Razina školovanja
+<select required name="razina"><option value="" selected disabled>Odaberi</option><option>Prediplomski</option><option>Diplomski</option><option>Doktorski</option><option>Srednja škola, završni razred</option></select></label>
 <fieldset class="choices"><legend>Kako sudjeluješ?</legend>
 <label class="chip"><input type="radio" name="nacin" value="solo" checked><span>Samostalno</span></label>
 <label class="chip"><input type="radio" name="nacin" value="tim"><span>U timu</span></label>
