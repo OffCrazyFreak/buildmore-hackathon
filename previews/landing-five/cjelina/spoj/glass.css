@@ -18,13 +18,20 @@
 #tourHeader[data-compact] #tourLinks,#tourArrows button,#scrollCue,
 #credit,:is(#pins b,#landmark),#videoWall :is(.cta,#back),.idea-info {
  border:var(--glass-edge);
- border-radius:12px;
+ border-radius:var(--radius-l);
  color:#f5fff0;
  text-shadow:0 1px 5px #031008;
 }
 #tourArrows button,#scrollCue,#videoWall :is(.cta,#back){
  box-shadow:0 3px 14px #0003;
 }
+/* Notes, tooltips and menus float over busy copy, so the glass would leave them unreadable. */
+#ideas .idea-note,.partnerLogos a[data-tip]::after,#videoWall .menu{
+ background:#0b140e;
+ border:1px solid #b6ff9238;
+ border-radius:var(--radius-m);
+}
+#ideas .idea-note,.partnerLogos a[data-tip]::after{box-shadow:0 6px 24px #0006}
 #tourArrows button:enabled:is(:hover,:focus-visible,:active),
 #scrollCue:is(:hover,:focus-visible,:active),
 #videoWall :is(.cta,#back):is(:hover,:focus-visible,:active),
@@ -77,7 +84,7 @@ b#landmark{
  translate:0 0;
  transition:opacity var(--dismiss),translate var(--dismiss);
 }
-#landmark:after{margin-left:var(--offset,0px)}
+#landmark:after{margin-left:var(--offset,0)}
 #landmark.raised{
  opacity:1;translate:0 -2vh;
  transition:opacity var(--reveal),translate var(--reveal);

@@ -1,19 +1,21 @@
 @page{size:A4;margin:24mm 25mm 24mm 27mm;@top-right{content:"BuildMore 2027";font:8pt "Noto Serif",serif;color:#666}@bottom-center{content:"Stranica " counter(page) " od " counter(pages);font:8pt "Noto Serif",serif;color:#666}}
 @page:first{@top-right{content:none}}
-body{font:10.5pt/1.42 "Noto Serif",serif;color:#111;margin:0;text-align:justify;hyphens:auto}
-.bar{font-size:9pt;color:#444;margin-bottom:2mm;text-align:left}
-h1{font-size:18pt;margin:0 0 9mm;text-align:left}
-h2{font-size:10.5pt;margin:6mm 0 1.5mm;text-align:left;break-after:avoid;page-break-after:avoid;break-inside:avoid}
+/* Print keeps its own scale in points and millimetres; the 8 pt page header above is the smallest size. */
+:root{--doc-s:9.5pt;--doc-m:10.5pt;--doc-l:18pt;--doc-space-xs:1mm;--doc-space-s:2mm;--doc-space-m:4mm;--doc-space-l:6mm;--doc-space-xl:10mm}
+body{font:var(--doc-m)/1.42 "Noto Serif",serif;color:#111;margin:0;text-align:justify;hyphens:auto}
+.bar{font-size:var(--doc-s);color:#444;margin-bottom:var(--doc-space-s);text-align:left}
+h1{font-size:var(--doc-l);margin:0 0 var(--doc-space-xl);text-align:left}
+h2{font-size:var(--doc-m);margin:var(--doc-space-l) 0 var(--doc-space-s);text-align:left;break-after:avoid;page-break-after:avoid;break-inside:avoid}
 h2+p,h2+ul{break-before:avoid}
 p{orphans:2;widows:2}
-h2.article{text-align:center;font-weight:400;margin-top:7mm}
+h2.article{text-align:center;font-weight:400;margin-top:var(--doc-space-l)}
 h2.article span{display:block;font-weight:700}
-p{margin:0 0 2mm}
-ul{margin:0 0 2mm;padding-left:5mm}
-li{margin:0 0 1mm}
+p{margin:0 0 var(--doc-space-s)}
+ul{margin:0 0 var(--doc-space-s);padding-left:var(--doc-space-m)}
+li{margin:0 0 var(--doc-space-xs)}
 b{font-weight:700}
-table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.5pt;text-align:left}
-th,td{border:.5pt solid #999;padding:1.6mm 2mm;vertical-align:top}
+table{width:100%;border-collapse:collapse;margin:var(--doc-space-s) 0 var(--doc-space-m);font-size:var(--doc-s);text-align:left}
+th,td{border:.5pt solid #999;padding:var(--doc-space-s);vertical-align:top}
 th{font-weight:700}
 td.score{width:13mm}
-footer{margin-top:10mm;font-size:8.5pt;color:#444;text-align:left}
+footer{margin-top:var(--doc-space-xl);font-size:var(--doc-s);color:#444;text-align:left}

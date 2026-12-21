@@ -8,16 +8,11 @@
  height:66vh;
  transform:scale(var(--projection,1));
  background:#070b0e;
- padding:clamp(4px,.68vh,10px);
  box-shadow:0 3px 6px #10131880,0 12px 25px #0e162342;
 }
 #room:not([inert]) #videoWall {pointer-events:auto}
 #videoWall .screen {border-radius:0;overscroll-behavior:contain}
-#videoWall article {margin:1.6vh auto}
 #videoWall nav {border-bottom:1px solid #9deedf24}
-#videoWall .note {margin:.4em 0 .65em}
 @media(max-aspect-ratio:1/1){
  #videoWall{width:93vw;height:68dvh}
- #videoWall article{width:93%}
- #videoWall .screen{font-size:clamp(14px,1.85vh,17px)}
 }

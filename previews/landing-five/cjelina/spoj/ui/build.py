@@ -1,6 +1,7 @@
 """Compose Spoj from shared landing content and the local scene controls."""
 from pathlib import Path
 from hashlib import sha256
+import re
 from bs4 import BeautifulSoup
 
 root = Path('spoj')
@@ -35,6 +36,12 @@ def wall_documents():
     return BeautifulSoup('<div id="wallDocs" role="group" aria-label="Dokumenti"><a href="BuildMore-pravilnik.pdf" target="_blank" rel="noopener">Pravilnik</a><span aria-hidden="true">·</span><a href="BuildMore-privatnost.pdf" target="_blank" rel="noopener">Privatnost</a></div>', 'html.parser')
 
 
+def own_base(shared):
+    """Spoj's own copy of the Prelet base, with the font and fallback image Prelet already encoded."""
+    data = {kind: re.search(rf'{kind};base64,([^)]+)\)', shared).group(1) for kind in ('font/woff2', 'image/webp')}
+    return read('base.css').replace('FONTDATA', data['font/woff2']).replace('FERDATA', data['image/webp'])
+
+
 def build(landing, base_css, anchors, form_script, partners, faq):
     photo = BeautifulSoup(str(partners), 'html.parser').select_one('#kontakt img')['src']
     partners = read('ui/partners.html').replace('PHOTO', photo)
@@ -48,9 +55,9 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     goal = BeautifulSoup(read('goal.html'), 'html.parser').section
     panels = '\n'.join(scene_panel(section) for section in [goal, *content.find_all('section', recursive=False)])
     anchors = anchors.replace('<div data-tour="home"></div>', '<div data-tour="home"></div><div data-tour="goal"></div>')
-    styles = bundle('plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster maps/styles', 'css')
-    base_css = base_css.replace('#pins b', ':is(#pins b,#landmark)')
-    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/hint ui/ideas ui/analytics', 'js')
+    styles = bundle('tokens plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster ui/edge-fade maps/styles', 'css')
+    base_css = own_base(base_css)
+    scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/hint ui/ideas ui/edge-fade ui/analytics', 'js')
     scene_version = sha256((root / 'scene.js').read_bytes()).hexdigest()[:12]
     page = f'''<!doctype html><html lang="hr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -16,7 +16,8 @@ function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function revealMenu(menu){
  const pane=menu.closest('.screen')
  if(!pane||menu.hidden)return
- const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+12
+ // The pane's scroll padding keeps the menu clear of its bottom fade.
+ const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(pane).scrollPaddingBottom)||12)
  if(overflow>0)pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 // One suggestion list for any text field; it shows from minLength typed characters.

@@ -26,13 +26,13 @@
  font-weight:600;
  text-shadow:inherit;
 }
-#tourHeader .brand{font:normal clamp(28px,2.4vw,39px)/1 Flight,sans-serif;letter-spacing:-.035em}
+#tourHeader .brand{font:normal var(--step-2)/1 Flight,sans-serif;letter-spacing:-.035em}
 #tourLinks {
  position:static;
  padding:0;
- gap:clamp(24px,3vw,52px);
+ gap:clamp(var(--space-m),3vw,var(--space-xl));
  background:none;
- font-size:clamp(16px,1.3vw,21px);
+ font-size:var(--step-0);
 }
 #tourLinks button{position:relative}
 #tourHeader :is(button:hover,button:focus-visible,[aria-current]){color:var(--green)}
@@ -50,7 +50,7 @@
 }
 #tourHeader[data-compact]{
  #menuToggle{display:grid;place-items:center;width:44px}
- #menuToggle{margin-right:-11px}
+ #menuToggle{margin-right:calc(-1 * var(--space-xs))}
  #menuToggle path{transform-origin:13px 13px}
  #menuToggle path:first-child{transform-origin:13px 6px}
  #menuToggle path:last-child{transform-origin:13px 20px}
@@ -64,7 +64,7 @@
   right:max(var(--edge),env(safe-area-inset-right));
   width:max-content;
   max-width:calc(100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left));
-  padding:0 16px;
+  padding:0 var(--space-s);
   flex-direction:column;
   gap:0;
   max-height:calc(100dvh - 82px);
@@ -76,7 +76,7 @@
   opacity:0;
   transform:translateY(-7px) scale(.9);
  }
- #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:18px}
+ #tourLinks button{text-align:left;min-height:50px;border-top:1px solid #ffffff24;font-size:var(--step-1)}
  #tourLinks button:first-child{border:0}
  #tourLinks [aria-current]::after{content:none}
 }
@@ -85,10 +85,10 @@
   transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .16s;
  }
  #tourHeader[data-compact][data-motion] #tourLinks{
-  transition:transform var(--reveal),opacity .18s,visibility 0s;
+  transition:transform var(--reveal),opacity .18s,visibility 0s,--fade-top .2s,--fade-bottom .2s;
  }
  #tourHeader[data-compact][data-motion] #menuToggle[aria-expanded=false]+nav{
-  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s;
+  transition:transform var(--dismiss),opacity .16s ease-in,visibility 0s .18s,--fade-top .2s,--fade-bottom .2s;
  }
 }
 #tourArrows button{

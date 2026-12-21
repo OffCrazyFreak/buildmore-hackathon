@@ -1,22 +1,16 @@
 #plan p,#plan dd {color:#dae9ee}
-@media(min-width:801px) and (aspect-ratio>1/1){
- #ideas,#prices,#goal {font-size:clamp(15px,min(1.35vw,2.1vh),21px)}
- #ideas h2,#prices h1,#goal h2 {font-size:clamp(42px,min(6vw,10vh),112px)}
-}
-#ideas p,#goal p {margin-top:.85em}
-#ideas ul {margin-top:1.15em}
+#ideas ul {margin-top:var(--space-s)}
 @media(max-width:800px),(max-aspect-ratio:1/1){
- #ideas,#goal {font-size:clamp(13px,1.8vh,18px)}
- #ideas h2,#goal h2 {font-size:clamp(30px,8.5vw,58px)}
- #ideas p,#ideas ul,#goal p {margin-top:.75em}
- #ideas li {padding:.45em 0}
+ #ideas p,#ideas ul,#goal p {margin-top:var(--space-xs)}
 }
 #orbit {position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:31.5% 48%;pointer-events:none}
 @media(max-aspect-ratio:1/1){#orbit{object-position:50% 29%}}
 /* Copy fills its panel instead of wrapping at the base 48ch. */
 #panels section>p{max-width:none}
-#plan p{margin:.5em 0 .65em}
+#plan p{margin:var(--space-2xs) 0 var(--space-xs)}
 @media(max-width:800px),(max-aspect-ratio:1/1){
- #plan p{margin:.55em 0 .47em}
+ #plan p{margin:var(--space-2xs) 0}
 }
-time{margin-left:0}
+/* The schedule is the longest panel, so its rows sit closer to fit a short laptop screen. */
+#plan .agenda>div{padding:var(--space-2xs) 0}
+#plan dt{margin:var(--space-2xs) 0 var(--space-3xs)}
