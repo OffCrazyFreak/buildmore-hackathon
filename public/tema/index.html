@@ -835,6 +835,23 @@ b#landmark{
 #poster{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s ease-out}
 #poster.gone{opacity:0}
 
+/* A scroller fades out at an edge only while content hides past it, as in the pingai lists.
+   A mask instead of a coloured overlay, because the panels float over the map and the 3D scene. */
+@property --fade-top{syntax:'<length-percentage>';inherits:false;initial-value:0px}
+@property --fade-bottom{syntax:'<length-percentage>';inherits:false;initial-value:0px}
+.edge-fade{
+ --fade-size:min(var(--space-2xl),25%);
+ /* A sticky header (the wall tabs) stays solid and the fade starts below it. */
+ --fade-offset:0px;
+ scroll-padding-block:calc(var(--fade-offset) + var(--space-xl)) var(--space-xl);
+ mask-image:linear-gradient(black var(--fade-offset),transparent var(--fade-offset),black calc(var(--fade-offset) + var(--fade-top)),black calc(100% - var(--fade-bottom)),transparent);
+}
+.edge-fade.fade-top{--fade-top:var(--fade-size)}
+.edge-fade.fade-bottom{--fade-bottom:var(--fade-size)}
+@media(prefers-reduced-motion:no-preference){
+ .edge-fade{transition:--fade-top .2s,--fade-bottom .2s}
+}
+
 #emberBrands{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:1}
 </style><body>
 <div data-tour="home"></div><div data-tour="goal"></div><div data-tour="about"></div><div data-tour="theme"></div><div data-tour="schedule"></div><div data-tour="apply"></div><div data-tour="partners"></div><div data-tour="faq"></div>
@@ -1063,7 +1080,8 @@ function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function revealMenu(menu){
  const pane=menu.closest('.screen')
  if(!pane||menu.hidden)return
- const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+12
+ // The pane's scroll padding keeps the menu clear of its bottom fade.
+ const overflow=menu.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(pane).scrollPaddingBottom)||12)
  if(overflow>0)pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 // One suggestion list for any text field; it shows from minLength typed characters.
@@ -3191,6 +3209,32 @@ for(const note of document.querySelectorAll('.idea-note')){
 new MutationObserver(closeIdeaNotes).observe(get('#ideas'),{attributes:true,attributeFilter:['inert']})
 get('#ideas').addEventListener('scroll',closeIdeaNotes,{passive:true})
 addEventListener('resize',closeIdeaNotes)
+
+// Marks each scroller with the edges that hide content, so its mask fades only those.
+;(()=>{
+ const scrollers=document.querySelectorAll('#panels section,#videoWall .screen,#videoWall .menu,#tourLinks')
+ function update(scroller){
+  const header=scroller.querySelector(':scope>nav')
+  if(header)scroller.style.setProperty('--fade-offset',header.offsetHeight+'px')
+  scroller.classList.toggle('fade-top',scroller.scrollTop>1)
+  scroller.classList.toggle('fade-bottom',scroller.scrollTop+scroller.clientHeight<scroller.scrollHeight-1)
+ }
+ for(const scroller of scrollers){
+  scroller.classList.add('edge-fade')
+  const refresh=()=>update(scroller)
+  scroller.addEventListener('scroll',refresh,{passive:true})
+  // Content changes scrollability without resizing the scroller: open FAQ answers, menu rows, a new tab.
+  const sizes=new ResizeObserver(refresh)
+  function watch(){
+   sizes.disconnect()
+   sizes.observe(scroller)
+   for(const child of scroller.children)sizes.observe(child)
+  }
+  watch()
+  new MutationObserver(()=>{watch();refresh()}).observe(scroller,{childList:true})
+  refresh()
+ }
+})()
 
 // Cookieless PostHog: page views per tour stop, clicks, heatmaps and form steps, never what anyone typed.
 ;(()=>{
