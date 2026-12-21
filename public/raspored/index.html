@@ -64,10 +64,10 @@ input:not([type=checkbox]),textarea,select{display:block;width:100%;background:#
 summary{cursor:pointer}
 article a.cta{display:inline-block;margin:var(--space-s) 0}
 @media(max-width:800px),(max-aspect-ratio:1/1){
- section{top:40%;transform:none;width:90%;max-height:51%;padding-bottom:var(--space-s)}
+ section{top:40%;transform:none;width:90%;padding-bottom:var(--space-s)}
  br{display:none}br+*{margin-left:var(--space-3xs)}
  #ideas h2,#prices h1{white-space:normal}
- #plan{top:34%;max-height:58%}
+ #plan{top:34%}
  ul,p{margin:var(--space-2xs) 0}
  #plan dt{margin:var(--space-2xs) 0}
  .agenda>div,li{padding:var(--space-2xs) 0}
@@ -93,11 +93,13 @@ section,.screen{overscroll-behavior:contain}
    npx stylelint@16 --config .stylelintrc.json "*.css" "ui/*.css" --ignore-pattern tokens.css */
 :root {
  --step--2:.75rem;                                      /* 12: labels in capitals, captions */
- --step--1:clamp(.875rem,.857rem + .089vw,.9375rem);   /* 14 to 15: hints, notes, secondary text */
- --step-0:clamp(1rem,.964rem + .179vw,1.125rem);       /* 16 to 18: body text and form fields */
+ --step--1:clamp(.75rem,.696rem + .268vw,.9375rem);    /* 12 to 15: hints, notes, secondary text */
+ --step-0:clamp(.875rem,.804rem + .357vw,1.125rem);    /* 14 to 18: body text */
+ /* iPhones zoom into any field under 16 px, so fields never go below it. */
+ --step-field:max(1rem,var(--step-0));
  --step-1:clamp(1.125rem,1.054rem + .357vw,1.375rem);  /* 18 to 22: lead text, day titles */
- --step-2:clamp(1.75rem,1.536rem + 1.07vw,2.5rem);     /* 28 to 40: wordmark, wall titles */
- --step-3:clamp(2rem,1.143rem + 4.29vw,5rem);          /* 32 to 80: panel titles */
+ --step-2:clamp(1.5rem,1.214rem + 1.429vw,2.5rem);     /* 24 to 40: wordmark, wall titles */
+ --step-3:clamp(1.75rem,.821rem + 4.643vw,5rem);       /* 28 to 80: panel titles */
 
  --leading-display:.93;
  --leading-tight:1.04;
@@ -134,6 +136,9 @@ section,.screen{overscroll-behavior:contain}
 @media(max-width:800px),(max-aspect-ratio:1/1){
  #plan p{margin:var(--space-2xs) 0}
 }
+/* The schedule is the longest panel, so its rows sit closer to fit a short laptop screen. */
+#plan .agenda>div{padding:var(--space-2xs) 0}
+#plan dt{margin:var(--space-2xs) 0 var(--space-3xs)}
 
 #room {
  display:grid;
@@ -304,7 +309,7 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #videoWall :is(input:not([type=checkbox]),select,textarea){
  margin-top:var(--space-3xs);
  padding:var(--space-2xs) var(--space-xs);
- font-size:var(--step-0);
+ font-size:var(--step-field);
 }
 #videoWall :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 #videoWall input{accent-color:var(--green)}
@@ -645,7 +650,8 @@ b#landmark{
   mask-image:linear-gradient(transparent,black 16vh);
  }
  #panels .scene-panel>section{
-  max-height:calc(100vh - 92px - var(--controls-height));
+  /* On phones a panel is a bottom sheet that leaves at least half the screen to the scene. */
+  max-height:50svh;
  }
  .scene-panel :is(ul,.agenda>div:last-child,li:last-child){margin-bottom:0;padding-bottom:0}
 }
@@ -689,7 +695,7 @@ b#landmark{
 #videoWall .chip span{
  display:block;
  padding:var(--space-2xs) var(--space-s);
- font-size:var(--step-0);
+ font-size:var(--step-field);
  color:#e1eadc;
  transition:color .18s,border-color .18s,background-color .18s;
 }
@@ -725,7 +731,7 @@ b#landmark{
 #videoWall .select-trigger{
  display:flex;align-items:center;justify-content:space-between;gap:var(--space-2xs);
  width:100%;margin-top:var(--space-3xs);text-align:left;cursor:pointer;
- padding:var(--space-2xs) var(--space-xs);font-size:var(--step-0);color:inherit;
+ padding:var(--space-2xs) var(--space-xs);font-size:var(--step-field);color:inherit;
  transition:border-color .18s,box-shadow .18s;
 }
 #videoWall .select-trigger::after{
@@ -746,7 +752,7 @@ b#landmark{
 #videoWall .menu li{
  display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);
  padding:var(--space-2xs) var(--space-xs);border:0;border-radius:var(--radius-s);cursor:pointer;
- color:#c5d0c3;font-size:var(--step-0);
+ color:#c5d0c3;font-size:var(--step-field);
 }
 #videoWall .menu li::before{content:none}
 #videoWall .menu strong{color:#f5fff0;margin-right:var(--space-3xs)}
