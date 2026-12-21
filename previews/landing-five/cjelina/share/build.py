@@ -9,7 +9,9 @@ out.mkdir(parents=True,exist_ok=True)
 shutil.rmtree(out/"spoj/assets",ignore_errors=True)
 shutil.copytree("spoj/assets",out/"spoj/assets",dirs_exist_ok=True)
 for script in ["scene.js","levels.js"]:shutil.copyfile("spoj/"+script,out/"spoj"/script)
-for file in P('spoj/docs').glob('*.pdf'):shutil.copyfile(file,out/'spoj'/file.name)
+# The jury's scoring sheet is printed for the judges, not published.
+for file in P('spoj/docs').glob('*.pdf'):
+    if file.name!='BuildMore-ocjenjivanje.pdf':shutil.copyfile(file,out/'spoj'/file.name)
 for file in P('spoj').glob('orbit-*.webm'):shutil.copyfile(file,out/'spoj'/file.name)
 if legacy:(out/'_redirects').write_text(f'/{legacy} / 302\n/{legacy}/ / 302\n/{legacy}/* /:splat 302\n')
 (out/'_headers').write_text('''/*
