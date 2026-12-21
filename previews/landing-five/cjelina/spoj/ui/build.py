@@ -2,6 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 import re
+import subprocess
 from bs4 import BeautifulSoup
 
 root = Path('spoj')
@@ -42,6 +43,11 @@ def own_base(shared):
     return read('base.css').replace('FONTDATA', data['font/woff2']).replace('FERDATA', data['image/webp'])
 
 
+def lint():
+    """Stop the build when a stylesheet uses a raw size instead of a token from tokens.css."""
+    subprocess.run(['npx', '--yes', 'stylelint@16.26.1', '--config', '.stylelintrc.json', '*.css', 'ui/*.css', 'maps/*.css', '--ignore-pattern', 'tokens.css'], cwd=root, check=True)
+
+
 def build(landing, base_css, anchors, form_script, partners, faq):
     photo = BeautifulSoup(str(partners), 'html.parser').select_one('#kontakt img')['src']
     partners = read('ui/partners.html').replace('PHOTO', photo)
@@ -55,6 +61,7 @@ def build(landing, base_css, anchors, form_script, partners, faq):
     goal = BeautifulSoup(read('goal.html'), 'html.parser').section
     panels = '\n'.join(scene_panel(section) for section in [goal, *content.find_all('section', recursive=False)])
     anchors = anchors.replace('<div data-tour="home"></div>', '<div data-tour="home"></div><div data-tour="goal"></div>')
+    lint()
     styles = bundle('tokens plan hall region hero wall header glass credit ui/panels ui/ideas ui/form ui/partners ui/poster ui/edge-fade maps/styles', 'css')
     base_css = own_base(base_css)
     scripts = bundle('region sparks orbit ui/landmark ui/poster renderer tap header credit ui/routes maps/atlas maps/cities maps/view earth tour ui/hint ui/ideas ui/edge-fade ui/analytics', 'js')
