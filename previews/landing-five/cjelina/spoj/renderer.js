@@ -1,7 +1,7 @@
 function startCity(){
  let canvas=get('#world')
  const wall=get('#videoWall'),pins=document.querySelectorAll('#pins b')
- let worker,render,busy=false,pending,latest,started=false,shotWanted=false
+ let worker,render,busy=false,pending,latest,started=false,shotFrame=null
  const landmark=setupLandmark(data=>{pending=data;send()})
  let ready
  window.cityReady=new Promise(resolve=>{ready=resolve})
@@ -19,10 +19,10 @@ function startCity(){
   if(result.projection)wall.style.setProperty('--projection',result.projection)
   ready()
  }
- // Frames replace each other while the worker is busy, so the request rides on whichever one is sent next.
+ // Frames replace each other while the worker is busy; a snapshot is only taken of the frame it was asked for, so it matches its cache key.
  function withShot(data){
-  if(!shotWanted)return data
-  shotWanted=false
+  if(!shotFrame||data!==shotFrame)return data
+  shotFrame=null
   return {...data,snapshot:true}
  }
  function send(){
@@ -57,7 +57,7 @@ function startCity(){
   const wallSize=args[6]>=0?[wall.offsetWidth,wall.offsetHeight]:null
   const view={width:innerWidth,height:innerHeight,left:0,top:0}
   latest={args,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,wall:wallSize,view,pointer:landmark.coords(view)}
-  if(wantPoster(args))shotWanted=true
+  if(wantPoster(args))shotFrame=latest
   pending=latest
   if(started)send()
  }

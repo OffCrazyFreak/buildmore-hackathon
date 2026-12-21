@@ -43,7 +43,8 @@ function combobox(input,list,{find,label,minLength=1}){
  async function search(){
   const query=plain(input.value.trim())
   const found=query.length>=minLength?await find(query):[]
-  if(query!==plain(input.value.trim()))return
+  // A slow answer must not reopen the list after the field has lost focus or changed.
+  if(document.activeElement!==input||query!==plain(input.value.trim()))return
   matches=found.length===1&&plain(label(found[0]))===query?[]:found
   active=-1
   render()
@@ -117,12 +118,14 @@ team.addEventListener('transitionend',event=>{
 })
 
 // Selects: the native element stays as the value holder, a listbox button replaces its look.
+// The trigger is a select-only combobox, so screen readers follow the highlighted option while focus stays on it.
 function enhanceSelect(select){
  const wrap=document.createElement('div')
  wrap.className='select'
  const button=document.createElement('button')
  button.type='button'
  button.className='select-trigger'
+ button.role='combobox'
  button.setAttribute('aria-haspopup','listbox')
  button.setAttribute('aria-expanded','false')
  const menu=document.createElement('ul')
@@ -151,6 +154,8 @@ function enhanceSelect(select){
    item.addEventListener('pointerdown',event=>{event.preventDefault();pick(i)})
    return item
   }))
+  if(!menu.hidden&&active>=0)button.setAttribute('aria-activedescendant',menu.id+'-'+active)
+  else button.removeAttribute('aria-activedescendant')
  }
  function open(){
   active=Math.max(0,options.findIndex(option=>option.selected))
@@ -162,6 +167,7 @@ function enhanceSelect(select){
  function close(){
   menu.hidden=true
   button.setAttribute('aria-expanded','false')
+  button.removeAttribute('aria-activedescendant')
  }
  function pick(i){
   select.value=options[i].value
@@ -198,7 +204,8 @@ form.querySelectorAll('select').forEach(enhanceSelect)
 const messages={
  customError:()=>'Pošalji PDF do 2 MB.',
  valueMissing:field=>field.type==='checkbox'?'Ovo moraš prihvatiti.':field.tagName==='SELECT'?'Odaberi jednu opciju.':field.name==='tim'?'Upiši naziv tima.':'Ovo polje je obavezno.',
- typeMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.'
+ typeMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.',
+ patternMismatch:()=>'Upiši ispravnu e-adresu, npr. ime@primjer.hr.'
 }
 function slot(field){
  const owner=field.closest('label')||field
@@ -218,6 +225,7 @@ function clearError(field){
  field.removeAttribute('aria-invalid')
  field.removeAttribute('aria-describedby')
  field.trigger?.removeAttribute('aria-invalid')
+ field.trigger?.removeAttribute('aria-describedby')
 }
 function showError(field){
  const reason=Object.keys(messages).find(key=>field.validity[key])
@@ -227,6 +235,7 @@ function showError(field){
  field.setAttribute('aria-invalid','true')
  field.setAttribute('aria-describedby',note.id)
  field.trigger?.setAttribute('aria-invalid','true')
+ field.trigger?.setAttribute('aria-describedby',note.id)
 }
 form.addEventListener('input',event=>{
  if(event.target.validity?.valid)clearError(event.target)

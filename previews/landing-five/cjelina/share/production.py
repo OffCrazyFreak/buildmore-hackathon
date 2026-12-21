@@ -29,7 +29,11 @@ event={
  'organizer':{'@type':'Person','name':'Jakov Jakovac','url':site+'/partneri/'},
  'audience':{'@type':'EducationalAudience','educationalRole':'student'},
 }
+icons='''<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">'''
 head=f'''<title>{title}</title>
+{icons}
 <link rel="canonical" href="{site}/">
 <meta name="description" content="{description}">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -51,6 +55,26 @@ head=f'''<title>{title}</title>
 <meta name="twitter:image:alt" content="{alt}">
 <script type="application/ld+json">{json.dumps(event,ensure_ascii=False)}</script>'''
 
+def write_icons(folder):
+ """Draw the logo mark from share/favicon.svg as PNG and ICO, for browsers and phones that skip SVG icons."""
+ from PIL import Image,ImageDraw
+ shutil.copyfile('share/favicon.svg',folder/'favicon.svg')
+ scale=16
+ def mark(size,radius=9):
+  big=size*scale
+  unit=big/50
+  point=lambda x,y:((x+4)*unit,(y+9)*unit)
+  image=Image.new('RGBA',(big,big))
+  draw=ImageDraw.Draw(image)
+  draw.rounded_rectangle((0,0,big-1,big-1),radius=radius*unit,fill='#06150f')
+  for shape in [[(0,29),(13,3),(21,3),(8,29)],[(12,29),(25,3),(33,3),(20,29)],[(24,29),(33,11),(42,29)]]:
+   draw.polygon([point(x,y) for x,y in shape],fill='#adff78')
+  return image.resize((size,size),Image.LANCZOS)
+ # Apple rounds the touch icon itself and wants it square and opaque.
+ mark(180,radius=0).convert('RGB').save(folder/'apple-touch-icon.png')
+ mark(48).save(folder/'favicon.ico',sizes=[(16,16),(32,32),(48,48)])
+
+
 page=(source/'index.html').read_text()
 page=re.sub(r"connect-src [^\"]*",'connect-src \'self\'',page,count=1)
 assert page.count('<meta name="robots" content="noindex">')==1 and page.count('<title>BuildMore Hackathon</title>')==1
@@ -62,6 +86,11 @@ shutil.copytree(source,out,symlinks=False,ignore=shutil.ignore_patterns('_redire
 for index in out.rglob('index.html'):
  index.write_text(page)
 shutil.copyfile('share/buildmore.jpg',out/'buildmore.jpg')
+write_icons(out)
+# An unknown address gets a page in the hero's style: its type, glass button and the same sparks.
+font=re.search(r'@font-face\{font-family:Flight;[^}]*\}',page).group(0)
+not_found=P('share/not-found.html').read_text().replace('<!--ICONS-->',icons).replace('/*FONT*/',font).replace('/*SPARKS*/',P('spoj/sparks.js').read_text())
+(out/'404.html').write_text(not_found)
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n')
 (out/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site}/</loc></url></urlset>\n')
 (out/'_headers').write_text('''/*
