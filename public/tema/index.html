@@ -291,11 +291,14 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #videoWall article :is(h2,h3){font-size:var(--step-2);letter-spacing:-.03em}
 #videoWall i{font-style:normal;color:var(--green)}
 #videoWall label{font-size:var(--step--1);margin:var(--space-xs) 0}
-#videoWall :is(input:not([type=checkbox]),select,textarea){
+/* Every field, picker and chip shares one control surface. */
+#videoWall :is(input:not([type=checkbox]),select,textarea,.select-trigger,.chip span){
  border:1px solid #c1e9b64d;
- background:#0e1510eb;
- margin-top:var(--space-3xs);
  border-radius:var(--radius-s);
+ background:#0e1510eb;
+}
+#videoWall :is(input:not([type=checkbox]),select,textarea){
+ margin-top:var(--space-3xs);
  padding:var(--space-2xs) var(--space-xs);
  font-size:var(--step-0);
 }
@@ -471,6 +474,13 @@ p,dd,#prices p,#plan p,#plan dd{color:#d5e4d3}
 #tourArrows button,#scrollCue,#videoWall :is(.cta,#back){
  box-shadow:0 3px 14px #0003;
 }
+/* Notes, tooltips and menus float over busy copy, so the glass would leave them unreadable. */
+#ideas .idea-note,.partnerLogos a[data-tip]::after,#videoWall .menu{
+ background:#0b140e;
+ border:1px solid #b6ff9238;
+ border-radius:var(--radius-m);
+}
+#ideas .idea-note,.partnerLogos a[data-tip]::after{box-shadow:0 6px 24px #0006}
 #tourArrows button:enabled:is(:hover,:focus-visible,:active),
 #scrollCue:is(:hover,:focus-visible,:active),
 #videoWall :is(.cta,#back):is(:hover,:focus-visible,:active),
@@ -652,16 +662,11 @@ b#landmark{
  position:fixed;inset:auto;margin:0!important;
  width:min(320px,calc(100vw - 24px));max-width:none;
  padding:var(--space-xs) var(--space-s);
- border:var(--glass-edge);
- border-radius:var(--radius-m);
  color:#e8f3e6;
  font-size:var(--step--1);
  line-height:var(--leading-body);
  text-shadow:0 1px 5px #031008;
- box-shadow:0 6px 24px #0006;
 }
-/* Copy shows through the usual glass, so the note needs a denser backing to stay readable. */
-#ideas .idea-note{background:#0b140e;border-color:#b6ff9238}
 #ideas .idea-note:not([data-placed]){opacity:0;translate:0 -6px}
 @media(prefers-reduced-motion:no-preference){
  /* Discrete transitions keep the closing note in the top layer until it has faded. */
@@ -675,9 +680,6 @@ b#landmark{
 #videoWall .chip span{
  display:block;
  padding:var(--space-2xs) var(--space-s);
- border:1px solid #c1e9b64d;
- border-radius:var(--radius-s);
- background:#0e1510eb;
  color:#e1eadc;
  transition:color .18s,border-color .18s,background-color .18s;
 }
@@ -712,7 +714,6 @@ b#landmark{
  display:flex;align-items:center;justify-content:space-between;gap:var(--space-2xs);
  width:100%;margin-top:var(--space-3xs);text-align:left;cursor:pointer;
  padding:var(--space-2xs) var(--space-xs);font-size:var(--step-0);color:inherit;
- border:1px solid #c1e9b64d;border-radius:var(--radius-s);background:#0e1510eb;
  transition:border-color .18s,box-shadow .18s;
 }
 #videoWall .select-trigger::after{
@@ -727,8 +728,7 @@ b#landmark{
  position:absolute;z-index:4;inset:100% 0 auto;
  margin:var(--space-3xs) 0 0;padding:var(--space-3xs);list-style:none;
  max-height:15em;overflow:auto;scrollbar-width:thin;
- border:1px solid #b6ff9238;border-radius:var(--radius-m);
- background:#0b140e;box-shadow:0 10px 30px #000a;
+ box-shadow:0 10px 30px #000a;
 }
 #videoWall .menu[hidden],#videoWall #fields>[hidden],#videoWall .cta[hidden]{display:none}
 #videoWall .menu li{
@@ -805,9 +805,8 @@ b#landmark{
 .partnerLogos a[data-tip]::after{
  content:attr(data-tip);
  position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 4px;
- padding:var(--space-2xs) var(--space-xs);border:1px solid #b6ff9238;border-radius:var(--radius-m);
- background:#0b140e;color:#f5fff0;font:500 var(--step--1)/var(--leading-snug) system-ui;white-space:nowrap;width:max-content;text-indent:0;
- box-shadow:0 6px 24px #0006;
+ padding:var(--space-2xs) var(--space-xs);
+ color:#f5fff0;font:500 var(--step--1)/var(--leading-snug) system-ui;white-space:nowrap;width:max-content;text-indent:0;
  opacity:0;pointer-events:none;
 }
 .partnerLogos a[data-tip]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
