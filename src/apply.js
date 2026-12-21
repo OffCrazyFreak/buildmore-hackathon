@@ -1,10 +1,10 @@
 import { query } from './turso.js'
 
-const LEVELS = ['Prediplomski', 'Diplomski', 'Doktorski']
+const LEVELS = ['Prediplomski', 'Diplomski', 'Doktorski', 'Srednja škola, završni razred']
 const ON_SITE = ['ne', 'pet', 'sub', 'oba']
 const TEAM_LIMIT = 4
 // Bump when the PDFs change, so every row shows which versions the applicant accepted.
-const DOCUMENTS = 'pravilnik-2026-12-21, privatnost-2026-12-20e, 18+'
+const DOCUMENTS = 'pravilnik-2026-12-21b, privatnost-2026-12-21, 18+'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SITE = 'https://buildmore.pingai.eu'
 const CV_LIMIT = 2 * 1024 * 1024
