@@ -8,8 +8,7 @@
 /* One shared scale for type, space and corners. Sizes interpolate between 320 and 1440 px wide screens.
    Text and labels stay at fixed rem floors so browser zoom and the reader's font setting still work;
    only headings grow with the screen.
-   Check that no stylesheet slips back to raw sizes, from this folder:
-   npx stylelint@16 --config .stylelintrc.json "*.css" "ui/*.css" --ignore-pattern tokens.css */
+   ui/build.py runs Stylelint first and stops when a stylesheet slips back to a raw size. */
 :root {
  --step--2:.75rem;                                      /* 12: labels in capitals, captions */
  --step--1:clamp(.75rem,.696rem + .268vw,.9375rem);    /* 12 to 15: hints, notes, secondary text */
@@ -39,7 +38,6 @@
  --radius-s:6px;
  --radius-m:8px;
  --radius-l:12px;
-
 }
 
 :root{--green:oklch(71.83% .2344 141.297);--ember-hot:var(--green);--ember-bright:#b6ff92;--ember-deep:#238234;--trail-fade:rgba(9,12,10,.55)}

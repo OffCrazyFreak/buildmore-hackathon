@@ -14,8 +14,9 @@
 #videoWall .chip:hover span{border-color:#b6ff9270}
 /* Hints and errors tuck up under the field the label spaced out. */
 #videoWall .hint{margin:calc(-1 * var(--space-2xs)) 0 var(--space-xs);font-size:var(--step--1);color:#c5d0c3}
-#videoWall input[type=file]{cursor:pointer}
-#videoWall input[type=file]::file-selector-button{margin-right:var(--space-xs);padding:var(--space-3xs) var(--space-s);border:1px solid #c1e9b64d;border-radius:var(--radius-s);background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
+/* A file field opens no keyboard, so it can drop below the 16 px field size and keep the browser's "no file" text whole on narrow phones. */
+#videoWall input[type=file]{cursor:pointer;font-size:var(--step--1)}
+#videoWall input[type=file]::file-selector-button{margin-right:var(--space-2xs);padding:var(--space-3xs) var(--space-xs);border:1px solid #c1e9b64d;border-radius:var(--radius-s);background:#13261a;color:#e1eadc;font:inherit;cursor:pointer}
 #videoWall .hint strong{color:var(--green);font-weight:600}
 #videoWall .check{display:flex;align-items:flex-start;gap:var(--space-xs);cursor:pointer}
 #videoWall input[type=checkbox]{
