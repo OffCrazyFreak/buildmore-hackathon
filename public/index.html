@@ -1088,15 +1088,23 @@ function rank([abbr,name,aliases=''],query){
 function plain(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 
 // A menu near the bottom of the wall would hang outside its scroll area, so scroll just enough to show it.
+// It measures on the next frame, after typing has scrolled the caret into view, and one request replaces the last.
+let revealFrame=0
 function revealMenu(menu){
- const pane=menu.closest('.screen')
- if(!pane||menu.hidden)return
- // The pane's scroll padding keeps the menu clear of its bottom fade.
- // Offsets ignore the opening animation's transform, so the menu is measured where it will settle.
- const bottom=menu.offsetParent.getBoundingClientRect().top+menu.offsetTop+menu.offsetHeight
- const overflow=bottom-pane.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(pane).scrollPaddingBottom)||12)
- // Typing scrolls the caret into view after this handler, which would cancel a smooth scroll started now.
- if(overflow>0)requestAnimationFrame(()=>pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
+ cancelAnimationFrame(revealFrame)
+ revealFrame=requestAnimationFrame(()=>{
+  const pane=menu.closest('.screen')
+  const field=menu.parentElement.querySelector('input,.select-trigger')
+  if(!pane||menu.hidden||!menu.offsetParent||!field)return
+  const box=pane.getBoundingClientRect(),padding=getComputedStyle(pane)
+  // Offsets ignore the opening animation's transform, so the menu is measured where it will settle.
+  const bottom=menu.offsetParent.getBoundingClientRect().top+menu.offsetTop+menu.offsetHeight
+  // Clear the bottom fade, but never scroll the field itself under the top fade: on a short pane the field wins.
+  const wanted=bottom-box.bottom+(parseFloat(padding.scrollPaddingBottom)||12)
+  const room=field.getBoundingClientRect().top-box.top-(parseFloat(padding.scrollPaddingTop)||0)
+  const overflow=Math.min(wanted,room)
+  if(overflow>0)pane.scrollBy({top:overflow,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ })
 }
 // One suggestion list for any text field; it shows from minLength typed characters.
 function combobox(input,list,{find,label,minLength=1}){
