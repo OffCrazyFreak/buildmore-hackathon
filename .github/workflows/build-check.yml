@@ -1,0 +1,40 @@
+# Rebuilds public/ from source/ and fails when the committed copy differs, so a change to the
+# source without a rebuild, or a hand edit of public/, cannot reach main unnoticed.
+name: Build check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: source/.nvmrc
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: source/.python-version
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+      - run: npm ci
+      - run: pip install -r requirements.txt
+      - run: npm run build
+      # The orbit videos are not in git, so the build leaves them out; they are ignored files, not changes.
+      - name: public/ matches the build
+        working-directory: .
+        run: |
+          git status --porcelain public
+          test -z "$(git status --porcelain public)" || { echo "::error::public/ differs from a fresh build. Run npm run build in source/ and commit the result."; exit 1; }
