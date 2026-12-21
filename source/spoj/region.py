@@ -43,8 +43,8 @@ def mosaic(z):
  unit=32400/2**z
  x,y=point(0,0)
  return [x+(x0-2**(z-1))*unit,y+(y0-2**(z-1))*unit,unit*n,encode(canvas,'webp')]
-# The store pin data comes from the Disscount repository: set DISSCOUNT_DIR to a checkout of it.
-root=Path(os.environ['DISSCOUNT_DIR'])
+# Store pins and logos come from outside this repository: STORE_DATA_DIR holds worker/src/stores/seed/store-pins.tsv and frontend/public/store-chains/<chain>.png.
+root=Path(os.environ['STORE_DATA_DIR'])
 logos={}
 pins=[]
 for row in csv.DictReader(open(root/'worker/src/stores/seed/store-pins.tsv'),delimiter='\t'):

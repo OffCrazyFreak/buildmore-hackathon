@@ -9,6 +9,7 @@ You need Node 22 (see `.nvmrc`), Python 3.12 (see `.python-version`) and the Pyt
 ```sh
 cd source
 npm ci
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 npm run build
 ```
@@ -31,5 +32,6 @@ The build runs Stylelint first (`npx stylelint@16.26.1`, so it needs the network
 ## Rarely needed
 
 - `npm run pdf` reprints the rules, the privacy notice and the judges' sheet from `spoj/docs/`. Set `CHROME` to a Chromium or chrome-headless-shell binary first. Printing is not byte-identical, so commit the PDFs only when their text changed.
-- `spoj/render-orbit.cjs` renders the orbit videos (set `CHROME` and have FFmpeg).
-- `spoj/region.py` rebuilds `spoj/region.json.gz`. It needs `DISSCOUNT_DIR` (a checkout of the Disscount repository) and `mapbox-vector-tile`.
+- `spoj/render-orbit.cjs <width> <height>` renders an orbit video after a build (set `CHROME`, have FFmpeg).
+- `spoj/region.py` rebuilds `spoj/region.json.gz`. It needs map tiles (see its first lines), `STORE_DATA_DIR` and `mapbox-vector-tile`; the committed file is the current result.
+- `prelet/`, `tlocrt/` and `boje/` have READMEs and helper scripts from when they were separate pages. Only the build above is kept working.

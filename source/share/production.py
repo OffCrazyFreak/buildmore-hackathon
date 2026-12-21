@@ -2,8 +2,9 @@
 
 Run share/build.py first. Writes ../public, which the `buildmore` Worker serves.
 """
-import json,re,shutil
+import json,os,re,shutil
 from pathlib import Path as P
+os.chdir(P(__file__).resolve().parents[1])
 
 site='https://buildmore.pingai.eu'
 title='BuildMore 2027 | Studentski AI hackathon na FER-u u Zagrebu'
@@ -80,6 +81,8 @@ page=re.sub(r"connect-src [^\"]*",'connect-src \'self\'',page,count=1)
 assert page.count('<meta name="robots" content="noindex">')==1 and page.count('<title>BuildMore Hackathon</title>')==1
 page=page.replace('<meta name="robots" content="noindex">\n','').replace('<title>BuildMore Hackathon</title>',head)
 
+# The orbit videos are not in git: building without them would drop them from public/ and from the next deploy.
+if not list(P('spoj').glob('orbit-*.webm')):print('WARNING: no spoj/orbit-*.webm; public/ gets no orbit videos and the page falls back to stills.')
 shutil.rmtree(out,ignore_errors=True)
 shutil.copytree(source,out,symlinks=False,ignore=shutil.ignore_patterns('_redirects','_headers','robots.txt'))
 # Every route serves the same page, so they all carry the production head.
