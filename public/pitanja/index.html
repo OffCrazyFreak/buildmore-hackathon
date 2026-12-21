@@ -660,7 +660,7 @@ b#landmark{
  position:relative;
 }
 /* A bigger invisible hit area, so the small dot is easy to tap. */
-.idea-info::after{content:"";position:absolute;inset:-10px -13px}
+.idea-info::after{content:"";position:absolute;inset:-6px -13px}
 #ideas .idea-note{
  position:fixed;inset:auto;margin:0!important;
  width:min(320px,calc(100vw - 24px));max-width:none;
@@ -3151,10 +3151,11 @@ wait()
 function placeIdeaNote(note){
  const button=document.querySelector(`[popovertarget="${note.id}"]`).getBoundingClientRect()
  const gap=8,edge=12
- // On phones the tour arrows sit at the bottom corners, so a note must end above them.
- const arrow=document.querySelector('#tourArrows button').getBoundingClientRect()
- const floor=Math.min(innerHeight-edge,arrow.height?arrow.top-gap:innerHeight)
- const below=button.bottom+gap+note.offsetHeight<=floor
+ // The tour arrows sit at the bottom corners, so a note must end above them while they show.
+ const arrows=document.querySelector('#tourArrows')
+ const floor=arrows.inert?innerHeight-edge:Math.min(innerHeight-edge,arrows.querySelector('button').getBoundingClientRect().top-gap)
+ const roomBelow=floor-button.bottom-gap,roomAbove=button.top-gap-edge
+ const below=roomBelow>=note.offsetHeight||roomBelow>roomAbove
  note.style.top=Math.max(edge,below?button.bottom+gap:button.top-gap-note.offsetHeight)+'px'
  note.style.left=Math.max(edge,Math.min(innerWidth-edge-note.offsetWidth,button.left+button.width/2-note.offsetWidth/2))+'px'
 }
