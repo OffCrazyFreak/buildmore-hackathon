@@ -650,9 +650,10 @@ b#landmark{
  .scene-panel :is(ul,.agenda>div:last-child,li:last-child){margin-bottom:0;padding-bottom:0}
 }
 
-/* The dots' tap areas reach past the column edge; they must not make the panel scroll sideways. */
-#ideas{overflow-x:hidden}
-#ideas ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-m)}
+/* How far the tap area reaches past the dot's 22 px inner box, for 44 px in all. */
+#ideas{--dot-reach:11px}
+/* Room for the last dot's tap area, which would otherwise make the panel scroll sideways. */
+#ideas ul{padding-right:var(--dot-reach);display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-m)}
 #ideas li{display:flex;align-items:baseline}
 #ideas li:before{flex:none}
 .idea-info{
@@ -665,7 +666,7 @@ b#landmark{
  position:relative;
 }
 /* An invisible 44 px hit area around the 24 px dot, for fingers. */
-.idea-info::after{content:"";position:absolute;inset:-11px}
+.idea-info::after{content:"";position:absolute;inset:calc(-1 * var(--dot-reach))}
 #ideas .idea-note{
  position:fixed;inset:auto;margin:0!important;
  width:min(320px,calc(100vw - 24px));max-width:none;
@@ -848,7 +849,7 @@ b#landmark{
  --fade-size:min(var(--space-2xl),25%);
  /* A sticky header (the wall tabs) stays solid and the fade starts below it. */
  --fade-offset:0px;
- scroll-padding-block:calc(var(--fade-offset) + var(--space-xl)) var(--space-xl);
+ scroll-padding-block:calc(var(--fade-offset) + var(--fade-size)) var(--fade-size);
  mask-image:linear-gradient(black var(--fade-offset),transparent var(--fade-offset),black calc(var(--fade-offset) + var(--fade-top)),black calc(100% - var(--fade-bottom)),transparent);
 }
 .edge-fade.fade-top{--fade-top:var(--fade-size)}
@@ -3221,11 +3222,12 @@ addEventListener('resize',closeIdeaNotes)
  function update(scroller){
   const header=scroller.querySelector(':scope>nav')
   if(header)scroller.style.setProperty('--fade-offset',header.offsetHeight+'px')
+  // A mask clips focus rings and shadows to the box, so only a scroller that overflows gets one.
+  scroller.classList.toggle('edge-fade',scroller.scrollHeight>scroller.clientHeight+1)
   scroller.classList.toggle('fade-top',scroller.scrollTop>1)
   scroller.classList.toggle('fade-bottom',scroller.scrollTop+scroller.clientHeight<scroller.scrollHeight-1)
  }
  for(const scroller of scrollers){
-  scroller.classList.add('edge-fade')
   const refresh=()=>update(scroller)
   scroller.addEventListener('scroll',refresh,{passive:true})
   // Content changes scrollability without resizing the scroller: open FAQ answers, menu rows, a new tab.
