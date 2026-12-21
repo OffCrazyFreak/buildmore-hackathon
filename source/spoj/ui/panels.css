@@ -1,0 +1,65 @@
+:root{--controls-height:calc(74px + env(safe-area-inset-bottom));--edge:clamp(16px,2vw,40px)}
+#panels{
+ position:fixed;
+ inset:0;
+ z-index:2;
+ pointer-events:none;
+}
+#world:not([inert]),#sky:not([inert]),#orbit:not([hidden]),
+.scene-panel>section:not([inert]) *,
+.scene-panel>section[data-scrollable]:not([inert]){
+ pointer-events:auto;
+}
+.scene-panel>section,.scene-panel::before{pointer-events:none}
+.scene-panel{
+ position:absolute;
+ right:var(--edge);
+ top:51%;
+ transform:translateY(-50%);
+ width:42%;
+ pointer-events:none;
+ --reveal-copy:0;
+}
+.scene-panel::before{
+ content:"";
+ position:absolute;
+ inset:-42vh -15vw;
+ opacity:var(--reveal-copy);
+ mask-image:radial-gradient(ellipse,black 54%,transparent 72%);
+}
+#panels .scene-panel>section{
+ position:relative;
+ inset:auto;
+ width:100%;
+ transform:none;
+ max-height:80vh;
+ padding:0;
+ text-shadow:0 1px 4px #021205,0 1px 9px #021205;
+}
+/* The schedule is only as wide as its longest line, up to half the screen. */
+.scene-panel:has(#plan){width:max-content;max-width:50%}
+.scene-panel[data-placement="map"]{
+ top:56%;
+ left:52%;
+ width:34%;
+}
+.scene-panel[data-placement="map"]::before{background:#090c0ac9;--glass-tone:brightness(.9);inset:-26% -38% -29% -33%}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ .scene-panel,.scene-panel:has(#plan),.scene-panel[data-placement="map"]{
+  left:5%;
+  width:90%;
+  max-width:none;
+  top:auto;
+  bottom:var(--controls-height);
+  transform:none;
+ }
+ .scene-panel::before,.scene-panel[data-placement="map"]::before{
+  inset:-16vh -6% calc(-1 * var(--controls-height));
+  mask-image:linear-gradient(transparent,black 16vh);
+ }
+ #panels .scene-panel>section{
+  /* On phones a panel is a bottom sheet that leaves at least half the screen to the scene. */
+  max-height:50svh;
+ }
+ .scene-panel :is(ul,.agenda>div:last-child,li:last-child){margin-bottom:0;padding-bottom:0}
+}

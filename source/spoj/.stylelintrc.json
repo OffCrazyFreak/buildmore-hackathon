@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^(font|font-size|margin|margin-.+|padding|padding-.+|gap|row-gap|column-gap|border(-[a-z]+){0,2}-radius)$/": ["/(^|[\\s(,])-?\\d*\\.?\\d+(px|em|pt)(?![\\w-])/i"]
+      },
+      { "message": "Use a token from tokens.css (--step-*, --space-*, --radius-*) instead of a raw size." }
+    ]
+  }
+}

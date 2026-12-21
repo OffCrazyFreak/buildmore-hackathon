@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+# Build scratch: the preview build, the comparison pages and the variants built only for them.
+share/public/
+share/wrangler.json
+share/key
+tlocrt/index.html
+tlocrt/scene.js
+tlocrt/models.bundle.js
+prelet/index.html
+prelet/scene.js
+spoj/index.html
+spoj/scene.js
+# Too big for git (over 5 MB); the build copies them into public/ when present.
+spoj/orbit-*.webm
+boje/index.html
+boje/scene.js

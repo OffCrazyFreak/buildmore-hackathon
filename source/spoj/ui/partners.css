@@ -1,0 +1,30 @@
+.partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-m) var(--space-xl);margin:0;padding:0;list-style:none}
+#videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
+#videoWall .partnerLogos li::before,.partnerLogos li::before{content:none}
+.partnerLogos a{position:relative;display:block;opacity:.82;transition:opacity .2s}
+.partnerLogos a:is(:hover,:focus-visible){opacity:1}
+.partnerLogos img{display:block;width:auto;height:var(--logo-height,36px)}
+
+/* A short note on hover or keyboard focus; the logo stays a plain link on touch. */
+.partnerLogos a[data-tip]::after{
+ content:attr(data-tip);
+ position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 4px;
+ padding:var(--space-2xs) var(--space-xs);
+ color:#f5fff0;font:500 var(--step--1)/var(--leading-snug) system-ui;white-space:nowrap;width:max-content;text-indent:0;
+ opacity:0;pointer-events:none;
+}
+.partnerLogos a[data-tip]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
+@media(prefers-reduced-motion:no-preference){
+ .partnerLogos a[data-tip]::after{transition:opacity .2s,translate .26s cubic-bezier(.2,.85,.25,1)}
+}
+
+/* The wall scrolls, so a note above the first item would be clipped; it opens downward there. */
+#videoWall .partnerList a[data-tip]::after{bottom:auto;top:calc(100% + 10px);translate:-50% -4px}
+#videoWall .partnerList a[data-tip]:is(:hover,:focus-visible)::after{translate:-50% 0}
+
+.heroPartners{margin-top:clamp(3.5rem,14vh,9.375rem);--logo-height:clamp(28px,4.2vh,44px)}
+
+/* The wall repeats the hero beside its tabs, and the Partneri tab already lists every logo. */
+#wallBrand .heroPartners{display:none}
+
+#videoWall .partnerList{justify-content:center;margin-bottom:var(--space-xl);--logo-height:clamp(32px,3.4cqw,46px)}

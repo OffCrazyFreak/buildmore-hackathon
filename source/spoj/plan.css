@@ -1,0 +1,16 @@
+#plan p,#plan dd {color:#dae9ee}
+#ideas ul {margin-top:var(--space-s)}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #ideas p,#ideas ul,#goal p {margin-top:var(--space-xs)}
+}
+#orbit {position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:31.5% 48%;pointer-events:none}
+@media(max-aspect-ratio:1/1){#orbit{object-position:50% 29%}}
+/* Copy fills its panel instead of wrapping at the base 48ch. */
+#panels section>p{max-width:none}
+#plan p{margin:var(--space-2xs) 0 var(--space-xs)}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ #plan p{margin:var(--space-2xs) 0}
+}
+/* The schedule is the longest panel, so its rows sit closer to fit a short laptop screen. */
+#plan .agenda>div{padding:var(--space-2xs) 0}
+#plan dt{margin:var(--space-2xs) 0 var(--space-3xs)}
