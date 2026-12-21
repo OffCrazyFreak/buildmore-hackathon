@@ -33,6 +33,9 @@ event={
 icons='''<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">'''
+noscript='<noscript><p style="position:fixed;z-index:9;left:0;right:0;bottom:0;margin:0;padding:16px;text-align:center;background:#090c0a;color:#f5fff0;font:16px/1.45 system-ui,sans-serif">Za raspored, temu i prijavu uključi JavaScript u pregledniku. Hackathon je besplatan, od 15.01. do 17.01.2027. na FER-u u Zagrebu.</p></noscript>'
+# Keyboard users skip the six header buttons. The link shows only while it has focus; a plain #hero link would follow the page's base tag to /spoj/.
+skip='''<a class="skip" href="#hero" onclick="event.preventDefault();document.getElementById('hero').focus()">Preskoči na sadržaj</a><style>.skip{position:fixed;left:.5rem;top:-4rem;z-index:20;padding:.75rem 1rem;border:1px solid #b6ff9270;border-radius:12px;background:#090c0a;color:#f5fff0;font:600 1rem system-ui,sans-serif}.skip:focus{top:.5rem}</style>'''
 head=f'''<title>{title}</title>
 {icons}
 <link rel="canonical" href="{site}/">
@@ -80,6 +83,11 @@ page=(source/'index.html').read_text()
 page=re.sub(r"connect-src [^\"]*",'connect-src \'self\'',page,count=1)
 assert page.count('<meta name="robots" content="noindex">')==1 and page.count('<title>BuildMore Hackathon</title>')==1
 page=page.replace('<meta name="robots" content="noindex">\n','').replace('<title>BuildMore Hackathon</title>',head)
+# Without scripts the tour cannot show its sections or the form, so the hero gets a plain note.
+assert page.count('<body>\n')==1
+page=page.replace('<body>\n','<body>\n'+skip+noscript+'\n',1)
+assert page.count('<div id="hero" class="opening">')==1
+page=page.replace('<div id="hero" class="opening">','<div id="hero" class="opening" tabindex="-1">',1)
 
 # The orbit videos are not in git: building without them would drop them from public/ and from the next deploy.
 if not list(P('spoj').glob('orbit-*.webm')):print('WARNING: no spoj/orbit-*.webm; public/ gets no orbit videos and the page falls back to stills.')
@@ -95,13 +103,19 @@ font=re.search(r'@font-face\{font-family:Flight;[^}]*\}',page).group(0)
 not_found=P('share/not-found.html').read_text().replace('<!--ICONS-->',icons).replace('/*FONT*/',font).replace('/*TOKENS*/',P('spoj/tokens.css').read_text()).replace('/*SPARKS*/',P('spoj/sparks.js').read_text())
 (out/'404.html').write_text(not_found)
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n')
-(out/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site}/</loc></url></urlset>\n')
+routes=json.loads(P('spoj/ui/routes.json').read_text())['sections'].values()
+urls=''.join(f'<url><loc>{site}/{slug}{"/" if slug else ""}</loc></url>' for slug in routes)
+(out/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 (out/'_headers').write_text('''/*
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 /spoj/*.pdf
   X-Robots-Tag: noindex
 /spoj/assets/*
   Cache-Control: public, max-age=86400
+# The page asks for scene.js with a hash of its content in the query, so a new build gets a new address.
+/spoj/scene.js
+  Cache-Control: public, max-age=31536000, immutable
 ''')

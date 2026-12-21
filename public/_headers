@@ -2,7 +2,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 /spoj/*.pdf
   X-Robots-Tag: noindex
 /spoj/assets/*
   Cache-Control: public, max-age=86400
+# The page asks for scene.js with a hash of its content in the query, so a new build gets a new address.
+/spoj/scene.js
+  Cache-Control: public, max-age=31536000, immutable
