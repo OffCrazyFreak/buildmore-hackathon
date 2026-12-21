@@ -6,7 +6,7 @@ const COLUMNS = [
   ['created_at', 'Vrijeme (UTC)'],
   ['name', 'Ime i prezime'],
   ['email', 'E-adresa'],
-  ['institution', 'Fakultet'],
+  ['institution', 'Fakultet ili škola'],
   ['level', 'Razina'],
   ['team', 'Tim'],
   ['on_site', 'Na FER-u'],
