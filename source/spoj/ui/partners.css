@@ -1,9 +1,11 @@
-.partnerLogos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-m) var(--space-xl);margin:0;padding:0;list-style:none}
+.partnerLogos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-m) var(--space-xl);margin:0;padding:0;list-style:none}
 #videoWall .partnerLogos li,.partnerLogos li{display:block;margin:0;padding:0;border:0}
 #videoWall .partnerLogos li::before,.partnerLogos li::before{content:none}
 .partnerLogos a{position:relative;display:block;opacity:.82;transition:opacity .2s}
 .partnerLogos a:is(:hover,:focus-visible){opacity:1}
 .partnerLogos img{display:block;width:auto;height:var(--logo-height,36px)}
+/* The bird's wing rises above the letters, so it needs more height for the name to match FER. */
+.partnerLogos img.birdLogo{height:calc(var(--logo-height,36px)*1.35)}
 
 /* A short note on hover or keyboard focus; the logo stays a plain link on touch. */
 .partnerLogos a[data-tip]::after{
