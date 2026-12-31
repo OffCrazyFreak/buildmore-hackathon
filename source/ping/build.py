@@ -47,7 +47,7 @@ partner=stars.select_one('#partneri .copy')
 person=partner.select_one('.person')
 person.img['src']=atlas.select_one('.person img')['src']
 person.a.string=person.a.get_text(strip=True).split(' ')[0]
-partners=section('partners',f'''<div><h2>Za istim stolom</h2>{partner.p}{partner.select('p')[1]}<a class="join" href="{partner.a['href']}">Predloži suradnju</a></div><div class="sponsor">{person}{partner.select_one('.fer')}</div>''')
+partners=section('partners',f'''<div><h2>Za istim stolom</h2>{partner.p}{partner.select('p')[1]}<a class="join" href="{partner.a['href']}">Predloži suradnju</a></div><div class="sponsor">{person}</div>''')
 pdf=stars.select_one('#faq a[download]')
 pdf.string='Pravilnik u PDF-u (nacrt)'
 questions=stars.select('#faq details')
