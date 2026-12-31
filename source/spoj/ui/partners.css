@@ -4,7 +4,7 @@
 .partnerLogos a{position:relative;display:block;opacity:.82;transition:opacity .2s}
 .partnerLogos a:is(:hover,:focus-visible){opacity:1}
 .partnerLogos img{display:block;width:auto;height:var(--logo-height,36px)}
-/* The bird's wing rises above the letters, so it needs more height for the name to match FER. */
+/* The bird's wing rises above the letters, so it needs extra height for the name to read at full size. */
 .partnerLogos img.birdLogo{height:calc(var(--logo-height,36px)*1.35)}
 
 /* A short note on hover or keyboard focus; the logo stays a plain link on touch. */

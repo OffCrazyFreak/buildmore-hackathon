@@ -10,7 +10,7 @@ site='https://buildmore.pingai.eu'
 title='BuildMore 2027 | Studentski AI hackathon na FER-u u Zagrebu'
 description='Od 15. do 17. siječnja 2027. na FER-u u Zagrebu uz AI agente izradi prototip koji koristi javne cjenike trgovina. Sudjeluj besplatno, samostalno ili u timu do četiri člana.'
 teaser='Što ti se čini preveliko za jedan vikend? Od 15. do 17. siječnja na FER-u u Zagrebu uz AI agente pretvori javne cjenike trgovina u prototip vlastite ideje.'
-image=f'{site}/buildmore.jpg'
+image=f'{site}/buildmore.jpg?v=2'
 alt='BuildMore, studentski AI hackathon na FER-u u Zagrebu, od 15. do 17. siječnja 2027.'
 source,out=P('share/public'),P('../public')
 event={
